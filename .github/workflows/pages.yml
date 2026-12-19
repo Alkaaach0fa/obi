@@ -1,0 +1,40 @@
+# Publica la web de OBI (carpeta www) en GitHub Pages para usarla en iPhone.
+name: Publicar web OBI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Íconos
+        run: |
+          mkdir -p www/icons
+          for f in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+            [ -f www/icons/$f ] || curl -fsSL "https://raw.githubusercontent.com/ferchodel73-crypto/oBI/main/www/icons/$f" -o www/icons/$f
+          done
+          touch www/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deployment
+        uses: actions/deploy-pages@v4
