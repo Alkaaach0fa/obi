@@ -1,9 +1,9 @@
 node_modules/
-android/
-ios/
-assets/
-build/
-Payload/
+/android/
+/ios/
+/assets/
+/build/
+/Payload/
 *.apk
 *.ipa
 .DS_Store

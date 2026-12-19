@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="8dp"
+    android:background="@drawable/obi_widget_bg">
+
+    <TextView
+        android:id="@+id/w_minus"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:gravity="center"
+        android:text="−5"
+        android:textColor="#F7EFE6"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:background="@drawable/obi_widget_btn" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/w_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="OBI · metrónomo"
+            android:textColor="#D8C6B4"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/w_bpm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="80"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:text="BPM"
+                android:textColor="#D8C6B4"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/w_beats"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="4/4"
+                android:textColor="#F7EFE6"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:background="@drawable/obi_widget_btn" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/w_play"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_marginEnd="6dp"
+        android:gravity="center"
+        android:text="▶"
+        android:textColor="#1A0D04"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:background="@drawable/obi_widget_play" />
+
+    <TextView
+        android:id="@+id/w_plus"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:gravity="center"
+        android:text="+5"
+        android:textColor="#F7EFE6"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:background="@drawable/obi_widget_btn" />
+</LinearLayout>
