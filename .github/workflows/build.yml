@@ -1,0 +1,111 @@
+# Compila OBI para Android (APK) y iPhone (IPA sin firmar) en la nube de GitHub, gratis.
+# Se ejecuta en cada cambio en main o a mano: pestaña "Actions" → "Compilar OBI" → "Run workflow".
+name: Compilar OBI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compilar-obi
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: APK para Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar actualización (obi-src.zip)
+        run: |
+          if [ -f obi-src.zip ]; then
+            rm -f www/js/data.js www/js/ui.js www/js/ads.js www/_headers
+            unzip -o obi-src.zip && rm obi-src.zip
+            git config user.name "OBI bot"; git config user.email "obi-bot@users.noreply.github.com"
+            git add -A && git commit -m "OBI 2.0" && git push || echo "Sin cambios"
+          fi
+      - name: Íconos
+        run: |
+          mkdir -p www/icons
+          for f in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+            [ -f www/icons/$f ] || curl -fsSL "https://raw.githubusercontent.com/ferchodel73-crypto/oBI/main/www/icons/$f" -o www/icons/$f
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          node scripts/patch-native.mjs
+          mkdir -p assets && cp www/icons/icon-512.png assets/logo.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#14100d' --iconBackgroundColorDark '#14100d' --splashBackgroundColor '#14100d' --splashBackgroundColorDark '#14100d'
+          npx cap sync android
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk OBI.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OBI-android
+          path: OBI.apk
+      - name: Publicar en Releases (link directo para el celular)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ultima
+          name: OBI 2.0 (última versión)
+          body: OBI 2.0 — escalas, acordes, círculos, afinador 6/7/8 cuerdas, metrónomo y widget. Descarga OBI.apk desde tu teléfono Android e instálalo.
+          files: OBI.apk
+          make_latest: true
+
+  ios:
+    name: IPA para iPhone (sin firmar)
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar actualización (obi-src.zip)
+        run: |
+          if [ -f obi-src.zip ]; then rm -f www/js/data.js www/js/ui.js www/js/ads.js; unzip -o obi-src.zip; fi
+      - name: Íconos
+        run: |
+          mkdir -p www/icons
+          for f in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+            [ -f www/icons/$f ] || curl -fsSL "https://raw.githubusercontent.com/ferchodel73-crypto/oBI/main/www/icons/$f" -o www/icons/$f
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: npm install
+      - name: Crear proyecto iOS
+        run: |
+          npx cap add ios
+          node scripts/patch-native.mjs
+          mkdir -p assets && cp www/icons/icon-512.png assets/logo.png
+          npx capacitor-assets generate --ios --iconBackgroundColor '#14100d' --splashBackgroundColor '#14100d'
+          npx cap sync ios
+      - name: Compilar
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry OBI-sin-firmar.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OBI-ios
+          path: OBI-sin-firmar.ipa
