@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="amp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OBI · Guitarra</title>
+  <meta name="description" content="OBI: escalas, acordes, círculos de quintas y terceras, afinador para 6, 7 y 8 cuerdas y metrónomo.">
+  <meta name="theme-color" content="#14100d">
+  <meta name="color-scheme" content="dark light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="OBI">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#view" class="skip" id="skip">Saltar al contenido</a>
+  <div id="app">
+    <header id="top" role="banner"></header>
+    <nav id="nav"></nav>
+    <main id="view" tabindex="-1" role="tabpanel"></main>
+  </div>
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/tuner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
