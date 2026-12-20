@@ -1,0 +1,57 @@
+name: Compilar APK de Toga
+
+on:
+  push:
+    branches: [toga]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Copiar la app web al proyecto Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Preparar archivo
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Toga.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Toga-APK
+          path: Toga.apk
+
+      - name: Publicar en Releases (descarga directa desde el teléfono)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: toga-v1.0.${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          name: Toga 1.0.${{ github.run_number }}
+          body: APK de Toga (app de Derecho; no es OBI). Descárgalo desde el teléfono Android y ábrelo para instalar.
+          files: Toga.apk

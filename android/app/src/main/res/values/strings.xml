@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Toga</string>
+    <string name="title_activity_main">Toga</string>
+    <string name="package_name">cl.toga.derecho</string>
+    <string name="custom_url_scheme">cl.toga.derecho</string>
+</resources>

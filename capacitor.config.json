@@ -1,0 +1,7 @@
+{
+  "appId": "cl.toga.derecho",
+  "appName": "Toga",
+  "webDir": "www",
+  "android": { "backgroundColor": "#14213D" },
+  "plugins": {}
+}
