@@ -1,1 +1,398 @@
-window.OBI_AUDIO=(()=>{const t=window.OBI_MUSIC;let e=null,n=null,a=null;const r=new Map;function s(t){try{navigator.audioSession&&(navigator.audioSession.type=t)}catch(t){}}function i(){if(!e){const t=window.AudioContext||window.webkitAudioContext;e=new t({latencyHint:"interactive"}),n=e.createDynamicsCompressor(),n.threshold.value=-10,n.ratio.value=4,n.connect(e.destination),a=e.createGain(),a.gain.value=.8,a.connect(n),requestAnimationFrame(m)}return"running"!==e.state&&e.resume().catch(()=>{}),e}let o=!1;function c(){if(o)return;o=!0,s("playback"),i();const t=e.createBuffer(1,1,22050),n=e.createBufferSource();n.buffer=t,n.connect(e.destination),n.start(0)}["pointerdown","keydown","touchend"].forEach(t=>window.addEventListener(t,c,{passive:!0}));let u=[];function l(t,e,n){u.push({time:t,fn:e,tag:n}),u.sort((t,e)=>t.time-e.time)}function h(t){u=t?u.filter(e=>e.tag!==t):[]}let f=0;const p=()=>e?(e.outputLatency||0)+(e.baseLatency||0):0;function m(){if(e){const t=e.currentTime-p()-f/1e3;for(;u.length&&u[0].time<=t+.008;){const t=u.shift();try{t.fn()}catch(t){console.error(t)}}}requestAnimationFrame(m)}const g=new Set;function d(n,s,o={}){i();const c=Math.max(s??e.currentTime,e.currentTime),u=e.createBufferSource();u.buffer=function(n){const a=`${n}@${t.a4}`;if(r.has(a))return r.get(a);const s=e.sampleRate,i=Math.floor(2.4*s),o=e.createBuffer(1,i,s),c=o.getChannelData(0),u=Math.max(2,Math.round(s/t.freq(n)));let l=0;for(let t=0;t<u;t++)l=.45*l+.55*(2*Math.random()-1),c[t]=l;const h=n<30?.9985:n<40?.9972:n<50?.9965:n<60?.9958:.9945;for(let t=u;t<i;t++)c[t]=.5*h*(c[t-u]+c[t-u+1]);let f=0,p=0;for(let t=0;t<i;t++)f+=c[t];f/=i;for(let t=0;t<i;t++)c[t]-=f,p=Math.max(p,Math.abs(c[t]));const m=.9/(p||1);for(let t=0;t<i;t++)c[t]*=m;return r.set(a,o),o}(n);const l=e.createGain(),h=o.vel??.8,f=o.dur??1.6;return l.gain.setValueAtTime(0,c),l.gain.linearRampToValueAtTime(h,c+.004),l.gain.setValueAtTime(h,c+Math.max(.01,f-.08)),l.gain.linearRampToValueAtTime(0,c+f),u.connect(l).connect(a),u.start(c),u.stop(c+f+.05),g.add(u),u.onended=()=>{g.delete(u);try{l.disconnect()}catch(t){}},u}function b(){g.forEach(t=>{try{t.stop()}catch(t){}}),g.clear()}let T=null;function y(){if(!T)return;const{o:t,o2:n,g:a}=T,r=e.currentTime;a.gain.cancelScheduledValues(r),a.gain.setTargetAtTime(0,r,.05);try{t.stop(r+.3),n.stop(r+.3)}catch(t){}T=null}let v="click";function w(t,n,a,r,s=.5){const i=e.createGain();let o;i.connect(t);const c="sub"===r||"ghost"===r,u=Math.max(.012,Math.min("accent"===r?.05:.035,.45*s)),l={accent:1,beat:.72,weak:.5,sub:.55,ghost:.22,poly:.75}[r]??.7;if("poly"===r)o=e.createOscillator(),o.type="triangle",o.frequency.value=520,i.gain.setValueAtTime(.5*l,a),i.gain.exponentialRampToValueAtTime(.001,a+1.6*u),o.connect(i),o.start(a),o.stop(a+1.6*u+.01);else if("wood"===v)o=e.createOscillator(),o.type="sine",o.frequency.setValueAtTime("accent"===r?1250:c?700:"weak"===r?820:900,a),o.frequency.exponentialRampToValueAtTime(300,a+1.4*u),i.gain.setValueAtTime(.9*l,a),i.gain.exponentialRampToValueAtTime(.001,a+2*u),o.connect(i),o.start(a),o.stop(a+2*u+.01);else if("hat"===v){const t=Math.floor(e.sampleRate*Math.min(.05,1.5*u)),n=e.createBuffer(1,t,e.sampleRate),s=n.getChannelData(0);for(let e=0;e<t;e++)s[e]=(2*Math.random()-1)*(1-e/t);o=e.createBufferSource(),o.buffer=n;const c=e.createBiquadFilter();c.type="highpass",c.frequency.value="accent"===r?5e3:7e3,i.gain.value=l,o.connect(c).connect(i),o.start(a)}else o=e.createOscillator(),o.type="square",o.frequency.value="accent"===r?1760:c?880:"weak"===r?1100:1320,i.gain.setValueAtTime(.4*l,a),i.gain.exponentialRampToValueAtTime(.001,a+u),o.connect(i),o.start(a),o.stop(a+u+.01);const h={src:o,g:i};n.add(h),o.onended=()=>{n.delete(h);try{i.disconnect()}catch(t){}}}const q={q:{group:"basic",offs:[0]},e:{group:"basic",offs:[0,.5]},s:{group:"basic",offs:[0,1/4,.5,3/4]},t32:{group:"basic",offs:[0,1,2,3,4,5,6,7].map(t=>t/8)},tri:{group:"comp",offs:[0,1/3,2/3]},swing:{group:"comp",offs:[0,2/3],swing:!0},shuffle:{group:"comp",offs:[0,1/3,2/3],ghost:[1]},triOpen:{group:"comp",offs:[0,2/3,4/3],span:2},sext:{group:"comp",offs:[0,1,2,3,4,5].map(t=>t/6)},quint:{group:"irr",offs:[0,1,2,3,4].map(t=>t/5)},sept:{group:"irr",offs:[0,1,2,3,4,5,6].map(t=>t/7)},gallop:{group:"pat",offs:[0,.5,3/4]},revGallop:{group:"pat",offs:[0,1/4,.5]},dotted:{group:"pat",offs:[0,3/4]}},S=(t,e=2/3)=>{const n=q[t]||q.q;return n.swing?[0,e]:n.offs},A={bpm:80,beats:4,groups:null,sub:"q",swing:2/3,accent:!0,grid:null,poly:null,mute:null,drop:0,trainer:null,vol:{beat:.85,sub:.6},running:!1,listeners:new Set,_run:null,barEvents(t=0){const e=[],n=this.beats,a=q[this.sub]||q.q,r=a.span||1,s=new Set;if(this.groups){let t=0;this.groups.forEach(e=>{s.add(t),t+=e})}for(let t=0;t<n;t++){const i=this.grid&&this.grid[t],o=0===t&&this.accent?"accent":this.groups?s.has(t)?"beat":"weak":"beat",c=i?i[0]:1;if(0!==c?e.push({t:t,kind:2===c?"accent":o,b:t,s:0}):e.push({t:t,kind:"rest",b:t,s:0}),1===r){S(this.sub,this.swing).forEach((n,r)=>{if(0===r)return;const s=i?i[r]??1:1;0!==s?e.push({t:t+n,kind:2===s?"beat":(a.ghost||[]).includes(r)?"ghost":"sub",b:t,s:r}):e.push({t:t+n,kind:"rest",b:t,s:r})})}else t%r===0&&a.offs.forEach((a,r)=>{a>0&&t+a<n&&e.push({t:t+a,kind:"sub",b:t+Math.floor(a),s:r})})}if(this.poly){const[a,r]=this.poly,s=t*n;for(let t=Math.floor(s/r);t*r<s+n;t++)for(let i=0;i<a;i++){const o=t*r+i*r/a;o>=s-1e-9&&o<s+n-1e-9&&e.push({t:o-s,kind:"poly",b:Math.floor(o-s),s:-1})}}return e.sort((t,e)=>t.t-e.t)},start(){i(),this.stop();const t={bus:e.createGain(),beatBus:e.createGain(),subBus:e.createGain(),nodes:new Set,barStart:e.currentTime+.12,bar:0,queue:[],timer:0,alive:!0,t0:e.currentTime,lastStep:e.currentTime};t.bus.gain.value=.9,t.beatBus.gain.value=this.vol.beat,t.subBus.gain.value=this.vol.sub,t.beatBus.connect(t.bus),t.subBus.connect(t.bus),t.bus.connect(n),this._run=t,this.running=!0;const a=()=>{const n=60/this.bpm,a=this.mute&&this.mute.mute>0&&t.bar%(this.mute.play+this.mute.mute)>=this.mute.play,r=this.barEvents(t.bar),s=new Set;if(this.drop>0&&!a)for(let t=1;t<this.beats;t++)Math.random()<this.drop&&s.add(t);r.forEach(e=>t.queue.push({...e,when:t.barStart+e.t*n,gap:n/Math.max(1,S(this.sub,this.swing).length),bar:t.bar,muted:a||s.has(e.b)&&0===e.s})),t.muted=a,t.barStart+=this.beats*n,t.bar++;const i=this.trainer;if(i&&this.bpm<i.max){let n=!1;if("min"===i.mode?e.currentTime-t.lastStep>=60*i.every&&(t.lastStep=e.currentTime,n=!0):t.bar%i.every===0&&(n=!0),n){this.bpm=Math.min(i.max,this.bpm+i.add);l(t.barStart,()=>{t.alive&&this.listeners.forEach(e=>e(-1,0,t.bar,{}))},"metro")}}},r=()=>{if(t.alive){for(;(!t.queue.length||t.barStart<e.currentTime+.25)&&(a(),!(t.queue.length>400)););for(;t.queue.length&&t.queue[0].when<e.currentTime+.12;){const n=t.queue.shift();if(t.cur={bar:n.bar,t:n.t,when:n.when},"rest"!==n.kind&&!n.muted&&n.when>=e.currentTime-.01){w("sub"===n.kind||"ghost"===n.kind?t.subBus:t.beatBus,t.nodes,n.when,n.kind,n.gap)}const a={kind:n.kind,muted:n.muted,t:n.t};l(n.when,()=>{t.alive&&this.listeners.forEach(t=>t(n.b,n.s,n.bar,a))},"metro")}}};t.timer=setInterval(r,25),r()},setVol(t,n){this.vol={beat:t,sub:n};const a=this._run;if(a)try{a.beatBus.gain.setTargetAtTime(t,e.currentTime,.02),a.subBus.gain.setTargetAtTime(n,e.currentTime,.02)}catch(t){}},refresh(){const t=this._run;if(!t)return;t.queue=[];const n=60/this.bpm;if(!t.cur)return t.bar=0,void(t.barStart=Math.max(e.currentTime+.05,t.t0+.12));const{bar:a,t:r,when:s}=t.cur;this.barEvents(a).filter(t=>t.t>r+1e-6).forEach(e=>t.queue.push({...e,when:s+(e.t-r)*n,gap:n/Math.max(1,S(this.sub,this.swing).length),bar:a,muted:!!t.muted})),t.barStart=s+Math.max(0,this.beats-r)*n,t.bar=a+1},stop(){const t=this._run;if(this.running=!1,this._run=null,h("metro"),!t)return;t.alive=!1,clearInterval(t.timer),t.queue=[];const n=e.currentTime;try{t.bus.gain.cancelScheduledValues(n),t.bus.gain.setValueAtTime(0,n)}catch(t){}t.nodes.forEach(({src:t,g:e})=>{try{t.onended=null,t.stop(0)}catch(t){}try{t.disconnect(),e.disconnect()}catch(t){}}),t.nodes.clear(),[t.beatBus,t.subBus,t.bus].forEach(t=>{try{t.disconnect()}catch(t){}})}},M={playing:!1,play(t,a,{onStep:r,onEnd:s,countIn:o=2,div:c=2}={}){i(),this.stop(),this.playing=!0;const u=60/a/c;let h=e.currentTime+.12;const f=e.createGain();f.connect(n);const p=new Set;for(let t=0;t<o;t++)w(f,p,h+t*u*2,0===t?"accent":"beat");h+=o*u*2,t.forEach((t,e)=>{d(t,h+e*u,{dur:Math.max(.4,1.6*u),vel:.75}),l(h+e*u,()=>r&&r(e),"seq")}),l(h+t.length*u+.2,()=>{this.playing=!1,s&&s()},"seq"),this._bus={bus:f,nodes:p}},stop(){if(this.playing=!1,h("seq"),b(),this._bus){this._bus.nodes.forEach(({src:t})=>{try{t.stop(0)}catch(t){}});try{this._bus.bus.disconnect()}catch(t){}this._bus=null}}};let V=null;function k(){if(!V)return;const{o:t,o2:n,g:a}=V,r=e.currentTime;a.gain.cancelScheduledValues(r),a.gain.setTargetAtTime(0,r,.08),t.stop(r+.5),n.stop(r+.5),setTimeout(()=>{try{a.disconnect()}catch(t){}},600),V=null}return{ensure:i,setSession:s,at:l,clearQueue:h,pluck:d,playMidi:(t,e)=>d(t,null,e),strum:function(t,n={}){i();const a=e.currentTime+.02;t.forEach((t,e)=>d(t,a+e*(n.spread??.025),{dur:2,vel:.6,...n}))},refTone:function(n,r=1.8){i();const s=e.currentTime+.02,o=e.createOscillator(),c=e.createOscillator(),u=e.createGain(),l=e.createGain();o.type="triangle",c.type="sine",o.frequency.value=t.freq(n),c.frequency.value=2*t.freq(n),l.gain.value=.3,u.gain.setValueAtTime(0,s),u.gain.linearRampToValueAtTime(.35,s+.05),u.gain.setValueAtTime(.35,s+r-.3),u.gain.linearRampToValueAtTime(0,s+r),o.connect(u),c.connect(l).connect(u),u.connect(a),o.start(s),c.start(s),o.stop(s+r),c.stop(s+r)},refHold:function(n){i(),y();const r=e.currentTime+.02,s=e.createOscillator(),o=e.createOscillator(),c=e.createGain(),u=e.createGain();s.type="triangle",o.type="sine",s.frequency.value=t.freq(n),o.frequency.value=2*t.freq(n),u.gain.value=.25,c.gain.setValueAtTime(0,r),c.gain.linearRampToValueAtTime(.3,r+.06),s.connect(c),o.connect(u).connect(c),c.connect(a),s.start(r),o.start(r),T={o:s,o2:o,g:c,midi:n}},refStop:y,Metro:A,Seq:M,SUBS:q,subOffs:S,droneStart:function(a){i(),k();const r=e.createOscillator(),s=e.createOscillator(),o=e.createBiquadFilter(),c=e.createGain();r.type="sawtooth",s.type="sawtooth",r.frequency.value=t.freq(a),s.frequency.value=t.freq(a+7),s.detune.value=4,o.type="lowpass",o.frequency.value=600,c.gain.setValueAtTime(0,e.currentTime),c.gain.linearRampToValueAtTime(.07,e.currentTime+.6),r.connect(o),s.connect(o),o.connect(c).connect(n),r.start(),s.start(),V={o:r,o2:s,g:c}},droneStop:k,stopAll:function(){A.stop(),M.stop(),k(),b(),y()},get ctx(){return e},get droneOn(){return!!V},get held(){return T?T.midi:null},outLatency:p,set userLagMs(t){f=+t||0},get userLagMs(){return f},set clickSound(t){v=t},get clickSound(){return v},_scheduleClick:(t,a)=>{i();const r=e.createGain();r.connect(n),w(r,new Set,t??e.currentTime+.01,a||"beat")}}})();
+/* OBI 2.1 — audio: guitarra/bajo sintetizados (Karplus-Strong), metrónomo con subdivisiones avanzadas, secuencias y bordón. Todo se genera en el dispositivo. */
+window.OBI_AUDIO = (() => {
+  const M = window.OBI_MUSIC;
+  let ctx = null;
+  let master = null;
+  let synthBus = null;
+  const cache = new Map();
+
+  function setSession(type) {
+    // iOS 17+: 'playback' suena aunque el iPhone esté en silencio; 'play-and-record' para el afinador.
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* sin soporte */ }
+  }
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC({ latencyHint: 'interactive' });
+      master = ctx.createDynamicsCompressor();
+      master.threshold.value = -10;
+      master.ratio.value = 4;
+      master.connect(ctx.destination);
+      synthBus = ctx.createGain();
+      synthBus.gain.value = 0.8;
+      synthBus.connect(master);
+      requestAnimationFrame(pump);
+    }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  let unlocked = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    setSession('playback');
+    ensure();
+    const b = ctx.createBuffer(1, 1, 22050);
+    const s = ctx.createBufferSource();
+    s.buffer = b; s.connect(ctx.destination); s.start(0);
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
+
+  /* ---------- Cola visual sincronizada con el reloj de audio ---------- */
+  let queue = [];
+  function at(time, fn, tag) { queue.push({ time, fn, tag }); queue.sort((a, b) => a.time - b.time); }
+  function clearQueue(tag) { queue = tag ? queue.filter((q) => q.tag !== tag) : []; }
+  // Retardo visual: latencia de salida del dispositivo (Bluetooth, etc.) + compensación manual
+  let userLagMs = 0;
+  const outLatency = () => (ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0);
+  function pump() {
+    if (ctx) {
+      const t = ctx.currentTime - outLatency() - userLagMs / 1000;
+      while (queue.length && queue[0].time <= t + 0.008) { const q = queue.shift(); try { q.fn(); } catch (e) { console.error(e); } }
+    }
+    requestAnimationFrame(pump);
+  }
+
+  /* ---------- Cuerda sintetizada ---------- */
+  function ksBuffer(midi) {
+    const key = `${midi}@${M.a4}`;
+    if (cache.has(key)) return cache.get(key);
+    const sr = ctx.sampleRate;
+    const len = Math.floor(sr * 2.4);
+    const buf = ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    const N = Math.max(2, Math.round(sr / M.freq(midi)));
+    let last = 0;
+    for (let i = 0; i < N; i++) { last = last * 0.45 + (Math.random() * 2 - 1) * 0.55; d[i] = last; }
+    const decay = midi < 30 ? 0.9985 : midi < 40 ? 0.9972 : midi < 50 ? 0.9965 : midi < 60 ? 0.9958 : 0.9945;
+    for (let i = N; i < len; i++) d[i] = decay * 0.5 * (d[i - N] + d[i - N + 1]);
+    let mean = 0; let mx = 0;
+    for (let i = 0; i < len; i++) mean += d[i];
+    mean /= len;
+    for (let i = 0; i < len; i++) { d[i] -= mean; mx = Math.max(mx, Math.abs(d[i])); }
+    const g = 0.9 / (mx || 1);
+    for (let i = 0; i < len; i++) d[i] *= g;
+    cache.set(key, buf);
+    return buf;
+  }
+  const voices = new Set();
+  function pluck(midi, when, opts = {}) {
+    ensure();
+    const t = Math.max(when ?? ctx.currentTime, ctx.currentTime);
+    const src = ctx.createBufferSource();
+    src.buffer = ksBuffer(midi);
+    const g = ctx.createGain();
+    const vel = opts.vel ?? 0.8;
+    const dur = opts.dur ?? 1.6;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.004);
+    g.gain.setValueAtTime(vel, t + Math.max(0.01, dur - 0.08));
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(g).connect(synthBus);
+    src.start(t);
+    src.stop(t + dur + 0.05);
+    voices.add(src);
+    src.onended = () => { voices.delete(src); try { g.disconnect(); } catch (e) { /* ya desconectado */ } };
+    return src;
+  }
+  const playMidi = (m, opts) => pluck(m, null, opts);
+  function strum(midis, opts = {}) {
+    ensure();
+    const t = ctx.currentTime + 0.02;
+    midis.forEach((m, i) => pluck(m, t + i * (opts.spread ?? 0.025), { dur: 2, vel: 0.6, ...opts }));
+  }
+  function stopVoices() { voices.forEach((v) => { try { v.stop(); } catch (e) { /* nada */ } }); voices.clear(); }
+
+  let held = null;
+  function refStop() {
+    if (!held) return;
+    const { o, o2, g } = held; const n = ctx.currentTime;
+    g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, 0.05);
+    try { o.stop(n + 0.3); o2.stop(n + 0.3); } catch (e) { /* nada */ }
+    held = null;
+  }
+  // Tono de referencia sostenido (hasta que se vuelve a tocar)
+  function refHold(midi) {
+    ensure(); refStop();
+    const t = ctx.currentTime + 0.02;
+    const o = ctx.createOscillator(); const o2 = ctx.createOscillator(); const g = ctx.createGain(); const g2 = ctx.createGain();
+    o.type = 'triangle'; o2.type = 'sine';
+    o.frequency.value = M.freq(midi); o2.frequency.value = M.freq(midi) * 2; g2.gain.value = 0.25;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.06);
+    o.connect(g); o2.connect(g2).connect(g); g.connect(synthBus);
+    o.start(t); o2.start(t);
+    held = { o, o2, g, midi };
+  }
+  function refTone(midi, dur = 1.8) {
+    ensure();
+    const t = ctx.currentTime + 0.02;
+    const o = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const g = ctx.createGain();
+    const g2 = ctx.createGain();
+    o.type = 'triangle'; o2.type = 'sine';
+    o.frequency.value = M.freq(midi); o2.frequency.value = M.freq(midi) * 2;
+    g2.gain.value = 0.3;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.35, t + 0.05);
+    g.gain.setValueAtTime(0.35, t + dur - 0.3);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); o2.connect(g2).connect(g); g.connect(synthBus);
+    o.start(t); o2.start(t); o.stop(t + dur); o2.stop(t + dur);
+  }
+
+  /* ---------- Metrónomo ----------
+     Cada arranque crea su propio bus (pulso y subdivisión con volumen independiente). Al detener: se cancela el planificador,
+     se borran los avisos pendientes, se paran los osciladores ya programados y se desconecta el bus: no queda ningún click residual.
+     El compás se arma por adelantado: eventos {t (en pulsos), kind, b (pulso), s (golpe dentro del pulso)}. */
+  let clickSound = 'click';
+  // kind: accent | beat | weak (pulso débil en compases /8) | sub | ghost | poly
+  function scheduleClick(bus, nodes, when, kind, gap = 0.5) {
+    const g = ctx.createGain();
+    g.connect(bus);
+    let src;
+    const isSub = kind === 'sub' || kind === 'ghost';
+    const dec = Math.max(0.012, Math.min(kind === 'accent' ? 0.05 : 0.035, gap * 0.45)); // a tempos altos el click se acorta: menos fatiga
+    const lvl = { accent: 1, beat: 0.72, weak: 0.5, sub: 0.55, ghost: 0.22, poly: 0.75 }[kind] ?? 0.7;
+    if (kind === 'poly') {
+      src = ctx.createOscillator(); src.type = 'triangle';
+      src.frequency.value = 520;
+      g.gain.setValueAtTime(0.5 * lvl, when); g.gain.exponentialRampToValueAtTime(0.001, when + dec * 1.6);
+      src.connect(g); src.start(when); src.stop(when + dec * 1.6 + 0.01);
+    } else if (clickSound === 'wood') {
+      src = ctx.createOscillator();
+      src.type = 'sine';
+      src.frequency.setValueAtTime(kind === 'accent' ? 1250 : isSub ? 700 : kind === 'weak' ? 820 : 900, when);
+      src.frequency.exponentialRampToValueAtTime(300, when + dec * 1.4);
+      g.gain.setValueAtTime(0.9 * lvl, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + dec * 2);
+      src.connect(g); src.start(when); src.stop(when + dec * 2 + 0.01);
+    } else if (clickSound === 'hat') {
+      const len = Math.floor(ctx.sampleRate * Math.min(0.05, dec * 1.5));
+      const b = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      src = ctx.createBufferSource();
+      src.buffer = b;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = kind === 'accent' ? 5000 : 7000;
+      g.gain.value = lvl;
+      src.connect(hp).connect(g); src.start(when);
+    } else {
+      src = ctx.createOscillator();
+      src.type = 'square';
+      src.frequency.value = kind === 'accent' ? 1760 : isSub ? 880 : kind === 'weak' ? 1100 : 1320;
+      g.gain.setValueAtTime(0.4 * lvl, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + dec);
+      src.connect(g); src.start(when); src.stop(when + dec + 0.01);
+    }
+    const item = { src, g };
+    nodes.add(item);
+    src.onended = () => { nodes.delete(item); try { g.disconnect(); } catch (e) { /* nada */ } };
+  }
+
+  // Subdivisiones: offs = posiciones dentro del pulso (0–1), span = pulsos que abarca el patrón, ghost = índices suaves
+  const SUBS = {
+    q: { group: 'basic', offs: [0] },
+    e: { group: 'basic', offs: [0, 1 / 2] },
+    s: { group: 'basic', offs: [0, 1 / 4, 2 / 4, 3 / 4] },
+    t32: { group: 'basic', offs: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k / 8) },
+    tri: { group: 'comp', offs: [0, 1 / 3, 2 / 3] },
+    swing: { group: 'comp', offs: [0, 2 / 3], swing: true },
+    shuffle: { group: 'comp', offs: [0, 1 / 3, 2 / 3], ghost: [1] },
+    triOpen: { group: 'comp', offs: [0, 2 / 3, 4 / 3], span: 2 },
+    sext: { group: 'comp', offs: [0, 1, 2, 3, 4, 5].map((k) => k / 6) },
+    quint: { group: 'irr', offs: [0, 1, 2, 3, 4].map((k) => k / 5) },
+    sept: { group: 'irr', offs: [0, 1, 2, 3, 4, 5, 6].map((k) => k / 7) },
+    gallop: { group: 'pat', offs: [0, 1 / 2, 3 / 4] },
+    revGallop: { group: 'pat', offs: [0, 1 / 4, 1 / 2] },
+    dotted: { group: 'pat', offs: [0, 3 / 4] },
+  };
+  const subOffs = (id, swing = 2 / 3) => { const p = SUBS[id] || SUBS.q; return p.swing ? [0, swing] : p.offs; };
+
+  const Metro = {
+    bpm: 80, beats: 4, groups: null, sub: 'q', swing: 2 / 3, accent: true, grid: null, poly: null,
+    mute: null, drop: 0, trainer: null, vol: { beat: 0.85, sub: 0.6 }, running: false,
+    listeners: new Set(),
+    _run: null,
+    // Eventos de un compás (en pulsos). barIdx sirve para polirritmia continua y silencios programados.
+    barEvents(barIdx = 0) {
+      const ev = [];
+      const n = this.beats; const p = SUBS[this.sub] || SUBS.q;
+      const span = p.span || 1;
+      const groupStarts = new Set(); if (this.groups) { let acc = 0; this.groups.forEach((g) => { groupStarts.add(acc); acc += g; }); }
+      for (let b = 0; b < n; b++) {
+        const row = this.grid && this.grid[b];
+        const base = b === 0 && this.accent ? 'accent' : this.groups ? (groupStarts.has(b) ? 'beat' : 'weak') : 'beat';
+        const st0 = row ? row[0] : 1;
+        if (st0 !== 0) ev.push({ t: b, kind: st0 === 2 ? 'accent' : base, b, s: 0 });
+        else ev.push({ t: b, kind: 'rest', b, s: 0 });
+        if (span === 1) {
+          const offs = subOffs(this.sub, this.swing);
+          offs.forEach((o, k) => {
+            if (k === 0) return;
+            const st = row ? row[k] ?? 1 : 1;
+            if (st === 0) { ev.push({ t: b + o, kind: 'rest', b, s: k }); return; }
+            ev.push({ t: b + o, kind: st === 2 ? 'beat' : (p.ghost || []).includes(k) ? 'ghost' : 'sub', b, s: k });
+          });
+        } else if (b % span === 0) {
+          p.offs.forEach((o, k) => { if (o > 0 && b + o < n) ev.push({ t: b + o, kind: 'sub', b: b + Math.floor(o), s: k }); });
+        }
+      }
+      if (this.poly) { // a:b → a golpes repartidos en b pulsos, continuo entre compases
+        const [pa, pb] = this.poly; const B0 = barIdx * n;
+        const g0 = Math.floor(B0 / pb);
+        for (let g = g0; g * pb < B0 + n; g++) {
+          for (let k = 0; k < pa; k++) { const tg = g * pb + (k * pb) / pa; if (tg >= B0 - 1e-9 && tg < B0 + n - 1e-9) ev.push({ t: tg - B0, kind: 'poly', b: Math.floor(tg - B0), s: -1 }); }
+        }
+      }
+      return ev.sort((x, y) => x.t - y.t);
+    },
+    start() {
+      ensure();
+      this.stop();
+      const run = { bus: ctx.createGain(), beatBus: ctx.createGain(), subBus: ctx.createGain(), nodes: new Set(), barStart: ctx.currentTime + 0.12, bar: 0, queue: [], timer: 0, alive: true, t0: ctx.currentTime, lastStep: ctx.currentTime };
+      run.bus.gain.value = 0.9;
+      run.beatBus.gain.value = this.vol.beat; run.subBus.gain.value = this.vol.sub;
+      run.beatBus.connect(run.bus); run.subBus.connect(run.bus); run.bus.connect(master);
+      this._run = run;
+      this.running = true;
+      const loadBar = () => {
+        const spb = 60 / this.bpm;
+        const muted = this.mute && this.mute.mute > 0 && (run.bar % (this.mute.play + this.mute.mute)) >= this.mute.play;
+        const evs = this.barEvents(run.bar);
+        const dropped = new Set();
+        if (this.drop > 0 && !muted) for (let b = 1; b < this.beats; b++) if (Math.random() < this.drop) dropped.add(b);
+        evs.forEach((e) => run.queue.push({ ...e, when: run.barStart + e.t * spb, gap: spb / Math.max(1, subOffs(this.sub, this.swing).length), bar: run.bar, muted: muted || (dropped.has(e.b) && e.s === 0) }));
+        run.muted = muted;
+        run.barStart += this.beats * spb;
+        run.bar++;
+        // entrenador de velocidad: por compases o por minutos
+        const tr = this.trainer;
+        if (tr && this.bpm < tr.max) {
+          let up = false;
+          if (tr.mode === 'min') { if (ctx.currentTime - run.lastStep >= tr.every * 60) { run.lastStep = ctx.currentTime; up = true; } } else if (run.bar % tr.every === 0) up = true;
+          if (up) { this.bpm = Math.min(tr.max, this.bpm + tr.add); const when = run.barStart; at(when, () => { if (run.alive) this.listeners.forEach((l) => l(-1, 0, run.bar, {})); }, 'metro'); }
+        }
+      };
+      const tick = () => {
+        if (!run.alive) return;
+        while (!run.queue.length || run.barStart < ctx.currentTime + 0.25) { loadBar(); if (run.queue.length > 400) break; }
+        while (run.queue.length && run.queue[0].when < ctx.currentTime + 0.12) {
+          const e = run.queue.shift();
+          run.cur = { bar: e.bar, t: e.t, when: e.when };
+          if (e.kind !== 'rest' && !e.muted && e.when >= ctx.currentTime - 0.01) {
+            const isSub = e.kind === 'sub' || e.kind === 'ghost';
+            scheduleClick(isSub ? run.subBus : run.beatBus, run.nodes, e.when, e.kind, e.gap);
+          }
+          const info = { kind: e.kind, muted: e.muted, t: e.t };
+          at(e.when, () => { if (run.alive) this.listeners.forEach((l) => l(e.b, e.s, e.bar, info)); }, 'metro');
+        }
+      };
+      run.timer = setInterval(tick, 25);
+      tick();
+    },
+    setVol(beat, sub) {
+      this.vol = { beat, sub };
+      const r = this._run; if (!r) return;
+      try { r.beatBus.gain.setTargetAtTime(beat, ctx.currentTime, 0.02); r.subBus.gain.setTargetAtTime(sub, ctx.currentTime, 0.02); } catch (e) { /* nada */ }
+    },
+    // Cambios en marcha (tempo, compás, subdivisión, acentos): se rehace lo que falta desde el último golpe enviado
+    refresh() {
+      const r = this._run; if (!r) return;
+      r.queue = [];
+      const spb = 60 / this.bpm;
+      if (!r.cur) { r.bar = 0; r.barStart = Math.max(ctx.currentTime + 0.05, r.t0 + 0.12); return; }
+      const { bar, t, when } = r.cur;
+      const evs = this.barEvents(bar).filter((e) => e.t > t + 1e-6);
+      evs.forEach((e) => r.queue.push({ ...e, when: when + (e.t - t) * spb, gap: spb / Math.max(1, subOffs(this.sub, this.swing).length), bar, muted: !!r.muted }));
+      r.barStart = when + Math.max(0, this.beats - t) * spb;
+      r.bar = bar + 1;
+    },
+    stop() {
+      const run = this._run;
+      this.running = false;
+      this._run = null;
+      clearQueue('metro');
+      if (!run) return;
+      run.alive = false;
+      clearInterval(run.timer);
+      run.queue = [];
+      const now = ctx.currentTime;
+      try { run.bus.gain.cancelScheduledValues(now); run.bus.gain.setValueAtTime(0, now); } catch (e) { /* nada */ }
+      run.nodes.forEach(({ src, g }) => {
+        try { src.onended = null; src.stop(0); } catch (e) { /* ya parado */ }
+        try { src.disconnect(); g.disconnect(); } catch (e) { /* nada */ }
+      });
+      run.nodes.clear();
+      [run.beatBus, run.subBus, run.bus].forEach((n) => { try { n.disconnect(); } catch (e) { /* nada */ } });
+    },
+  };
+
+  /* ---------- Secuencia simple (tocar una escala) ---------- */
+  const Seq = {
+    playing: false,
+    play(midis, bpm, { onStep, onEnd, countIn = 2, div = 2 } = {}) {
+      ensure();
+      this.stop();
+      this.playing = true;
+      const spb = 60 / bpm / div; // corcheas por defecto
+      let t = ctx.currentTime + 0.12;
+      const bus = ctx.createGain(); bus.connect(master);
+      const nodes = new Set();
+      for (let i = 0; i < countIn; i++) scheduleClick(bus, nodes, t + i * spb * 2, i === 0 ? 'accent' : 'beat');
+      t += countIn * spb * 2;
+      midis.forEach((m, i) => {
+        pluck(m, t + i * spb, { dur: Math.max(0.4, spb * 1.6), vel: 0.75 });
+        at(t + i * spb, () => onStep && onStep(i), 'seq');
+      });
+      at(t + midis.length * spb + 0.2, () => { this.playing = false; if (onEnd) onEnd(); }, 'seq');
+      this._bus = { bus, nodes };
+    },
+    stop() {
+      this.playing = false;
+      clearQueue('seq');
+      stopVoices();
+      if (this._bus) {
+        this._bus.nodes.forEach(({ src }) => { try { src.stop(0); } catch (e) { /* nada */ } });
+        try { this._bus.bus.disconnect(); } catch (e) { /* nada */ }
+        this._bus = null;
+      }
+    },
+  };
+
+  /* ---------- Bordón ---------- */
+  let drone = null;
+  function droneStart(midi) {
+    ensure();
+    droneStop();
+    const o = ctx.createOscillator(); const o2 = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter(); const g = ctx.createGain();
+    o.type = 'sawtooth'; o2.type = 'sawtooth';
+    o.frequency.value = M.freq(midi); o2.frequency.value = M.freq(midi + 7); o2.detune.value = 4;
+    lp.type = 'lowpass'; lp.frequency.value = 600;
+    g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 0.6);
+    o.connect(lp); o2.connect(lp); lp.connect(g).connect(master);
+    o.start(); o2.start();
+    drone = { o, o2, g };
+  }
+  function droneStop() {
+    if (!drone) return;
+    const { o, o2, g } = drone;
+    const n = ctx.currentTime;
+    g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, 0.08);
+    o.stop(n + 0.5); o2.stop(n + 0.5);
+    setTimeout(() => { try { g.disconnect(); } catch (e) { /* nada */ } }, 600);
+    drone = null;
+  }
+
+  function stopAll() { Metro.stop(); Seq.stop(); droneStop(); stopVoices(); refStop(); }
+
+  return {
+    ensure, setSession, at, clearQueue, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
+    get ctx() { return ctx; }, get droneOn() { return !!drone; }, get held() { return held ? held.midi : null; },
+    outLatency, set userLagMs(v) { userLagMs = +v || 0; }, get userLagMs() { return userLagMs; },
+    set clickSound(v) { clickSound = v; }, get clickSound() { return clickSound; },
+    _scheduleClick: (when, kind) => { ensure(); const b = ctx.createGain(); b.connect(master); scheduleClick(b, new Set(), when ?? ctx.currentTime + 0.01, kind || 'beat'); },
+  };
+})();

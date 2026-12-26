@@ -1,1 +1,102 @@
-window.OBI_SHARE=(()=>{const e=["fill","stroke","stroke-width","stroke-dasharray","opacity","fill-opacity","stroke-opacity","font-size","font-weight","font-family","text-anchor","text-decoration"];function t(t){const i=t.cloneNode(!0),a=[t,...t.querySelectorAll("*")],n=[i,...i.querySelectorAll("*")];return a.forEach((t,i)=>{const a=getComputedStyle(t),r=n[i];e.forEach(e=>{const t=a.getPropertyValue(e);!t||"none"===t||"normal"===t||"opacity"===e&&"1"===t?"none"!==t||"fill"!==e&&"stroke"!==e||r.style.setProperty(e,"none"):r.style.setProperty(e,t)}),r.classList&&r.classList.contains("fb-hit")&&r.remove()}),i.setAttribute("xmlns","http://www.w3.org/2000/svg"),(new XMLSerializer).serializeToString(i)}async function i({title:e,lines:i=[],svg:a}){const n=getComputedStyle(document.documentElement),r=(e,t)=>(n.getPropertyValue(e)||"").trim()||t,o=r("--surface","#221b16"),l=r("--ink","#f7efe6"),s=r("--muted","#b3a08e"),c=r("--acc","#ff6a1a"),d=r("--font","system-ui, sans-serif");let g=null,f=0,m=0;if(a){const e=a.viewBox.baseVal;f=e.width,m=e.height;const i=t(a);g=await(u=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(i)}`,new Promise((e,t)=>{const i=new Image;i.onload=()=>e(i),i.onerror=t,i.src=u}))}var u;const w=Math.max(720,Math.min(1600,f+64)),h=32,p=g?Math.min(f,w-64):0,y=g?m*p/f:0,v=76+28*i.length+16+y+50,S=document.createElement("canvas");S.width=2*w,S.height=2*v;const x=S.getContext("2d");return x.scale(2,2),x.fillStyle=o,x.fillRect(0,0,w,v),x.fillStyle=c,x.fillRect(0,0,w,6),x.fillStyle=c,x.font=`900 30px ${d}`,x.textBaseline="top",x.fillText(e,h,h),x.fillStyle=l,x.font=`700 18px ${d}`,i.forEach((e,t)=>x.fillText(e,h,80+28*t)),g&&x.drawImage(g,h,76+28*i.length+16,p,y),x.fillStyle=s,x.font=`800 14px ${d}`,x.fillText("OBI · guitarra",h,v-30),S}const a=e=>new Promise(t=>{const i=new FileReader;i.onload=()=>t(String(i.result).split(",")[1]),i.readAsDataURL(e)});return{shareCard:async function({title:e,lines:t,svg:n,file:r,t:o}){const l=e=>window.OBI_TOAST&&window.OBI_TOAST(e);try{const c=await i({title:e,lines:t,svg:n}),d=await new Promise(e=>c.toBlob(e,"image/png")),g=`${s=r||e,String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\s-]/g,"").replace(/\s+/g," ").trim()||"OBI"}.png`,f=window.Capacitor;if(f&&f.isNativePlatform&&f.isNativePlatform()){const t=f.Plugins.Filesystem||f.registerPlugin&&f.registerPlugin("Filesystem"),i=f.Plugins.Share||f.registerPlugin&&f.registerPlugin("Share");if(t&&i){const n=await t.writeFile({path:g,data:await a(d),directory:"CACHE"});return void await i.share({title:e,text:e,files:[n.uri],dialogTitle:o("shareImg")})}}const m=new File([d],g,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[m]}))return void await navigator.share({files:[m],title:e});const u=document.createElement("a");u.href=URL.createObjectURL(d),u.download=g,document.body.appendChild(u),u.click(),u.remove(),setTimeout(()=>URL.revokeObjectURL(u.href),4e3),l(o("imgSaved"))}catch(e){if(e&&"AbortError"===e.name)return;console.error(e),l(o("shareFail"))}var s},copyText:async function(e,t){const i=e=>window.OBI_TOAST&&window.OBI_TOAST(e);try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(e);else{const t=document.createElement("textarea");t.value=e,document.body.appendChild(t),t.select(),document.execCommand("copy"),t.remove()}i(t("copied"))}catch(a){const n=window.Capacitor,r=n&&n.Plugins&&n.Plugins.Share;if(r)try{return void await r.share({text:e})}catch(e){}i(t("shareFail"))}},renderCard:i,inlineSvg:t}})();
+/* OBI 2.1 — exportar y compartir una escala o acorde como imagen limpia (PNG) o como texto.
+   En la app Android usa los plugins nativos Filesystem + Share; en la web, Web Share con archivo o descarga. */
+window.OBI_SHARE = (() => {
+  const PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-size', 'font-weight', 'font-family', 'text-anchor', 'text-decoration'];
+
+  // Copia los estilos calculados (tokens CSS del tema) dentro del SVG para que se vea igual fuera de la página
+  function inlineSvg(svg) {
+    const clone = svg.cloneNode(true);
+    const src = [svg, ...svg.querySelectorAll('*')];
+    const dst = [clone, ...clone.querySelectorAll('*')];
+    src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      const d = dst[i];
+      PROPS.forEach((p) => { const v = cs.getPropertyValue(p); if (v && v !== 'none' && v !== 'normal' && !(p === 'opacity' && v === '1')) d.style.setProperty(p, v); else if (v === 'none' && (p === 'fill' || p === 'stroke')) d.style.setProperty(p, 'none'); });
+      if (d.classList && d.classList.contains('fb-hit')) d.remove();
+    });
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    return new XMLSerializer().serializeToString(clone);
+  }
+  const loadImg = (url) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+
+  async function renderCard({ title, lines = [], svg }) {
+    const css = getComputedStyle(document.documentElement);
+    const v = (k, d) => (css.getPropertyValue(k) || '').trim() || d;
+    const bg = v('--surface', '#221b16'); const ink = v('--ink', '#f7efe6'); const muted = v('--muted', '#b3a08e'); const acc = v('--acc', '#ff6a1a');
+    const font = v('--font', 'system-ui, sans-serif');
+    const scale = 2;
+    let img = null; let iw = 0; let ih = 0;
+    if (svg) {
+      const vb = svg.viewBox.baseVal;
+      iw = vb.width; ih = vb.height;
+      const data = inlineSvg(svg);
+      img = await loadImg(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(data)}`);
+    }
+    const W = Math.max(720, Math.min(1600, iw + 64));
+    const pad = 32;
+    const imgW = img ? Math.min(iw, W - pad * 2) : 0; const imgH = img ? (ih * imgW) / iw : 0;
+    const H = pad + 44 + lines.length * 28 + 16 + imgH + 50;
+    const c = document.createElement('canvas');
+    c.width = W * scale; c.height = H * scale;
+    const g = c.getContext('2d');
+    g.scale(scale, scale);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = acc; g.fillRect(0, 0, W, 6);
+    g.fillStyle = acc; g.font = `900 30px ${font}`; g.textBaseline = 'top';
+    g.fillText(title, pad, pad);
+    g.fillStyle = ink; g.font = `700 18px ${font}`;
+    lines.forEach((ln, i) => g.fillText(ln, pad, pad + 48 + i * 28));
+    if (img) g.drawImage(img, pad, pad + 44 + lines.length * 28 + 16, imgW, imgH);
+    g.fillStyle = muted; g.font = `800 14px ${font}`;
+    g.fillText('OBI · guitarra', pad, H - 30);
+    return c;
+  }
+
+  const toB64 = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+  const safeName = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\s-]/g, '').replace(/\s+/g, ' ').trim() || 'OBI';
+
+  async function shareCard({ title, lines, svg, file, t }) {
+    const toast = (m) => window.OBI_TOAST && window.OBI_TOAST(m);
+    try {
+      const canvas = await renderCard({ title, lines, svg });
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+      const name = `${safeName(file || title)}.png`;
+      const cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+        const FS = cap.Plugins.Filesystem || (cap.registerPlugin && cap.registerPlugin('Filesystem'));
+        const SH = cap.Plugins.Share || (cap.registerPlugin && cap.registerPlugin('Share'));
+        if (FS && SH) {
+          const w = await FS.writeFile({ path: name, data: await toB64(blob), directory: 'CACHE' });
+          await SH.share({ title, text: title, files: [w.uri], dialogTitle: t('shareImg') });
+          return;
+        }
+      }
+      const f = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title }); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast(t('imgSaved'));
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      console.error(e);
+      toast(t('shareFail'));
+    }
+  }
+
+  async function copyText(text, t) {
+    const toast = (m) => window.OBI_TOAST && window.OBI_TOAST(m);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      toast(t('copied'));
+    } catch (e) {
+      const cap = window.Capacitor;
+      const SH = cap && cap.Plugins && cap.Plugins.Share;
+      if (SH) { try { await SH.share({ text }); return; } catch (e2) { /* nada */ } }
+      toast(t('shareFail'));
+    }
+  }
+  return { shareCard, copyText, renderCard, inlineSvg };
+})();

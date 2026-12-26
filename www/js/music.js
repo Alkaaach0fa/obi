@@ -1,1 +1,476 @@
-window.OBI_MUSIC=(()=>{const a=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],e=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"],o=["C","D","E","F","G","A","B"],n={C:0,D:2,E:4,F:5,G:7,A:9,B:11},i={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"},r={do:"C",re:"D",mi:"E",fa:"F",sol:"G",la:"A",si:"B"};let t="us";const s=a=>(a%12+12)%12,d=(a,e=t)=>{if(!a)return"";const o=a[0],n=a.slice(1).replace(/##/g,"𝄪").replace(/bb/g,"𝄫").replace(/#/g,"♯").replace(/b/g,"♭");return("lat"===e?i[o]:o)+n},c=a=>{if(!a)return-1;const e=a[0].toUpperCase();if(!(e in n))return-1;let o=n[e];for(const e of a.slice(1))"#"===e||"♯"===e?o++:"b"!==e&&"♭"!==e||o--;return s(o)},l=(o,n=!1)=>(n?e:a)[s(o)];let m=440;const p=(a,e,o,n,i,r="guitar")=>({id:a,strings:e,es:o,en:n,inst:r,notes:i.slice().reverse()}),g=(a,e,o,n,i)=>p(a,e,o,n,i,"bass"),u=[p("std6",6,"Estándar","Standard",[40,45,50,55,59,64]),p("dropd",6,"Drop D","Drop D",[38,45,50,55,59,64]),p("eb6",6,"Medio tono abajo (Mi♭)","Half step down (E♭)",[39,44,49,54,58,63]),p("d6",6,"Un tono abajo (Re)","Whole step down (D)",[38,43,48,53,57,62]),p("dropcs",6,"Drop C♯","Drop C♯",[37,44,49,54,58,63]),p("dropc",6,"Drop C","Drop C",[36,43,48,53,57,62]),p("c6",6,"Do estándar","C standard",[36,41,46,51,55,60]),p("b6",6,"Si estándar (barítono)","B standard (baritone)",[35,40,45,50,54,59]),p("dropb",6,"Drop B","Drop B",[35,42,47,52,56,61]),p("a6",6,"La estándar (barítono)","A standard (baritone)",[33,38,43,48,52,57]),p("dropa6",6,"Drop A","Drop A",[33,40,45,50,54,59]),p("openg",6,"Abierta de Sol","Open G",[38,43,50,55,59,62]),p("opend",6,"Abierta de Re","Open D",[38,45,50,54,57,62]),p("opene",6,"Abierta de Mi","Open E",[40,47,52,56,59,64]),p("opena",6,"Abierta de La","Open A",[40,45,52,57,61,64]),p("openc",6,"Abierta de Do","Open C",[36,43,48,55,60,64]),p("opendm",6,"Abierta de Re menor","Open D minor",[38,45,50,53,57,62]),p("dadgad",6,"DADGAD","DADGAD",[38,45,50,55,57,62]),p("std7",7,"Estándar 7 (Si)","7-string standard (B)",[35,40,45,50,55,59,64]),p("dropa7",7,"Drop A (7)","Drop A (7)",[33,40,45,50,55,59,64]),p("bb7",7,"Medio tono abajo (Si♭)","Half step down (B♭)",[34,39,44,49,54,58,63]),p("a7",7,"La estándar (7)","A standard (7)",[33,38,43,48,53,57,62]),p("dropg7",7,"Drop G (7)","Drop G (7)",[31,38,43,48,53,57,62]),p("g7",7,"Sol estándar (7)","G standard (7)",[31,36,41,46,51,55,60]),p("dropf7",7,"Drop F (7)","Drop F (7)",[29,36,41,46,51,55,60]),p("openg7",7,"Abierta de Sol (7)","Open G (7)",[31,38,43,50,55,59,62]),p("opend7",7,"Abierta de Re (7)","Open D (7)",[33,38,45,50,54,57,62]),p("std8",8,"Estándar 8 (Fa♯)","8-string standard (F♯)",[30,35,40,45,50,55,59,64]),p("f8",8,"Fa estándar (8)","F standard (8)",[29,34,39,44,49,54,58,63]),p("drope8",8,"Drop E (8)","Drop E (8)",[28,35,40,45,50,55,59,64]),p("e8",8,"Mi estándar (8)","E standard (8)",[28,33,38,43,48,53,57,62]),p("dropd8",8,"Drop D♯ / Drop E♭ (8)","Drop D♯ (8)",[27,34,39,44,49,54,58,63]),p("opene8",8,"Abierta de Mi (8)","Open E (8)",[28,35,40,47,52,56,59,64]),g("std4b",4,"Estándar (Mi La Re Sol)","Standard (E A D G)",[28,33,38,43]),g("dropd4b",4,"Drop D","Drop D",[26,33,38,43]),g("eb4b",4,"Medio tono abajo (Mi♭)","Half step down (E♭)",[27,32,37,42]),g("d4b",4,"Re estándar","D standard",[26,31,36,41]),g("dropc4b",4,"Drop C","Drop C",[24,31,36,41]),g("bead4b",4,"BEAD (Si Mi La Re)","BEAD",[23,28,33,38]),g("tenor4b",4,"Tenor (La Re Sol Do)","Tenor (A D G C)",[33,38,43,48]),g("std5b",5,"Estándar 5 (Si grave)","5-string standard (low B)",[23,28,33,38,43]),g("dropa5b",5,"Drop A (5)","Drop A (5)",[21,28,33,38,43]),g("a5b",5,"La estándar (5)","A standard (5)",[21,26,31,36,41]),g("tenor5b",5,"Tenor 5 (Do agudo)","5-string tenor (high C)",[28,33,38,43,48]),g("std6b",6,"Estándar 6 (Si–Do)","6-string standard (B–C)",[23,28,33,38,43,48]),g("fs6b",6,"Fa♯ grave (6)","Low F♯ (6)",[18,23,28,33,38,43]),g("a6b",6,"La estándar (6)","A standard (6)",[21,26,31,36,41,46])],b=(a,e,o,n)=>({key:a,es:e,en:o,list:n}),h=[b("penta","Pentatónicas","Pentatonic",[["pmin","Pentatónica menor","Minor pentatonic",[0,3,5,7,10],"rock blues solo caja"],["pmaj","Pentatónica mayor","Major pentatonic",[0,2,4,7,9],"country gong"],["egypt","Egipcia (suspendida)","Egyptian (suspended)",[0,2,5,7,10],"shang suspended pentatonic"],["manGong","Man gong (blues mayor penta)","Man gong",[0,3,5,8,10],"yu"],["ritusen","Ritusen (Yo)","Ritusen (Yo)",[0,2,5,7,9],"yo japonesa zhi"],["domPent","Pentatónica dominante","Dominant pentatonic",[0,2,4,7,10],"mixolidia penta"],["m6Pent","Pentatónica menor 6","Minor 6 pentatonic",[0,3,5,7,9],"dorica penta"],["majb6Pent","Pentatónica mayor ♭6","Major ♭6 pentatonic",[0,2,4,7,8],""],["hirajoshi","Hirajoshi","Hirajoshi",[0,2,3,7,8],"japonesa japanese"],["insen","In sen","In sen",[0,1,5,7,10],"japonesa japanese"],["iwato","Iwato","Iwato",[0,1,5,6,10],"japonesa japanese"],["kumoi","Kumoi","Kumoi",[0,2,3,7,9],"japonesa japanese akebono"],["pelog","Pelog (aprox.)","Pelog (approx.)",[0,1,3,7,8],"balinesa gamelan"],["chinese","China","Chinese",[0,4,6,7,11],"lidia penta"]]),b("hexa","Hexatónicas","Hexatonic",[["blues","Blues menor","Minor blues",[0,3,5,6,7,10],"blue note b5"],["bluesM","Blues mayor","Major blues",[0,2,3,4,7,9],""],["whole","Tonos enteros","Whole tone",[0,2,4,6,8,10],"simetrica symmetric"],["augmented","Aumentada","Augmented",[0,3,4,7,8,11],"simetrica symmetric"],["prometheus","Prometeo","Prometheus",[0,2,4,6,9,10],"scriabin mistica"],["tritone","Tritono","Tritone",[0,1,4,6,7,10],"petrushka simetrica"],["majHex","Hexatónica mayor","Major hexatonic",[0,2,4,5,7,9],""],["minHex","Hexatónica menor","Minor hexatonic",[0,2,3,5,7,10],""]]),b("modes","Modos griegos (mayor)","Major modes",[["ionian","Jónico (mayor)","Ionian (major)",[0,2,4,5,7,9,11],"mayor major diatonica"],["dorian","Dórico","Dorian",[0,2,3,5,7,9,10],"santana funk kafi raga"],["phrygian","Frigio","Phrygian",[0,1,3,5,7,8,10],"metal"],["lydian","Lidio","Lydian",[0,2,4,6,7,9,11],""],["mixolydian","Mixolidio","Mixolydian",[0,2,4,5,7,9,10],"dominante"],["aeolian","Eólico (menor natural)","Aeolian (natural minor)",[0,2,3,5,7,8,10],"menor minor"],["locrian","Locrio","Locrian",[0,1,3,5,6,8,10],"metal semidisminuido"]]),b("harmMin","Menor armónica y sus modos","Harmonic minor modes",[["harmonicMinor","Menor armónica","Harmonic minor",[0,2,3,5,7,8,11],"neoclasica"],["locrianN6","Locrio ♮6","Locrian ♮6",[0,1,3,5,6,9,10],""],["ionianSharp5","Jónico ♯5","Ionian ♯5",[0,2,4,5,8,9,11],"aumentado"],["dorianSharp4","Dórico ♯4 (rumana menor)","Dorian ♯4 (Ukrainian dorian)",[0,2,3,6,7,9,10],"romanian ukrainian misheberak"],["phrygianDom","Frigio dominante","Phrygian dominant",[0,1,4,5,7,8,10],"ahava raba freygish española spanish metal"],["lydianSharp2","Lidio ♯2","Lydian ♯2",[0,3,4,6,7,9,11],""],["ultralocrian","Superlocrio 𝄫7","Ultralocrian",[0,1,3,4,6,8,9],"super locrian bb7"]]),b("melMin","Menor melódica y sus modos","Melodic minor modes",[["melodicMinor","Menor melódica (jazz)","Melodic minor (jazz)",[0,2,3,5,7,9,11],"jazz minor"],["dorianB2","Dórico ♭2","Dorian ♭2",[0,1,3,5,7,9,10],"frigio 6 phrygian 6"],["lydianAug","Lidio aumentado","Lydian augmented",[0,2,4,6,8,9,11],""],["lydianDom","Lidio dominante","Lydian dominant",[0,2,4,6,7,9,10],"acustica acoustic overtone bartok"],["mixolydianB6","Mixolidio ♭6","Mixolydian ♭6",[0,2,4,5,7,8,10],"hindu aeolian dominant"],["locrianN2","Locrio ♮2 (semidisminuida)","Locrian ♮2 (half-diminished)",[0,2,3,5,6,8,10],"aeolian b5"],["altered","Alterada (superlocria)","Altered (super locrian)",[0,1,3,4,6,8,10],"super locrian alt"]]),b("harmMaj","Mayor armónica y sus modos","Harmonic major modes",[["harmonicMajor","Mayor armónica","Harmonic major",[0,2,4,5,7,8,11],""],["dorianB5","Dórico ♭5","Dorian ♭5",[0,2,3,5,6,9,10],""],["phrygianB4","Frigio ♭4","Phrygian ♭4",[0,1,3,4,7,8,10],""],["lydianB3","Lidio ♭3","Lydian ♭3",[0,2,3,6,7,9,11],"melodica 4"],["mixolydianB2","Mixolidio ♭2","Mixolydian ♭2",[0,1,4,5,7,9,10],""],["lydianAugS2","Lidio aumentado ♯2","Lydian augmented ♯2",[0,3,4,6,8,9,11],""],["locrianBB7","Locrio 𝄫7","Locrian 𝄫7",[0,1,3,5,6,8,9],""]]),b("dblHarm","Doble armónica y sus modos","Double harmonic modes",[["doubleHarmonic","Doble armónica (bizantina)","Double harmonic (Byzantine)",[0,1,4,5,7,8,11],"arabe arabic bhairav gypsy major"],["lydianS2S6","Lidio ♯2 ♯6","Lydian ♯2 ♯6",[0,3,4,6,7,10,11],""],["ultraphrygian","Ultrafrigio","Ultraphrygian",[0,1,3,4,7,8,9],""],["hungarianMinor","Húngara menor","Hungarian minor",[0,2,3,6,7,8,11],"gitana gypsy minor"],["oriental","Oriental","Oriental",[0,1,4,5,6,9,10],""],["ionianS2S5","Jónico ♯2 ♯5","Ionian ♯2 ♯5",[0,3,4,5,8,9,11],""],["locrianBB3BB7","Locrio 𝄫3 𝄫7","Locrian 𝄫3 𝄫7",[0,1,2,5,6,8,9],""]]),b("symm","Simétricas (Messiaen)","Symmetric (Messiaen)",[["dimWH","Disminuida tono-semitono","Diminished (whole-half)",[0,2,3,5,6,8,9,11],"octatonica octatonic messiaen 2"],["dimHW","Disminuida semitono-tono","Diminished (half-whole)",[0,1,3,4,6,7,9,10],"dominante disminuida octatonic"],["chromatic","Cromática","Chromatic",[0,1,2,3,4,5,6,7,8,9,10,11],"12 notas"],["messiaen3","Messiaen modo 3","Messiaen mode 3",[0,2,3,4,6,7,8,10,11],""],["messiaen4","Messiaen modo 4","Messiaen mode 4",[0,1,2,5,6,7,8,11],""],["messiaen5","Messiaen modo 5","Messiaen mode 5",[0,1,5,6,7,11],""],["messiaen6","Messiaen modo 6","Messiaen mode 6",[0,2,4,5,6,8,10,11],""],["messiaen7","Messiaen modo 7","Messiaen mode 7",[0,1,2,3,5,6,7,8,9,11],""],["twoSemiTritone","Tritono de dos semitonos","Two-semitone tritone",[0,1,2,6,7,8],""]]),b("bebop","Bebop","Bebop",[["bebopDom","Bebop dominante","Bebop dominant",[0,2,4,5,7,9,10,11],"jazz"],["bebopMaj","Bebop mayor","Bebop major",[0,2,4,5,7,8,9,11],"jazz"],["bebopDor","Bebop dórica","Bebop dorian",[0,2,3,4,5,7,9,10],"jazz menor minor"],["bebopMelMin","Bebop menor melódica","Bebop melodic minor",[0,2,3,5,7,8,9,11],"jazz"],["bebopLoc","Bebop locria","Bebop locrian",[0,1,3,5,6,7,8,10],"jazz"]]),b("world","Exóticas y del mundo","Exotic & world",[["neapolitanMaj","Napolitana mayor","Neapolitan major",[0,1,3,5,7,9,11],""],["neapolitanMin","Napolitana menor","Neapolitan minor",[0,1,3,5,7,8,11],""],["enigmatic","Enigmática","Enigmatic",[0,1,4,6,8,10,11],"verdi"],["persian","Persa","Persian",[0,1,4,5,6,8,11],""],["arabian","Árabe (mayor locria)","Arabian (major locrian)",[0,2,4,5,6,8,10],"major locrian"],["hungarianMaj","Húngara mayor","Hungarian major",[0,3,4,6,7,9,10],""],["gypsy","Gitana","Gypsy",[0,2,3,6,7,8,10],"romani"],["spanish8","Española de 8 notas","Spanish 8-tone",[0,1,3,4,5,6,8,10],"flamenco judia"],["flamenco","Flamenca","Flamenco",[0,1,3,4,5,7,8,10],"andaluza"],["leadingWhole","Tonos enteros con sensible","Leading whole tone",[0,2,4,6,8,10,11],""],["todi","Todi (raga)","Todi (raga)",[0,1,3,6,7,8,11],"india indian"],["purvi","Purvi (raga)","Purvi (raga)",[0,1,4,6,7,8,11],"india indian"],["marwa","Marwa (raga)","Marwa (raga)",[0,1,4,6,7,9,11],"india indian"],["compositeBlues","Blues compuesta","Composite blues",[0,2,3,4,5,6,7,9,10],"blues nonatonica"]])],$={};h.forEach(a=>a.list.forEach(([e,o,n,i,r])=>{$[e]={id:e,es:o,en:n,iv:i,alias:r,group:a.key}}));function y(a,e){const i=c(a);if(7===e.length){const r=o.indexOf(a[0]),t=[];for(let a=0;a<7;a++){const d=o[(r+a)%7];let c=s(i+e[a]-n[d]);if(c>6&&(c-=12),Math.abs(c)>2)return null;t.push(d+(c>0?"#".repeat(c):"b".repeat(-c)))}return t}const r=a.includes("b")||!a.includes("#")&&["F"].includes(a);return e.map(a=>l(i+a,r))}function f(o,n){const i=[a[o],e[o]].filter((a,e,o)=>o.indexOf(a)===e);let r=null;if(i.forEach(a=>{const e=y(a,n);if(!e)return;const o=e.reduce((a,e)=>a+(e.length-1)*(e.length>2?3:1),0)+.5*(a.length-1)+(a.includes("#")?.1:0);(!r||o<r.score)&&(r={root:a,notes:e,score:o})}),!r){const e=([1,3,5,8,10].includes(o),!1);return{root:a[o],notes:n.map(a=>l(o+a,e))}}return r}const D={0:"R",2:"2",3:"♭3",4:"3",5:"4",6:"♭5",7:"5",8:"♯5",9:"6",10:"♭7",11:"7",13:"♭9",14:"9",15:"♯9",17:"11",18:"♯11",20:"♭13",21:"13"},x={maple:{c1:"#efd6a2",c2:"#dcb877",grain:"#b88a4a",light:!0},roasted:{c1:"#c78748",c2:"#a8692f",grain:"#7a4518",light:!0},mahogany:{c1:"#86452b",c2:"#6b3420",grain:"#4b2010",light:!1},rosewood:{c1:"#56301e",c2:"#432416",grain:"#2a140a",light:!1},indian:{c1:"#42271a",c2:"#331d12",grain:"#1d0f08",light:!1},ebony:{c1:"#211a16",c2:"#16110e",grain:"#0b0806",light:!1},pauferro:{c1:"#6a4429",c2:"#56351f",grain:"#3a2112",light:!1},wenge:{c1:"#46362c",c2:"#382a21",grain:"#1f1510",light:!1}},M=[3,5,7,9,15,17,19,21];let j=0;return{SHARP:a,FLAT:e,TUNINGS:u,SCALES:$,SCALE_GROUPS:h,INTERVALS:["1","♭2","2","♭3","3","4","♭5","5","♭6","6","♭7","7"],CHORD_TYPES:[["5","5 (power chord)","5 (power chord)",[0,7],"tri"],["maj","Mayor","Major",[0,4,7],"tri"],["m","Menor","Minor",[0,3,7],"tri"],["dim","Disminuido","Diminished",[0,3,6],"tri"],["aug","Aumentado","Augmented",[0,4,8],"tri"],["sus2","sus2","sus2",[0,2,7],"tri"],["sus4","sus4","sus4",[0,5,7],"tri"],["6","6","6",[0,4,7,9],"sev"],["m6","m6","m6",[0,3,7,9],"sev"],["7","7 (dominante)","7 (dominant)",[0,4,7,10],"sev"],["maj7","maj7","maj7",[0,4,7,11],"sev"],["m7","m7","m7",[0,3,7,10],"sev"],["mMaj7","m(maj7)","m(maj7)",[0,3,7,11],"sev"],["m7b5","m7♭5 (semidisminuido)","m7♭5 (half-dim)",[0,3,6,10],"sev"],["dim7","dim7","dim7",[0,3,6,9],"sev"],["7sus4","7sus4","7sus4",[0,5,7,10],"sev"],["add9","add9","add9",[0,4,7,14],"ext"],["madd9","m(add9)","m(add9)",[0,3,7,14],"ext"],["69","6/9","6/9",[0,4,7,9,14],"ext"],["9","9","9",[0,4,7,10,14],"ext"],["maj9","maj9","maj9",[0,4,7,11,14],"ext"],["m9","m9","m9",[0,3,7,10,14],"ext"],["9sus4","9sus4","9sus4",[0,5,7,10,14],"ext"],["add11","add11","add11",[0,4,7,17],"ext"],["11","11","11",[0,4,7,10,14,17],"ext"],["m11","m11","m11",[0,3,7,10,14,17],"ext"],["13","13","13",[0,4,7,10,14,21],"ext"],["maj13","maj13","maj13",[0,4,7,11,14,21],"ext"],["m13","m13","m13",[0,3,7,10,14,21],"ext"],["7b5","7♭5","7♭5",[0,4,6,10],"alt"],["7s5","7♯5","7♯5",[0,4,8,10],"alt"],["7b9","7♭9","7♭9",[0,4,7,10,13],"alt"],["7s9","7♯9 (Hendrix)","7♯9 (Hendrix)",[0,4,7,10,15],"alt"],["7s9s5","7♯9♯5","7♯9♯5",[0,4,8,10,15],"alt"],["7s11","7♯11","7♯11",[0,4,7,10,18],"alt"],["13b9","13♭9","13♭9",[0,4,7,10,13,21],"alt"],["7alt","7alt (♭9 ♯9 ♭13)","7alt (♭9 ♯9 ♭13)",[0,4,10,13,15,20],"alt"]],CHORD_GROUPS:[["tri","Tríadas y power chords","Triads & power chords"],["sev","Cuatriadas (séptimas y sextas)","Sevenths & sixths"],["ext","Extendidos (9, 11, 13)","Extended (9, 11, 13)"],["alt","Alterados","Altered"]],WOODS:x,FIFTHS:["C","G","D","A","E","B","F#","Db","Ab","Eb","Bb","F"],FIFTHS_ALT:{"F#":"Gb",Db:"C#"},REL_MINOR:["A","E","B","F#","C#","G#","D#","Bb","F","C","G","D"],KEY_SIG:[0,1,2,3,4,5,6,-5,-4,-3,-2,-1],THIRDS:["C","e","G","b","D","f#","A","c#","E","g#","B","d#","F#","a#","C#","f","Ab","c","Eb","g","Bb","d","F","a"],setNotation:a=>{t=a},get notation(){return t},setA4:a=>{m=Math.max(400,Math.min(480,+a||440))},get a4(){return m},show:d,pc:c,nameOf:l,freq:a=>m*Math.pow(2,(a-69)/12),midiName:(a,e)=>l(a,e)+(Math.floor(a/12)-1),mod12:s,parseNote:function(a){if(!a)return null;const e=a.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace("♯","#").replace("♭","b");let o=e.match(/^(do|re|mi|fa|sol|la|si)(#{1,2}|b{1,2})?$/);return o?r[o[1]]+(o[2]||""):(o=e.match(/^([a-g])(#{1,2}|b{1,2})?$/),o?o[1].toUpperCase()+(o[2]||""):null)},tuningById:a=>u.find(e=>e.id===a)||u[0],scaleName:(a,e)=>"en"===e?a.en:a.es,groupName:(a,e)=>{const o=h.find(e=>e.key===a);return o?"en"===e?o.en:o.es:""},formula:(a,e)=>{const o="en"===e?{1:"H",2:"W",3:"W½",4:"2W"}:{1:"S",2:"T",3:"T½",4:"2T"};return a.map((e,n)=>{const i=(n<a.length-1?a[n+1]:12)-e;return o[i]||`${i}s`}).join(" – ")},spell:y,spellBest:f,chordDegree:(a,e)=>"dim7"===e&&9===a?"𝄫7":"6"!==e&&"m6"!==e&&"69"!==e||9!==a?D[a]||String(a):"6",chordSymbol:a=>"maj"===a?"":"69"===a?"6/9":a.replace(/(\d)s(?=\d)/g,"$1♯").replace(/(\d)b(?=\d)/g,"$1♭").replace("mMaj7","m(maj7)").replace("madd9","m(add9)"),fretboard:function(a){const e=a.tuning,o=e.length,n=a.from??0,i=a.to??15,r=a.fretW||54,t=a.stringH||(o>6?22:25),s=x[a.wood]||x.rosewood,c=!!a.lefty,m="fb"+ ++j,p=(0===n?46:24)+(a.names?18:0),g=16,u=!1===a.numbers?10:26,b=0===n?1:n,h=i-b+1,$=p+h*r+12,y=g+t*(o-1)+u,f=a=>c?$-a:a,D=a=>f(0===a?p-22:p+(a-b)*r+r/2),A=0===n?p-50:p-14,B=e=>g+(a.lowTop?o-e:e-1)*t,w=s.light?"#5d5f63":"#d4d0c8",E=s.light?"#3b3b3e":"#ece0c4",L=s.light?"#1c1a18":"#efe6d6";let S=`<defs><pattern id="${m}w" width="160" height="${2*t}" patternUnits="userSpaceOnUse">\n      <rect width="160" height="${2*t}" fill="${s.c1}"/>\n      <path d="M0 ${.4*t} C40 ${.1*t} 80 ${.8*t} 160 ${.45*t} M0 ${1.3*t} C50 ${1*t} 100 ${1.7*t} 160 ${1.25*t}" stroke="${s.grain}" stroke-opacity=".35" stroke-width="1.2" fill="none"/>\n      <path d="M0 ${.9*t} C60 ${.7*t} 110 ${1.1*t} 160 ${.95*t}" stroke="${s.c2}" stroke-width="3" stroke-opacity=".5" fill="none"/></pattern></defs>`;var C,k;S+=`<rect x="${C=p,k=h*r,c?$-C-k:C}" y="7" width="${h*r}" height="${t*(o-1)+18}" rx="3" fill="url(#${m}w)" stroke="rgba(0,0,0,.45)"/>`;const F=g+t*(o-1)/2;for(let a=b;a<=i;a++){const e=D(a);a%12==0?S+=`<circle cx="${e}" cy="${F-t}" r="5" fill="${L}" opacity=".6"/><circle cx="${e}" cy="${F+t}" r="5" fill="${L}" opacity=".6"/>`:M.includes(a)&&(S+=`<circle cx="${e}" cy="${F}" r="5.5" fill="${L}" opacity=".6"/>`)}for(let a=0;a<=h;a++){const e=f(p+a*r),i=0===n&&0===a;S+=`<line x1="${e}" y1="7" x2="${e}" y2="${g+t*(o-1)+9}" stroke="${i?"#f5efe2":w}" stroke-width="${i?6:2.4}"/>`}for(let a=1;a<=o;a++){const e=B(a);S+=`<line x1="${f(0===n?p-36:p)}" y1="${e}" x2="${f(p+h*r+6)}" y2="${e}" stroke="${E}" stroke-width="${(.8+a/o*2.4).toFixed(2)}" opacity=".9"/>`}if(!1!==a.numbers)for(let a=b;a<=i;a++)S+=`<text x="${D(a)}" y="${y-7}" class="fb-num${M.includes(a)||a%12==0?" em":""}">${a}</text>`;if(a.names)for(let n=1;n<=o;n++)S+=`<text x="${f(Math.max(12,A))}" y="${B(n)+4}" class="fb-sname">${d(l(e[n-1],a.flatNames))}</text>`;const[v,H]=a.dimOutside||[-1,99];if((a.marks||[]).forEach(a=>{if(a.s>o||a.f<n||a.f>i)return;const e=D(a.f),r=B(a.s),s=a.dim||a.f<v||a.f>H,d=null==a.label?"":String(a.label),c=Math.min(d.length>2?12.5:11.5,.47*t),l=Math.min(d.length>2?9:11,.46*t);let p;if("root"===a.kind){const a=1.18*c;p=`<path d="M${e} ${r-a}L${e+a} ${r}L${e} ${r+a}L${e-a} ${r}Z" class="mk-root"/>`}else p="ghost"===a.kind?`<circle cx="${e}" cy="${r}" r="${c}" class="mk-ghost"/>`:"alt"===a.kind?`<rect x="${e-.9*c}" y="${r-.9*c}" width="${1.8*c}" height="${1.8*c}" rx="3" class="mk-alt"/>`:`<circle cx="${e}" cy="${r}" r="${c}" class="mk-note"/>`;a.tgt&&(p=`<circle cx="${e}" cy="${r}" r="${c+4.5}" class="mk-tgt"/>`+p),a.avoid&&(p+=`<circle cx="${e}" cy="${r}" r="${c+3}" class="mk-avoid"/><path d="M${e+.55*c} ${r-c-3}l6 6m0 -6l-6 6" class="mk-avoid-x"/>`),S+=`<g class="mk k-${a.kind||"note"}${s?" dim":""}${a.tgt?" tgt":""}${a.avoid?" avoid":""}" data-s="${a.s}" data-f="${a.f}" id="${m}-${a.s}-${a.f}">${p}${d?`<text x="${e}" y="${r+.36*l}" style="font-size:${l}px">${d}</text>`:""}</g>`}),a.tappable)for(let a=1;a<=o;a++)for(let e=n;e<=i;e++){const o=D(e),n=0===e?32:r;S+=`<rect class="fb-hit" data-s="${a}" data-f="${e}" x="${o-n/2}" y="${B(a)-t/2}" width="${n}" height="${t}"/>`}return{svg:`<svg class="fretboard" data-id="${m}" viewBox="0 0 ${$} ${y}" width="${$}" height="${y}" role="img" aria-label="${a.aria||""}">${S}</svg>`,id:m,W:$,H:y,xOf:D}},chordDiagram:function(a,e,{lefty:o=!1,title:n="",rootStrings:i=[]}={}){const r=a.length,t=a.filter(a=>a>0),s=t.length?Math.min(...t):1,d=t.length?Math.max(...t):1,c=d<=4?1:s,l=Math.max(4,d-c+1),m=r>6?15:18,p=22,g=26,u=22+m*(r-1)+18,b=g+p*l+22,h=a=>{const e=r-a;return 22+(o?r-1-e:e)*m};let $="";$+=1===c?`<rect x="21" y="22" width="${m*(r-1)+2}" height="5" class="cd-nut"/>`:`<text x="${o?u-4:4}" y="40.3" class="cd-base" text-anchor="${o?"end":"start"}">${c}</text>`;for(let a=0;a<=l;a++)$+=`<line x1="22" y1="${g+a*p}" x2="${22+m*(r-1)}" y2="${g+a*p}" class="cd-fret"/>`;for(let a=1;a<=r;a++)$+=`<line x1="${h(a)}" y1="26" x2="${h(a)}" y2="${g+l*p}" class="cd-str"/>`;return a.forEach((a,o)=>{const n=o+1,r=h(n);if(a<0)$+=`<text x="${r}" y="17" class="cd-top">×</text>`;else if(0===a)$+=`<circle cx="${r}" cy="13" r="4.5" class="cd-open"/>`;else{const e=g+(a-c+.5)*p,o=i.includes(n);$+=o?`<path d="M${r} ${e-9}L${r+9} ${e}L${r} ${e+9}L${r-9} ${e}Z" class="cd-root"/>`:`<circle cx="${r}" cy="${e}" r="7.5" class="cd-dot"/>`}a>=0&&e&&e[o]&&($+=`<text x="${r}" y="${b-6}" class="cd-lbl">${e[o]}</text>`)}),`<svg class="chord-diagram" viewBox="0 0 ${u} ${b}" width="${u}" height="${b}" role="img" aria-label="${n}">${$}</svg>`},triad:a=>{const e=a[0]===a[0].toLowerCase(),o=a[0].toUpperCase()+a.slice(1),n=c(o),i=f(n,e?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]);return{root:o,minor:e,notes:[i.notes[0],i.notes[2],i.notes[4]],pcs:[n,s(n+(e?3:4)),s(n+7)]}}}})();
+/* OBI 2.1 — teoría musical: notas, afinaciones de guitarra (6/7/8) y bajo (4/5/6), catálogo de escalas, acordes y dibujo del mástil.
+   Las cuerdas se numeran como en la tablatura: 1 = la más aguda. Una afinación es una lista de notas MIDI de la cuerda 1 a la última. */
+window.OBI_MUSIC = (() => {
+  const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const LATIN = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+  const LATIN_IN = { do: 'C', re: 'D', mi: 'E', fa: 'F', sol: 'G', la: 'A', si: 'B' };
+
+  let notation = 'us'; // 'us' (C D E) | 'lat' (Do Re Mi)
+  const setNotation = (n) => { notation = n; };
+  const mod12 = (n) => ((n % 12) + 12) % 12;
+
+  // Nombre interno: letra + accidentes ('#', 'b', '##', 'bb'). Visible: con ♯ ♭ 𝄪 𝄫 y en la notación elegida.
+  const accSym = (a) => a.replace(/##/g, '𝄪').replace(/bb/g, '𝄫').replace(/#/g, '♯').replace(/b/g, '♭');
+  const show = (name, mode = notation) => {
+    if (!name) return '';
+    const L = name[0];
+    const acc = accSym(name.slice(1));
+    return (mode === 'lat' ? LATIN[L] : L) + acc;
+  };
+  const pc = (name) => {
+    if (!name) return -1;
+    const L = name[0].toUpperCase();
+    if (!(L in LETTER_PC)) return -1;
+    let p = LETTER_PC[L];
+    for (const ch of name.slice(1)) { if (ch === '#' || ch === '♯') p++; else if (ch === 'b' || ch === '♭') p--; }
+    return mod12(p);
+  };
+  const nameOf = (p, flat = false) => (flat ? FLAT : SHARP)[mod12(p)];
+  let a4 = 440; // frecuencia de referencia configurable (432, 440, 442…)
+  const setA4 = (hz) => { a4 = Math.max(400, Math.min(480, +hz || 440)); };
+  const freq = (m) => a4 * Math.pow(2, (m - 69) / 12);
+  const midiName = (m, flat) => nameOf(m, flat) + (Math.floor(m / 12) - 1);
+
+  // Interpreta un nombre de nota escrito por la persona: C, c#, Eb, Do, sol#, réb, Si♭...
+  function parseNote(tok) {
+    if (!tok) return null;
+    const s = tok.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('♯', '#').replace('♭', 'b');
+    let m = s.match(/^(do|re|mi|fa|sol|la|si)(#{1,2}|b{1,2})?$/);
+    if (m) return LATIN_IN[m[1]] + (m[2] || '');
+    m = s.match(/^([a-g])(#{1,2}|b{1,2})?$/);
+    if (m) return m[1].toUpperCase() + (m[2] || '');
+    return null;
+  }
+
+  /* ---------- Afinaciones (6, 7 y 8 cuerdas) ---------- */
+  // Notas escritas de grave a aguda, como las dice un guitarrista; se guardan de aguda a grave (cuerda 1 primero).
+  const T = (id, strings, es, en, lowToHigh, inst = 'guitar') => ({ id, strings, es, en, inst, notes: lowToHigh.slice().reverse() });
+  const B = (id, strings, es, en, lowToHigh) => T(id, strings, es, en, lowToHigh, 'bass');
+  const TUNINGS = [
+    T('std6', 6, 'Estándar', 'Standard', [40, 45, 50, 55, 59, 64]),
+    T('dropd', 6, 'Drop D', 'Drop D', [38, 45, 50, 55, 59, 64]),
+    T('eb6', 6, 'Medio tono abajo (Mi♭)', 'Half step down (E♭)', [39, 44, 49, 54, 58, 63]),
+    T('d6', 6, 'Un tono abajo (Re)', 'Whole step down (D)', [38, 43, 48, 53, 57, 62]),
+    T('dropcs', 6, 'Drop C♯', 'Drop C♯', [37, 44, 49, 54, 58, 63]),
+    T('dropc', 6, 'Drop C', 'Drop C', [36, 43, 48, 53, 57, 62]),
+    T('c6', 6, 'Do estándar', 'C standard', [36, 41, 46, 51, 55, 60]),
+    T('b6', 6, 'Si estándar (barítono)', 'B standard (baritone)', [35, 40, 45, 50, 54, 59]),
+    T('dropb', 6, 'Drop B', 'Drop B', [35, 42, 47, 52, 56, 61]),
+    T('a6', 6, 'La estándar (barítono)', 'A standard (baritone)', [33, 38, 43, 48, 52, 57]),
+    T('dropa6', 6, 'Drop A', 'Drop A', [33, 40, 45, 50, 54, 59]),
+    T('openg', 6, 'Abierta de Sol', 'Open G', [38, 43, 50, 55, 59, 62]),
+    T('opend', 6, 'Abierta de Re', 'Open D', [38, 45, 50, 54, 57, 62]),
+    T('opene', 6, 'Abierta de Mi', 'Open E', [40, 47, 52, 56, 59, 64]),
+    T('opena', 6, 'Abierta de La', 'Open A', [40, 45, 52, 57, 61, 64]),
+    T('openc', 6, 'Abierta de Do', 'Open C', [36, 43, 48, 55, 60, 64]),
+    T('opendm', 6, 'Abierta de Re menor', 'Open D minor', [38, 45, 50, 53, 57, 62]),
+    T('dadgad', 6, 'DADGAD', 'DADGAD', [38, 45, 50, 55, 57, 62]),
+    T('std7', 7, 'Estándar 7 (Si)', '7-string standard (B)', [35, 40, 45, 50, 55, 59, 64]),
+    T('dropa7', 7, 'Drop A (7)', 'Drop A (7)', [33, 40, 45, 50, 55, 59, 64]),
+    T('bb7', 7, 'Medio tono abajo (Si♭)', 'Half step down (B♭)', [34, 39, 44, 49, 54, 58, 63]),
+    T('a7', 7, 'La estándar (7)', 'A standard (7)', [33, 38, 43, 48, 53, 57, 62]),
+    T('dropg7', 7, 'Drop G (7)', 'Drop G (7)', [31, 38, 43, 48, 53, 57, 62]),
+    T('g7', 7, 'Sol estándar (7)', 'G standard (7)', [31, 36, 41, 46, 51, 55, 60]),
+    T('dropf7', 7, 'Drop F (7)', 'Drop F (7)', [29, 36, 41, 46, 51, 55, 60]),
+    T('openg7', 7, 'Abierta de Sol (7)', 'Open G (7)', [31, 38, 43, 50, 55, 59, 62]),
+    T('opend7', 7, 'Abierta de Re (7)', 'Open D (7)', [33, 38, 45, 50, 54, 57, 62]),
+    T('std8', 8, 'Estándar 8 (Fa♯)', '8-string standard (F♯)', [30, 35, 40, 45, 50, 55, 59, 64]),
+    T('f8', 8, 'Fa estándar (8)', 'F standard (8)', [29, 34, 39, 44, 49, 54, 58, 63]),
+    T('drope8', 8, 'Drop E (8)', 'Drop E (8)', [28, 35, 40, 45, 50, 55, 59, 64]),
+    T('e8', 8, 'Mi estándar (8)', 'E standard (8)', [28, 33, 38, 43, 48, 53, 57, 62]),
+    T('dropd8', 8, 'Drop D♯ / Drop E♭ (8)', 'Drop D♯ (8)', [27, 34, 39, 44, 49, 54, 58, 63]),
+    T('opene8', 8, 'Abierta de Mi (8)', 'Open E (8)', [28, 35, 40, 47, 52, 56, 59, 64]),
+    B('std4b', 4, 'Estándar (Mi La Re Sol)', 'Standard (E A D G)', [28, 33, 38, 43]),
+    B('dropd4b', 4, 'Drop D', 'Drop D', [26, 33, 38, 43]),
+    B('eb4b', 4, 'Medio tono abajo (Mi♭)', 'Half step down (E♭)', [27, 32, 37, 42]),
+    B('d4b', 4, 'Re estándar', 'D standard', [26, 31, 36, 41]),
+    B('dropc4b', 4, 'Drop C', 'Drop C', [24, 31, 36, 41]),
+    B('bead4b', 4, 'BEAD (Si Mi La Re)', 'BEAD', [23, 28, 33, 38]),
+    B('tenor4b', 4, 'Tenor (La Re Sol Do)', 'Tenor (A D G C)', [33, 38, 43, 48]),
+    B('std5b', 5, 'Estándar 5 (Si grave)', '5-string standard (low B)', [23, 28, 33, 38, 43]),
+    B('dropa5b', 5, 'Drop A (5)', 'Drop A (5)', [21, 28, 33, 38, 43]),
+    B('a5b', 5, 'La estándar (5)', 'A standard (5)', [21, 26, 31, 36, 41]),
+    B('tenor5b', 5, 'Tenor 5 (Do agudo)', '5-string tenor (high C)', [28, 33, 38, 43, 48]),
+    B('std6b', 6, 'Estándar 6 (Si–Do)', '6-string standard (B–C)', [23, 28, 33, 38, 43, 48]),
+    B('fs6b', 6, 'Fa♯ grave (6)', 'Low F♯ (6)', [18, 23, 28, 33, 38, 43]),
+    B('a6b', 6, 'La estándar (6)', 'A standard (6)', [21, 26, 31, 36, 41, 46]),
+  ];
+  const tuningById = (id) => TUNINGS.find((t) => t.id === id) || TUNINGS[0];
+
+  /* ---------- Catálogo de escalas ---------- */
+  // [id, nombre ES, nombre EN, intervalos, alias para el buscador]
+  const G = (key, es, en, list) => ({ key, es, en, list });
+  const SCALE_GROUPS = [
+    G('penta', 'Pentatónicas', 'Pentatonic', [
+      ['pmin', 'Pentatónica menor', 'Minor pentatonic', [0, 3, 5, 7, 10], 'rock blues solo caja'],
+      ['pmaj', 'Pentatónica mayor', 'Major pentatonic', [0, 2, 4, 7, 9], 'country gong'],
+      ['egypt', 'Egipcia (suspendida)', 'Egyptian (suspended)', [0, 2, 5, 7, 10], 'shang suspended pentatonic'],
+      ['manGong', 'Man gong (blues mayor penta)', 'Man gong', [0, 3, 5, 8, 10], 'yu'],
+      ['ritusen', 'Ritusen (Yo)', 'Ritusen (Yo)', [0, 2, 5, 7, 9], 'yo japonesa zhi'],
+      ['domPent', 'Pentatónica dominante', 'Dominant pentatonic', [0, 2, 4, 7, 10], 'mixolidia penta'],
+      ['m6Pent', 'Pentatónica menor 6', 'Minor 6 pentatonic', [0, 3, 5, 7, 9], 'dorica penta'],
+      ['majb6Pent', 'Pentatónica mayor ♭6', 'Major ♭6 pentatonic', [0, 2, 4, 7, 8], ''],
+      ['hirajoshi', 'Hirajoshi', 'Hirajoshi', [0, 2, 3, 7, 8], 'japonesa japanese'],
+      ['insen', 'In sen', 'In sen', [0, 1, 5, 7, 10], 'japonesa japanese'],
+      ['iwato', 'Iwato', 'Iwato', [0, 1, 5, 6, 10], 'japonesa japanese'],
+      ['kumoi', 'Kumoi', 'Kumoi', [0, 2, 3, 7, 9], 'japonesa japanese akebono'],
+      ['pelog', 'Pelog (aprox.)', 'Pelog (approx.)', [0, 1, 3, 7, 8], 'balinesa gamelan'],
+      ['chinese', 'China', 'Chinese', [0, 4, 6, 7, 11], 'lidia penta'],
+    ]),
+    G('hexa', 'Hexatónicas', 'Hexatonic', [
+      ['blues', 'Blues menor', 'Minor blues', [0, 3, 5, 6, 7, 10], 'blue note b5'],
+      ['bluesM', 'Blues mayor', 'Major blues', [0, 2, 3, 4, 7, 9], ''],
+      ['whole', 'Tonos enteros', 'Whole tone', [0, 2, 4, 6, 8, 10], 'simetrica symmetric'],
+      ['augmented', 'Aumentada', 'Augmented', [0, 3, 4, 7, 8, 11], 'simetrica symmetric'],
+      ['prometheus', 'Prometeo', 'Prometheus', [0, 2, 4, 6, 9, 10], 'scriabin mistica'],
+      ['tritone', 'Tritono', 'Tritone', [0, 1, 4, 6, 7, 10], 'petrushka simetrica'],
+      ['majHex', 'Hexatónica mayor', 'Major hexatonic', [0, 2, 4, 5, 7, 9], ''],
+      ['minHex', 'Hexatónica menor', 'Minor hexatonic', [0, 2, 3, 5, 7, 10], ''],
+    ]),
+    G('modes', 'Modos griegos (mayor)', 'Major modes', [
+      ['ionian', 'Jónico (mayor)', 'Ionian (major)', [0, 2, 4, 5, 7, 9, 11], 'mayor major diatonica'],
+      ['dorian', 'Dórico', 'Dorian', [0, 2, 3, 5, 7, 9, 10], 'santana funk kafi raga'],
+      ['phrygian', 'Frigio', 'Phrygian', [0, 1, 3, 5, 7, 8, 10], 'metal'],
+      ['lydian', 'Lidio', 'Lydian', [0, 2, 4, 6, 7, 9, 11], ''],
+      ['mixolydian', 'Mixolidio', 'Mixolydian', [0, 2, 4, 5, 7, 9, 10], 'dominante'],
+      ['aeolian', 'Eólico (menor natural)', 'Aeolian (natural minor)', [0, 2, 3, 5, 7, 8, 10], 'menor minor'],
+      ['locrian', 'Locrio', 'Locrian', [0, 1, 3, 5, 6, 8, 10], 'metal semidisminuido'],
+    ]),
+    G('harmMin', 'Menor armónica y sus modos', 'Harmonic minor modes', [
+      ['harmonicMinor', 'Menor armónica', 'Harmonic minor', [0, 2, 3, 5, 7, 8, 11], 'neoclasica'],
+      ['locrianN6', 'Locrio ♮6', 'Locrian ♮6', [0, 1, 3, 5, 6, 9, 10], ''],
+      ['ionianSharp5', 'Jónico ♯5', 'Ionian ♯5', [0, 2, 4, 5, 8, 9, 11], 'aumentado'],
+      ['dorianSharp4', 'Dórico ♯4 (rumana menor)', 'Dorian ♯4 (Ukrainian dorian)', [0, 2, 3, 6, 7, 9, 10], 'romanian ukrainian misheberak'],
+      ['phrygianDom', 'Frigio dominante', 'Phrygian dominant', [0, 1, 4, 5, 7, 8, 10], 'ahava raba freygish española spanish metal'],
+      ['lydianSharp2', 'Lidio ♯2', 'Lydian ♯2', [0, 3, 4, 6, 7, 9, 11], ''],
+      ['ultralocrian', 'Superlocrio 𝄫7', 'Ultralocrian', [0, 1, 3, 4, 6, 8, 9], 'super locrian bb7'],
+    ]),
+    G('melMin', 'Menor melódica y sus modos', 'Melodic minor modes', [
+      ['melodicMinor', 'Menor melódica (jazz)', 'Melodic minor (jazz)', [0, 2, 3, 5, 7, 9, 11], 'jazz minor'],
+      ['dorianB2', 'Dórico ♭2', 'Dorian ♭2', [0, 1, 3, 5, 7, 9, 10], 'frigio 6 phrygian 6'],
+      ['lydianAug', 'Lidio aumentado', 'Lydian augmented', [0, 2, 4, 6, 8, 9, 11], ''],
+      ['lydianDom', 'Lidio dominante', 'Lydian dominant', [0, 2, 4, 6, 7, 9, 10], 'acustica acoustic overtone bartok'],
+      ['mixolydianB6', 'Mixolidio ♭6', 'Mixolydian ♭6', [0, 2, 4, 5, 7, 8, 10], 'hindu aeolian dominant'],
+      ['locrianN2', 'Locrio ♮2 (semidisminuida)', 'Locrian ♮2 (half-diminished)', [0, 2, 3, 5, 6, 8, 10], 'aeolian b5'],
+      ['altered', 'Alterada (superlocria)', 'Altered (super locrian)', [0, 1, 3, 4, 6, 8, 10], 'super locrian alt'],
+    ]),
+    G('harmMaj', 'Mayor armónica y sus modos', 'Harmonic major modes', [
+      ['harmonicMajor', 'Mayor armónica', 'Harmonic major', [0, 2, 4, 5, 7, 8, 11], ''],
+      ['dorianB5', 'Dórico ♭5', 'Dorian ♭5', [0, 2, 3, 5, 6, 9, 10], ''],
+      ['phrygianB4', 'Frigio ♭4', 'Phrygian ♭4', [0, 1, 3, 4, 7, 8, 10], ''],
+      ['lydianB3', 'Lidio ♭3', 'Lydian ♭3', [0, 2, 3, 6, 7, 9, 11], 'melodica 4'],
+      ['mixolydianB2', 'Mixolidio ♭2', 'Mixolydian ♭2', [0, 1, 4, 5, 7, 9, 10], ''],
+      ['lydianAugS2', 'Lidio aumentado ♯2', 'Lydian augmented ♯2', [0, 3, 4, 6, 8, 9, 11], ''],
+      ['locrianBB7', 'Locrio 𝄫7', 'Locrian 𝄫7', [0, 1, 3, 5, 6, 8, 9], ''],
+    ]),
+    G('dblHarm', 'Doble armónica y sus modos', 'Double harmonic modes', [
+      ['doubleHarmonic', 'Doble armónica (bizantina)', 'Double harmonic (Byzantine)', [0, 1, 4, 5, 7, 8, 11], 'arabe arabic bhairav gypsy major'],
+      ['lydianS2S6', 'Lidio ♯2 ♯6', 'Lydian ♯2 ♯6', [0, 3, 4, 6, 7, 10, 11], ''],
+      ['ultraphrygian', 'Ultrafrigio', 'Ultraphrygian', [0, 1, 3, 4, 7, 8, 9], ''],
+      ['hungarianMinor', 'Húngara menor', 'Hungarian minor', [0, 2, 3, 6, 7, 8, 11], 'gitana gypsy minor'],
+      ['oriental', 'Oriental', 'Oriental', [0, 1, 4, 5, 6, 9, 10], ''],
+      ['ionianS2S5', 'Jónico ♯2 ♯5', 'Ionian ♯2 ♯5', [0, 3, 4, 5, 8, 9, 11], ''],
+      ['locrianBB3BB7', 'Locrio 𝄫3 𝄫7', 'Locrian 𝄫3 𝄫7', [0, 1, 2, 5, 6, 8, 9], ''],
+    ]),
+    G('symm', 'Simétricas (Messiaen)', 'Symmetric (Messiaen)', [
+      ['dimWH', 'Disminuida tono-semitono', 'Diminished (whole-half)', [0, 2, 3, 5, 6, 8, 9, 11], 'octatonica octatonic messiaen 2'],
+      ['dimHW', 'Disminuida semitono-tono', 'Diminished (half-whole)', [0, 1, 3, 4, 6, 7, 9, 10], 'dominante disminuida octatonic'],
+      ['chromatic', 'Cromática', 'Chromatic', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], '12 notas'],
+      ['messiaen3', 'Messiaen modo 3', 'Messiaen mode 3', [0, 2, 3, 4, 6, 7, 8, 10, 11], ''],
+      ['messiaen4', 'Messiaen modo 4', 'Messiaen mode 4', [0, 1, 2, 5, 6, 7, 8, 11], ''],
+      ['messiaen5', 'Messiaen modo 5', 'Messiaen mode 5', [0, 1, 5, 6, 7, 11], ''],
+      ['messiaen6', 'Messiaen modo 6', 'Messiaen mode 6', [0, 2, 4, 5, 6, 8, 10, 11], ''],
+      ['messiaen7', 'Messiaen modo 7', 'Messiaen mode 7', [0, 1, 2, 3, 5, 6, 7, 8, 9, 11], ''],
+      ['twoSemiTritone', 'Tritono de dos semitonos', 'Two-semitone tritone', [0, 1, 2, 6, 7, 8], ''],
+    ]),
+    G('bebop', 'Bebop', 'Bebop', [
+      ['bebopDom', 'Bebop dominante', 'Bebop dominant', [0, 2, 4, 5, 7, 9, 10, 11], 'jazz'],
+      ['bebopMaj', 'Bebop mayor', 'Bebop major', [0, 2, 4, 5, 7, 8, 9, 11], 'jazz'],
+      ['bebopDor', 'Bebop dórica', 'Bebop dorian', [0, 2, 3, 4, 5, 7, 9, 10], 'jazz menor minor'],
+      ['bebopMelMin', 'Bebop menor melódica', 'Bebop melodic minor', [0, 2, 3, 5, 7, 8, 9, 11], 'jazz'],
+      ['bebopLoc', 'Bebop locria', 'Bebop locrian', [0, 1, 3, 5, 6, 7, 8, 10], 'jazz'],
+    ]),
+    G('world', 'Exóticas y del mundo', 'Exotic & world', [
+      ['neapolitanMaj', 'Napolitana mayor', 'Neapolitan major', [0, 1, 3, 5, 7, 9, 11], ''],
+      ['neapolitanMin', 'Napolitana menor', 'Neapolitan minor', [0, 1, 3, 5, 7, 8, 11], ''],
+      ['enigmatic', 'Enigmática', 'Enigmatic', [0, 1, 4, 6, 8, 10, 11], 'verdi'],
+      ['persian', 'Persa', 'Persian', [0, 1, 4, 5, 6, 8, 11], ''],
+      ['arabian', 'Árabe (mayor locria)', 'Arabian (major locrian)', [0, 2, 4, 5, 6, 8, 10], 'major locrian'],
+      ['hungarianMaj', 'Húngara mayor', 'Hungarian major', [0, 3, 4, 6, 7, 9, 10], ''],
+      ['gypsy', 'Gitana', 'Gypsy', [0, 2, 3, 6, 7, 8, 10], 'romani'],
+      ['spanish8', 'Española de 8 notas', 'Spanish 8-tone', [0, 1, 3, 4, 5, 6, 8, 10], 'flamenco judia'],
+      ['flamenco', 'Flamenca', 'Flamenco', [0, 1, 3, 4, 5, 7, 8, 10], 'andaluza'],
+      ['leadingWhole', 'Tonos enteros con sensible', 'Leading whole tone', [0, 2, 4, 6, 8, 10, 11], ''],
+      ['todi', 'Todi (raga)', 'Todi (raga)', [0, 1, 3, 6, 7, 8, 11], 'india indian'],
+      ['purvi', 'Purvi (raga)', 'Purvi (raga)', [0, 1, 4, 6, 7, 8, 11], 'india indian'],
+      ['marwa', 'Marwa (raga)', 'Marwa (raga)', [0, 1, 4, 6, 7, 9, 11], 'india indian'],
+      ['compositeBlues', 'Blues compuesta', 'Composite blues', [0, 2, 3, 4, 5, 6, 7, 9, 10], 'blues nonatonica'],
+    ]),
+  ];
+  const SCALES = {};
+  SCALE_GROUPS.forEach((g) => g.list.forEach(([id, es, en, iv, alias]) => { SCALES[id] = { id, es, en, iv, alias, group: g.key }; }));
+  const scaleName = (s, lang) => (lang === 'en' ? s.en : s.es);
+  const groupName = (key, lang) => { const g = SCALE_GROUPS.find((x) => x.key === key); return g ? (lang === 'en' ? g.en : g.es) : ''; };
+
+  const INTERVALS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+  const formula = (iv, lang) => {
+    const W = lang === 'en' ? { 1: 'H', 2: 'W', 3: 'W½', 4: '2W' } : { 1: 'S', 2: 'T', 3: 'T½', 4: '2T' };
+    return iv.map((v, i) => { const st = (i < iv.length - 1 ? iv[i + 1] : 12) - v; return W[st] || `${st}s`; }).join(' – ');
+  };
+
+  /* ---------- Ortografía: escribe cada nota con la letra correcta ---------- */
+  // rootName: 'C', 'F#', 'Bb'... Devuelve nombres internos para cada grado.
+  function spell(rootName, iv) {
+    const r = pc(rootName);
+    if (iv.length === 7) {
+      const li = LETTERS.indexOf(rootName[0]);
+      const out = [];
+      for (let k = 0; k < 7; k++) {
+        const L = LETTERS[(li + k) % 7];
+        let d = mod12(r + iv[k] - LETTER_PC[L]);
+        if (d > 6) d -= 12;
+        if (Math.abs(d) > 2) return null;
+        out.push(L + (d > 0 ? '#'.repeat(d) : 'b'.repeat(-d)));
+      }
+      return out;
+    }
+    const flat = rootName.includes('b') || (!rootName.includes('#') && ['F'].includes(rootName));
+    return iv.map((v) => nameOf(r + v, flat));
+  }
+  // Elige la mejor forma de escribir la tónica (C# o Db) para una escala.
+  function spellBest(rootPc, iv) {
+    const cands = [SHARP[rootPc], FLAT[rootPc]].filter((v, i, a) => a.indexOf(v) === i);
+    let best = null;
+    cands.forEach((c) => {
+      const sp = spell(c, iv);
+      if (!sp) return;
+      const score = sp.reduce((a, n) => a + (n.length - 1) * (n.length > 2 ? 3 : 1), 0) + (c.length - 1) * 0.5 + (c.includes('#') ? 0.1 : 0);
+      if (!best || score < best.score) best = { root: c, notes: sp, score };
+    });
+    if (!best) {
+      const flat = [1, 3, 5, 8, 10].includes(rootPc) ? false : false;
+      return { root: SHARP[rootPc], notes: iv.map((v) => nameOf(rootPc + v, flat)) };
+    }
+    return best;
+  }
+
+  /* ---------- Acordes ---------- */
+  // [id, ES, EN, intervalos, grupo]
+  const CHORD_TYPES = [
+    ['5', '5 (power chord)', '5 (power chord)', [0, 7], 'tri'],
+    ['maj', 'Mayor', 'Major', [0, 4, 7], 'tri'],
+    ['m', 'Menor', 'Minor', [0, 3, 7], 'tri'],
+    ['dim', 'Disminuido', 'Diminished', [0, 3, 6], 'tri'],
+    ['aug', 'Aumentado', 'Augmented', [0, 4, 8], 'tri'],
+    ['sus2', 'sus2', 'sus2', [0, 2, 7], 'tri'],
+    ['sus4', 'sus4', 'sus4', [0, 5, 7], 'tri'],
+    ['6', '6', '6', [0, 4, 7, 9], 'sev'],
+    ['m6', 'm6', 'm6', [0, 3, 7, 9], 'sev'],
+    ['7', '7 (dominante)', '7 (dominant)', [0, 4, 7, 10], 'sev'],
+    ['maj7', 'maj7', 'maj7', [0, 4, 7, 11], 'sev'],
+    ['m7', 'm7', 'm7', [0, 3, 7, 10], 'sev'],
+    ['mMaj7', 'm(maj7)', 'm(maj7)', [0, 3, 7, 11], 'sev'],
+    ['m7b5', 'm7♭5 (semidisminuido)', 'm7♭5 (half-dim)', [0, 3, 6, 10], 'sev'],
+    ['dim7', 'dim7', 'dim7', [0, 3, 6, 9], 'sev'],
+    ['7sus4', '7sus4', '7sus4', [0, 5, 7, 10], 'sev'],
+    ['add9', 'add9', 'add9', [0, 4, 7, 14], 'ext'],
+    ['madd9', 'm(add9)', 'm(add9)', [0, 3, 7, 14], 'ext'],
+    ['69', '6/9', '6/9', [0, 4, 7, 9, 14], 'ext'],
+    ['9', '9', '9', [0, 4, 7, 10, 14], 'ext'],
+    ['maj9', 'maj9', 'maj9', [0, 4, 7, 11, 14], 'ext'],
+    ['m9', 'm9', 'm9', [0, 3, 7, 10, 14], 'ext'],
+    ['9sus4', '9sus4', '9sus4', [0, 5, 7, 10, 14], 'ext'],
+    ['add11', 'add11', 'add11', [0, 4, 7, 17], 'ext'],
+    ['11', '11', '11', [0, 4, 7, 10, 14, 17], 'ext'],
+    ['m11', 'm11', 'm11', [0, 3, 7, 10, 14, 17], 'ext'],
+    ['13', '13', '13', [0, 4, 7, 10, 14, 21], 'ext'],
+    ['maj13', 'maj13', 'maj13', [0, 4, 7, 11, 14, 21], 'ext'],
+    ['m13', 'm13', 'm13', [0, 3, 7, 10, 14, 21], 'ext'],
+    ['7b5', '7♭5', '7♭5', [0, 4, 6, 10], 'alt'],
+    ['7s5', '7♯5', '7♯5', [0, 4, 8, 10], 'alt'],
+    ['7b9', '7♭9', '7♭9', [0, 4, 7, 10, 13], 'alt'],
+    ['7s9', '7♯9 (Hendrix)', '7♯9 (Hendrix)', [0, 4, 7, 10, 15], 'alt'],
+    ['7s9s5', '7♯9♯5', '7♯9♯5', [0, 4, 8, 10, 15], 'alt'],
+    ['7s11', '7♯11', '7♯11', [0, 4, 7, 10, 18], 'alt'],
+    ['13b9', '13♭9', '13♭9', [0, 4, 7, 10, 13, 21], 'alt'],
+    ['7alt', '7alt (♭9 ♯9 ♭13)', '7alt (♭9 ♯9 ♭13)', [0, 4, 10, 13, 15, 20], 'alt'],
+  ];
+  const CHORD_GROUPS = [['tri', 'Tríadas y power chords', 'Triads & power chords'], ['sev', 'Cuatriadas (séptimas y sextas)', 'Sevenths & sixths'], ['ext', 'Extendidos (9, 11, 13)', 'Extended (9, 11, 13)'], ['alt', 'Alterados', 'Altered']];
+  const DEG = { 0: 'R', 2: '2', 3: '♭3', 4: '3', 5: '4', 6: '♭5', 7: '5', 8: '♯5', 9: '6', 10: '♭7', 11: '7', 13: '♭9', 14: '9', 15: '♯9', 17: '11', 18: '♯11', 20: '♭13', 21: '13' };
+  const chordSymbol = (type) => (type === 'maj' ? '' : type === '69' ? '6/9' : type.replace(/(\d)s(?=\d)/g, '$1♯').replace(/(\d)b(?=\d)/g, '$1♭').replace('mMaj7', 'm(maj7)').replace('madd9', 'm(add9)'));
+  const chordDegree = (v, typeId) => (typeId === 'dim7' && v === 9 ? '𝄫7' : (typeId === '6' || typeId === 'm6' || typeId === '69') && v === 9 ? '6' : DEG[v] || String(v));
+
+  /* ---------- Mástil (SVG) ---------- */
+  const WOODS = {
+    maple: { c1: '#efd6a2', c2: '#dcb877', grain: '#b88a4a', light: true },
+    roasted: { c1: '#c78748', c2: '#a8692f', grain: '#7a4518', light: true },
+    mahogany: { c1: '#86452b', c2: '#6b3420', grain: '#4b2010', light: false },
+    rosewood: { c1: '#56301e', c2: '#432416', grain: '#2a140a', light: false },
+    indian: { c1: '#42271a', c2: '#331d12', grain: '#1d0f08', light: false },
+    ebony: { c1: '#211a16', c2: '#16110e', grain: '#0b0806', light: false },
+    pauferro: { c1: '#6a4429', c2: '#56351f', grain: '#3a2112', light: false },
+    wenge: { c1: '#46362c', c2: '#382a21', grain: '#1f1510', light: false },
+  };
+  const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
+  let svgN = 0;
+
+  /* opts: tuning (midi, cuerda 1 primero), from, to, marks [{s,f,label,kind,dim,tgt,avoid}], wood, tappable, dimOutside [a,b],
+           fretW, stringH, numbers (bool), names (bool), aria, lefty (espejo horizontal: cejuela a la derecha), lowTop (cuerda grave arriba) */
+  function fretboard(opts) {
+    const tuning = opts.tuning;
+    const N = tuning.length;
+    const from = opts.from ?? 0;
+    const to = opts.to ?? 15;
+    const fw = opts.fretW || 54;
+    const sh = opts.stringH || (N > 6 ? 22 : 25);
+    const wood = WOODS[opts.wood] || WOODS.rosewood;
+    const L = !!opts.lefty;
+    const id = `fb${++svgN}`;
+    const padL = (from === 0 ? 46 : 24) + (opts.names ? 18 : 0);
+    const padT = 16;
+    const padB = opts.numbers === false ? 10 : 26;
+    const firstFret = from === 0 ? 1 : from;
+    const nFrets = to - firstFret + 1;
+    const W = padL + nFrets * fw + 12;
+    const H = padT + sh * (N - 1) + padB;
+    const X = (x) => (L ? W - x : x); // posición horizontal (espejo para zurdos)
+    const RX = (x, w) => (L ? W - x - w : x); // borde izquierdo de un rectángulo de ancho w
+    const xOf = (f) => X(f === 0 ? padL - 22 : padL + (f - firstFret) * fw + fw / 2);
+    const nameX = from === 0 ? padL - 50 : padL - 14;
+    const yOf = (s) => padT + (opts.lowTop ? N - s : s - 1) * sh;
+    const fretCol = wood.light ? '#5d5f63' : '#d4d0c8';
+    const strCol = wood.light ? '#3b3b3e' : '#ece0c4';
+    const inlayCol = wood.light ? '#1c1a18' : '#efe6d6';
+    let g = `<defs><pattern id="${id}w" width="160" height="${sh * 2}" patternUnits="userSpaceOnUse">
+      <rect width="160" height="${sh * 2}" fill="${wood.c1}"/>
+      <path d="M0 ${sh * 0.4} C40 ${sh * 0.1} 80 ${sh * 0.8} 160 ${sh * 0.45} M0 ${sh * 1.3} C50 ${sh * 1.0} 100 ${sh * 1.7} 160 ${sh * 1.25}" stroke="${wood.grain}" stroke-opacity=".35" stroke-width="1.2" fill="none"/>
+      <path d="M0 ${sh * 0.9} C60 ${sh * 0.7} 110 ${sh * 1.1} 160 ${sh * 0.95}" stroke="${wood.c2}" stroke-width="3" stroke-opacity=".5" fill="none"/></pattern></defs>`;
+    g += `<rect x="${RX(padL, nFrets * fw)}" y="${padT - 9}" width="${nFrets * fw}" height="${sh * (N - 1) + 18}" rx="3" fill="url(#${id}w)" stroke="rgba(0,0,0,.45)"/>`;
+    const midY = padT + (sh * (N - 1)) / 2;
+    for (let f = firstFret; f <= to; f++) {
+      const x = xOf(f);
+      if (f % 12 === 0) {
+        g += `<circle cx="${x}" cy="${midY - sh}" r="5" fill="${inlayCol}" opacity=".6"/><circle cx="${x}" cy="${midY + sh}" r="5" fill="${inlayCol}" opacity=".6"/>`;
+      } else if (INLAYS.includes(f)) {
+        g += `<circle cx="${x}" cy="${midY}" r="5.5" fill="${inlayCol}" opacity=".6"/>`;
+      }
+    }
+    for (let i = 0; i <= nFrets; i++) {
+      const x = X(padL + i * fw);
+      const nut = from === 0 && i === 0;
+      g += `<line x1="${x}" y1="${padT - 9}" x2="${x}" y2="${padT + sh * (N - 1) + 9}" stroke="${nut ? '#f5efe2' : fretCol}" stroke-width="${nut ? 6 : 2.4}"/>`;
+    }
+    for (let s = 1; s <= N; s++) {
+      const y = yOf(s);
+      g += `<line x1="${X(from === 0 ? padL - 36 : padL)}" y1="${y}" x2="${X(padL + nFrets * fw + 6)}" y2="${y}" stroke="${strCol}" stroke-width="${(0.8 + (s / N) * 2.4).toFixed(2)}" opacity=".9"/>`;
+    }
+    if (opts.numbers !== false) {
+      for (let f = firstFret; f <= to; f++) {
+        g += `<text x="${xOf(f)}" y="${H - 7}" class="fb-num${INLAYS.includes(f) || f % 12 === 0 ? ' em' : ''}">${f}</text>`;
+      }
+    }
+    if (opts.names) {
+      for (let s = 1; s <= N; s++) g += `<text x="${X(Math.max(12, nameX))}" y="${yOf(s) + 4}" class="fb-sname">${show(nameOf(tuning[s - 1], opts.flatNames))}</text>`;
+    }
+    const [da, db] = opts.dimOutside || [-1, 99];
+    (opts.marks || []).forEach((m) => {
+      if (m.s > N || m.f < from || m.f > to) return;
+      const x = xOf(m.f);
+      const y = yOf(m.s);
+      const dim = m.dim || m.f < da || m.f > db;
+      const lbl = m.label == null ? '' : String(m.label);
+      const r = Math.min(lbl.length > 2 ? 12.5 : 11.5, sh * 0.47);
+      const fs = Math.min(lbl.length > 2 ? 9 : 11, sh * 0.46);
+      let shape;
+      if (m.kind === 'root') {
+        const k = r * 1.18;
+        shape = `<path d="M${x} ${y - k}L${x + k} ${y}L${x} ${y + k}L${x - k} ${y}Z" class="mk-root"/>`;
+      } else if (m.kind === 'ghost') {
+        shape = `<circle cx="${x}" cy="${y}" r="${r}" class="mk-ghost"/>`;
+      } else if (m.kind === 'alt') {
+        shape = `<rect x="${x - r * 0.9}" y="${y - r * 0.9}" width="${r * 1.8}" height="${r * 1.8}" rx="3" class="mk-alt"/>`;
+      } else {
+        shape = `<circle cx="${x}" cy="${y}" r="${r}" class="mk-note"/>`;
+      }
+      // capas: nota objetivo = anillo doble; nota a evitar = borde discontinuo con cruz
+      if (m.tgt) shape = `<circle cx="${x}" cy="${y}" r="${r + 4.5}" class="mk-tgt"/>` + shape;
+      if (m.avoid) shape += `<circle cx="${x}" cy="${y}" r="${r + 3}" class="mk-avoid"/><path d="M${x + r * 0.55} ${y - r - 3}l6 6m0 -6l-6 6" class="mk-avoid-x"/>`;
+      g += `<g class="mk k-${m.kind || 'note'}${dim ? ' dim' : ''}${m.tgt ? ' tgt' : ''}${m.avoid ? ' avoid' : ''}" data-s="${m.s}" data-f="${m.f}" id="${id}-${m.s}-${m.f}">${shape}${lbl ? `<text x="${x}" y="${y + fs * 0.36}" style="font-size:${fs}px">${lbl}</text>` : ''}</g>`;
+    });
+    if (opts.tappable) {
+      for (let s = 1; s <= N; s++) {
+        for (let f = from; f <= to; f++) {
+          const x = xOf(f);
+          const w = f === 0 ? 32 : fw;
+          g += `<rect class="fb-hit" data-s="${s}" data-f="${f}" x="${x - w / 2}" y="${yOf(s) - sh / 2}" width="${w}" height="${sh}"/>`;
+        }
+      }
+    }
+    return { svg: `<svg class="fretboard" data-id="${id}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${opts.aria || ''}">${g}</svg>`, id, W, H, xOf };
+  }
+
+  /* ---------- Diagrama vertical de acorde (voicings) ---------- */
+  // frets: lista por cuerda (cuerda 1 primero), -1 = apagada. labels: grado por cuerda.
+  function chordDiagram(frets, labels, { lefty = false, title = '', rootStrings = [], fingers = null, barre = null } = {}) {
+    const N = frets.length;
+    const played = frets.filter((f) => f > 0);
+    const minF = played.length ? Math.min(...played) : 1;
+    const maxF = played.length ? Math.max(...played) : 1;
+    const base = maxF <= 4 ? 1 : minF;
+    const rows = Math.max(4, maxF - base + 1);
+    const cw = N > 6 ? 15 : 18; const rh = 22; const padL = 22; const padT = 28;
+    const W = padL + cw * (N - 1) + 18; const H = padT + rh * rows + 22;
+    // columna: cuerda grave a la izquierda (diestro); espejo para zurdo
+    const col = (s) => { const i = N - s; return padL + (lefty ? N - 1 - i : i) * cw; };
+    const topY = padT - 13; // misma línea para ○ (al aire) y × (apagada)
+    let g = '';
+    g += base === 1 ? `<rect x="${padL - 1}" y="${padT - 4}" width="${cw * (N - 1) + 2}" height="5" class="cd-nut"/>` : `<text x="${lefty ? W - 4 : 4}" y="${padT + rh * 0.65}" class="cd-base" text-anchor="${lefty ? 'end' : 'start'}">${base}</text>`;
+    for (let r = 0; r <= rows; r++) g += `<line x1="${padL}" y1="${padT + r * rh}" x2="${padL + cw * (N - 1)}" y2="${padT + r * rh}" class="cd-fret"/>`;
+    for (let s = 1; s <= N; s++) g += `<line x1="${col(s)}" y1="${padT}" x2="${col(s)}" y2="${padT + rows * rh}" class="cd-str"/>`;
+    if (barre) {
+      const y = padT + (barre.fret - base + 0.5) * rh;
+      const xa = col(barre.from + 1); const xb = col(barre.to + 1);
+      g += `<rect x="${Math.min(xa, xb) - 8}" y="${y - 8}" width="${Math.abs(xb - xa) + 16}" height="16" rx="8" class="cd-barre"/>`;
+    }
+    frets.forEach((f, i) => {
+      const s = i + 1; const x = col(s);
+      if (f < 0) g += `<path d="M${x - 4} ${topY - 4}L${x + 4} ${topY + 4}M${x + 4} ${topY - 4}L${x - 4} ${topY + 4}" class="cd-mute"/>`;
+      else if (f === 0) g += `<circle cx="${x}" cy="${topY}" r="4.5" class="cd-open"/>`;
+      else {
+        const y = padT + (f - base + 0.5) * rh;
+        const isRoot = rootStrings.includes(s);
+        const inBarre = barre && f === barre.fret && i >= barre.from && i <= barre.to;
+        if (!inBarre || isRoot) g += isRoot ? `<path d="M${x} ${y - 9}L${x + 9} ${y}L${x} ${y + 9}L${x - 9} ${y}Z" class="cd-root"/>` : `<circle cx="${x}" cy="${y}" r="7.5" class="cd-dot"/>`;
+        const fg = fingers && fingers[i];
+        if (fg && !(inBarre && i !== barre.from && !isRoot)) g += `<text x="${x}" y="${y + 3.5}" class="cd-fg ${isRoot ? 'on-root' : ''}">${fg}</text>`;
+      }
+      if (f >= 0 && labels && labels[i]) g += `<text x="${x}" y="${H - 6}" class="cd-lbl">${labels[i]}</text>`;
+    });
+    return `<svg class="chord-diagram" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${title}">${g}</svg>`;
+  }
+
+  /* ---------- Círculos ---------- */
+  // Quintas: tónicas mayores en orden de quintas, con su relativa menor y armadura.
+  const FIFTHS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F'];
+  const FIFTHS_ALT = { 'F#': 'Gb', Db: 'C#' };
+  const REL_MINOR = ['A', 'E', 'B', 'F#', 'C#', 'G#', 'D#', 'Bb', 'F', 'C', 'G', 'D'];
+  const KEY_SIG = [0, 1, 2, 3, 4, 5, 6, -5, -4, -3, -2, -1];
+  // Terceras: los 24 acordes mayores y menores encadenados por terceras (cada vecino comparte dos notas).
+  const THIRDS = ['C', 'e', 'G', 'b', 'D', 'f#', 'A', 'c#', 'E', 'g#', 'B', 'd#', 'F#', 'a#', 'C#', 'f', 'Ab', 'c', 'Eb', 'g', 'Bb', 'd', 'F', 'a'];
+  const triad = (name) => {
+    const minor = name[0] === name[0].toLowerCase();
+    const root = name[0].toUpperCase() + name.slice(1);
+    const r = pc(root);
+    const sp = spellBest(r, minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]);
+    return { root, minor, notes: [sp.notes[0], sp.notes[2], sp.notes[4]], pcs: [r, mod12(r + (minor ? 3 : 4)), mod12(r + 7)] };
+  };
+
+  return {
+    SHARP, FLAT, TUNINGS, SCALES, SCALE_GROUPS, INTERVALS, CHORD_TYPES, CHORD_GROUPS, WOODS, FIFTHS, FIFTHS_ALT, REL_MINOR, KEY_SIG, THIRDS,
+    setNotation, get notation() { return notation; }, setA4, get a4() { return a4; }, show, pc, nameOf, freq, midiName, mod12, parseNote,
+    tuningById, scaleName, groupName, formula, spell, spellBest, chordDegree, chordSymbol, fretboard, chordDiagram, triad,
+  };
+})();

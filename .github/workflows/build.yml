@@ -26,13 +26,12 @@ jobs:
             rm -f www/js/data.js www/js/ui.js www/js/ads.js www/_headers
             unzip -o obi-src.zip && rm obi-src.zip
             git config user.name "OBI bot"; git config user.email "obi-bot@users.noreply.github.com"
-            git add -A && git commit -m "OBI 2.0" && git push || echo "Sin cambios"
+            git add -A && git commit -m "OBI: actualización aplicada" && git push || echo "Sin cambios"
           fi
-      - name: Íconos
+      - name: Íconos (logo OBI 2.3, incluido en el repo)
         run: |
-          mkdir -p www/icons
           for f in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
-            [ -f www/icons/$f ] || curl -fsSL "https://raw.githubusercontent.com/ferchodel73-crypto/oBI/main/www/icons/$f" -o www/icons/$f
+            test -f www/icons/$f || { echo "Falta www/icons/$f"; exit 1; }
           done
       - uses: actions/setup-node@v4
         with:
@@ -42,6 +41,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm install
+      - name: Pruebas unitarias (voicings y ergonomía)
+        run: npm test
       - name: Crear proyecto Android
         run: |
           npx cap add android
@@ -63,8 +64,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ultima
-          name: OBI 2.0 (última versión)
-          body: OBI 2.0 — escalas, acordes, círculos, afinador 6/7/8 cuerdas, metrónomo y widget. Descarga OBI.apk desde tu teléfono Android e instálalo.
+          name: OBI 2.3 (última versión)
+          body: OBI 2.3 — nuevo logo, temas con tipografía única, detector inverso mejorado, voicings tocables con dedos y cejillas, práctica (intervalos, oído, lectura). Descarga OBI.apk desde tu teléfono Android e instálalo.
           files: OBI.apk
           make_latest: true
 
@@ -77,11 +78,10 @@ jobs:
       - name: Aplicar actualización (obi-src.zip)
         run: |
           if [ -f obi-src.zip ]; then rm -f www/js/data.js www/js/ui.js www/js/ads.js; unzip -o obi-src.zip; fi
-      - name: Íconos
+      - name: Íconos (logo OBI 2.3, incluido en el repo)
         run: |
-          mkdir -p www/icons
           for f in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
-            [ -f www/icons/$f ] || curl -fsSL "https://raw.githubusercontent.com/ferchodel73-crypto/oBI/main/www/icons/$f" -o www/icons/$f
+            test -f www/icons/$f || { echo "Falta www/icons/$f"; exit 1; }
           done
       - uses: actions/setup-node@v4
         with:
