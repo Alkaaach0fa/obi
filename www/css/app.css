@@ -721,3 +721,5 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .fav-item { flex: 1; min-width: 0; text-align: left; padding: .6rem .8rem; border-radius: 12px; background: var(--surface2); border: var(--bw) solid var(--lineStrong); display: grid; gap: 2px; }
 .fav-item small { color: var(--muted); }
 .pk-title { margin: 0 0 .4rem; font-size: 1.15rem; }
+.page-head.row h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 400px) { .fav-chip .fc-txt { display: none; } }

@@ -424,7 +424,7 @@
   };
   const starBtn = (on, attrs) => `<button class="star-btn ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}" aria-label="${esc(on ? t('favRemove') : t('favAdd'))}" title="${esc(on ? t('favRemove') : t('favAdd'))}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button>`;
   const setStar = (b, on) => { if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? t('favRemove') : t('favAdd')); b.title = b.getAttribute('aria-label'); const sp = b.querySelector('span'); if (sp) sp.textContent = on ? '★' : '☆'; };
-  const favChip = (k) => `<button class="chip fav-chip" data-favs="${k}" aria-haspopup="dialog"><span aria-hidden="true">★</span> ${t('fav')} <small>${favList(k).length || ''}</small></button>`;
+  const favChip = (k) => `<button class="chip fav-chip" data-favs="${k}" aria-haspopup="dialog" aria-label="${esc(t('fav'))}"><span aria-hidden="true">★</span> <span class="fc-txt">${t('fav')}</span> <small>${favList(k).length || ''}</small></button>`;
   const headTools = (k, fav) => `<div class="head-tools">${fav ? favChip(fav) : ''}${tipBtn(k)}</div>`;
   let favPending = null; // posición guardada que hay que marcar al abrir Acordes
   function openFavs(k) {

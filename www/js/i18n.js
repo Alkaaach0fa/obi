@@ -297,12 +297,12 @@ window.OBI_I18N = (() => {
       tuner: {
         t: 'Tuner',
         b: ['Pluck once and let it ring; don’t hit it again while you watch the needle.', 'Always tune up to the note. If you overshoot, drop a bit and come back up.', 'Green and still means done. If it shakes, mute the other strings with your palm.'],
-        a: ['Fast reacts right away; Smooth handles noise better. On a 5- or 6-string bass, try Smooth.', 'Only change the reference (432 or 442 Hz) if you’re playing with someone already tuned that way.', 'New strings stretch: tune, play a few minutes, tune again.'],
+        a: ['Agile reacts right away; Smooth handles noise better. On a 5- or 6-string bass, try Smooth.', 'Only change the reference (432 or 442 Hz) if you’re playing with someone already tuned that way.', 'New strings stretch: tune, play a few minutes, tune again.'],
       },
       practice: {
         t: 'Practice',
         b: ['Nailed it = right and fast. Got it = right after thinking. Both count.', 'Five minutes every day beats an hour on Sunday.'],
-        a: ['“Work on weak spots” kicks in after 20 answers; before that there isn’t enough data.', 'Whatever keeps coming back is what you miss most. Play it on the guitar afterwards.'],
+        a: ['“Focus on weak spots” kicks in after 20 answers; before that there isn’t enough data.', 'Whatever keeps coming back is what you miss most. Play it on the guitar afterwards.'],
       },
     },
   });
