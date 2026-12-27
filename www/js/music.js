@@ -28,7 +28,13 @@ window.OBI_MUSIC = (() => {
     for (const ch of name.slice(1)) { if (ch === '#' || ch === '♯') p++; else if (ch === 'b' || ch === '♭') p--; }
     return mod12(p);
   };
-  const nameOf = (p, flat = false) => (flat ? FLAT : SHARP)[mod12(p)];
+  /* Motor de enarmonía (preferencia global, clave canónica = altura MIDI / clase de altura):
+     enh 'auto' → Do♯ Mi♭ Fa♯ La♭ Si♭ (lo más habitual en partituras de guitarra); 'sharp' → todo con ♯; 'flat' → todo con ♭.
+     flat = true/false explícito fuerza la grafía (lo usan las afinaciones bemolizadas y el deletreo por tonalidad). */
+  const AUTO = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const prefs = { enh: 'auto', minFmt: 'join' };
+  const setPrefs = (p = {}) => { if (['auto', 'sharp', 'flat'].includes(p.enh)) prefs.enh = p.enh; if (['join', 'space'].includes(p.minFmt)) prefs.minFmt = p.minFmt; };
+  const nameOf = (p, flat) => (flat === true ? FLAT : flat === false ? SHARP : prefs.enh === 'sharp' ? SHARP : prefs.enh === 'flat' ? FLAT : AUTO)[mod12(p)];
   let a4 = 440; // frecuencia de referencia configurable (432, 440, 442…)
   const setA4 = (hz) => { a4 = Math.max(400, Math.min(480, +hz || 440)); };
   const freq = (m) => a4 * Math.pow(2, (m - 69) / 12);
@@ -247,12 +253,12 @@ window.OBI_MUSIC = (() => {
     cands.forEach((c) => {
       const sp = spell(c, iv);
       if (!sp) return;
-      const score = sp.reduce((a, n) => a + (n.length - 1) * (n.length > 2 ? 3 : 1), 0) + (c.length - 1) * 0.5 + (c.includes('#') ? 0.1 : 0);
+      const tie = prefs.enh === 'flat' ? (c.includes('#') ? 0.1 : 0) : prefs.enh === 'sharp' ? (c.includes('b') ? 0.1 : 0) : (c.includes('#') ? 0.1 : 0);
+      const score = sp.reduce((a, n) => a + (n.length - 1) * (n.length > 2 ? 3 : 1), 0) + (c.length - 1) * 0.5 + tie;
       if (!best || score < best.score) best = { root: c, notes: sp, score };
     });
     if (!best) {
-      const flat = [1, 3, 5, 8, 10].includes(rootPc) ? false : false;
-      return { root: SHARP[rootPc], notes: iv.map((v) => nameOf(rootPc + v, flat)) };
+      return { root: nameOf(rootPc), notes: iv.map((v) => nameOf(rootPc + v)) };
     }
     return best;
   }
@@ -460,6 +466,34 @@ window.OBI_MUSIC = (() => {
   const KEY_SIG = [0, 1, 2, 3, 4, 5, 6, -5, -4, -3, -2, -1];
   // Terceras: los 24 acordes mayores y menores encadenados por terceras (cada vecino comparte dos notas).
   const THIRDS = ['C', 'e', 'G', 'b', 'D', 'f#', 'A', 'c#', 'E', 'g#', 'B', 'd#', 'F#', 'a#', 'C#', 'f', 'Ab', 'c', 'Eb', 'g', 'Bb', 'd', 'F', 'a'];
+  /* Tonalidades: grafía con menos alteraciones; empate (Fa♯/Sol♭ mayor, Re♯/Mi♭ menor) según la preferencia.
+     En 'auto' el empate va a sostenidos, igual que su relativa, para que anillo y panel nunca se contradigan. */
+  const MAJ_OPTS = { 0: [['C', 0]], 7: [['G', 1]], 2: [['D', 2]], 9: [['A', 3]], 4: [['E', 4]], 11: [['B', 5], ['Cb', 7]], 6: [['F#', 6], ['Gb', 6]], 1: [['C#', 7], ['Db', 5]], 8: [['G#', 8], ['Ab', 4]], 3: [['D#', 9], ['Eb', 3]], 10: [['A#', 10], ['Bb', 2]], 5: [['F', 1]] };
+  function keyRoot(pcIn, minor = false) {
+    const relMaj = mod12(pcIn + (minor ? 3 : 0));
+    const opts = MAJ_OPTS[relMaj];
+    const min = Math.min(...opts.map((o) => o[1]));
+    let best = opts.filter((o) => o[1] === min);
+    if (best.length > 1) best = best.filter((o) => (prefs.enh === 'flat' ? o[0].includes('b') : o[0].includes('#')));
+    const majName = best[0][0];
+    if (!minor) return majName;
+    return spell(majName, [0, 2, 4, 5, 7, 9, 11])[5];
+  }
+  // alternativa enarmónica de una tonalidad (sólo en los empates), para aclararla en el panel
+  function keyAlt(pcIn, minor = false) {
+    const relMaj = mod12(pcIn + (minor ? 3 : 0));
+    const opts = MAJ_OPTS[relMaj];
+    const min = Math.min(...opts.map((o) => o[1]));
+    const ties = opts.filter((o) => o[1] === min);
+    if (ties.length < 2) return null;
+    const cur = keyRoot(pcIn, minor);
+    const other = ties.map((o) => o[0]).find((n) => (minor ? spell(n, [0, 2, 4, 5, 7, 9, 11])[5] : n) !== cur);
+    return minor ? spell(other, [0, 2, 4, 5, 7, 9, 11])[5] : other;
+  }
+  // nombre de acorde con la notación y el formato de menores activos: "Lam" o "La m", "Do7" o "Do 7"
+  const chordName = (rootName, type) => { const sym = chordSymbol(type); return show(rootName) + (sym ? (prefs.minFmt === 'space' ? ' ' : '') + sym : ''); };
+  const minorName = (rootName) => show(rootName) + (prefs.minFmt === 'space' ? ' m' : 'm');
+
   const triad = (name) => {
     const minor = name[0] === name[0].toLowerCase();
     const root = name[0].toUpperCase() + name.slice(1);
@@ -471,6 +505,7 @@ window.OBI_MUSIC = (() => {
   return {
     SHARP, FLAT, TUNINGS, SCALES, SCALE_GROUPS, INTERVALS, CHORD_TYPES, CHORD_GROUPS, WOODS, FIFTHS, FIFTHS_ALT, REL_MINOR, KEY_SIG, THIRDS,
     setNotation, get notation() { return notation; }, setA4, get a4() { return a4; }, show, pc, nameOf, freq, midiName, mod12, parseNote,
+    setPrefs, get prefs() { return { ...prefs }; }, keyRoot, keyAlt, chordName, minorName,
     tuningById, scaleName, groupName, formula, spell, spellBest, chordDegree, chordSymbol, fretboard, chordDiagram, triad,
   };
 })();

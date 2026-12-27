@@ -64,8 +64,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ultima
-          name: OBI 2.3 (última versión)
-          body: OBI 2.3 — nuevo logo, temas con tipografía única, detector inverso mejorado, voicings tocables con dedos y cejillas, práctica (intervalos, oído, lectura). Descarga OBI.apk desde tu teléfono Android e instálalo.
+          name: OBI 2.4 (última versión)
+          body: OBI 2.4 — español por defecto, preferencia de sostenidos/bemoles y formato de acordes menores, afinador más estable (Ágil/Estable/Suave), temas pastel Salvia y Lavanda con vista previa en vivo, práctica con refuerzo de debilidades. Descarga OBI.apk desde tu teléfono Android e instálalo.
           files: OBI.apk
           make_latest: true
 

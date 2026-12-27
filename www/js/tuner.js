@@ -31,7 +31,7 @@ window.OBI_TUNER = (() => {
     let rms = 0;
     for (let i = 0; i < n0; i++) rms += b[i] * b[i];
     rms = Math.sqrt(rms / n0);
-    if (rms < 0.006) return { f: -1, rms };
+    if (rms < 0.004) return { f: -1, rms, clarity: 0 };
     const minLag = Math.max(2, Math.floor(sr / cfg.maxHz));
     const maxLag = Math.min(n0 - 1, Math.ceil(sr / cfg.minHz));
     const c = new Float32Array(maxLag + 2);
@@ -45,7 +45,8 @@ window.OBI_TUNER = (() => {
     d = Math.max(d, minLag);
     let maxv = -Infinity; let T0 = -1;
     for (let i = d; i <= maxLag; i++) if (c[i] > maxv) { maxv = c[i]; T0 = i; }
-    if (T0 <= 0 || maxv < c[0] * 0.3) return { f: -1, rms };
+    const clarity = c[0] > 0 ? maxv / c[0] : 0;
+    if (T0 <= 0 || maxv < c[0] * 0.3) return { f: -1, rms, clarity };
     // el primer pico casi tan fuerte como el mayor es el periodo real (evita errores de octava)
     for (let i = d + 1; i < maxLag; i++) {
       if (c[i] >= c[i - 1] && c[i] >= c[i + 1] && c[i] >= maxv * 0.86) { T0 = i; break; }
@@ -53,7 +54,7 @@ window.OBI_TUNER = (() => {
     const x1 = c[T0 - 1]; const x2 = c[T0]; const x3 = c[T0 + 1];
     const a = (x1 + x3 - 2 * x2) / 2; const bb = (x3 - x1) / 2;
     const T = a ? T0 - bb / (2 * a) : T0;
-    return { f: sr / T, rms };
+    return { f: sr / T, rms, clarity };
   }
 
   async function start(onData, lowestMidi = 40) {
@@ -77,17 +78,11 @@ window.OBI_TUNER = (() => {
       if (frame++ % 2) return;
       if (buf.length !== analyser.fftSize) buf = new Float32Array(analyser.fftSize);
       analyser.getFloatTimeDomainData(buf);
-      const { f, rms } = detect(buf, ctx.sampleRate);
-      if (f > 0) {
-        hist.push(f);
-        if (hist.length > 5) hist.shift();
-        const med = [...hist].sort((p, q) => p - q)[Math.floor(hist.length / 2)];
-        const mf = 69 + 12 * Math.log2(med / M.a4);
-        onData({ freq: med, midiF: mf, rms });
-      } else {
-        if (hist.length) hist.shift();
-        onData({ freq: -1, rms });
-      }
+      const { f, rms, clarity } = detect(buf, ctx.sampleRate);
+      const t = performance.now();
+      // la estabilización (mediana, atípicos, EMA por tiempo, retención) la hace OBI_PITCH en la vista
+      if (f > 0) onData({ freq: f, midiF: 69 + 12 * Math.log2(f / M.a4), rms, clarity, t });
+      else onData({ freq: -1, midiF: null, rms, clarity: clarity || 0, t });
     };
     loop();
   }
