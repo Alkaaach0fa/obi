@@ -1,6 +1,6 @@
 {
   "name": "obi-guitarra",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "private": true,
   "description": "OBI 2.1: escalas, acordes, círculos, afinador para guitarra y bajo, y metrónomo (web app + Android + iOS con Capacitor)",
   "scripts": {
@@ -9,7 +9,7 @@
     "android": "cap open android",
     "ios": "cap open ios",
     "icons": "capacitor-assets generate --android --ios --iconBackgroundColor '#14100d' --iconBackgroundColorDark '#14100d' --splashBackgroundColor '#14100d' --splashBackgroundColorDark '#14100d'",
-    "test": "node tests/voicings.test.mjs && node tests/pitch-notation.test.mjs && node tests/detectors.test.mjs"
+    "test": "node tests/voicings.test.mjs && node tests/pitch-notation.test.mjs && node tests/detectors.test.mjs && node tests/i18n.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",

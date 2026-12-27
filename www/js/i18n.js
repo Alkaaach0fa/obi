@@ -56,7 +56,7 @@ window.OBI_I18N = (() => {
       reduceMotion: 'Reducir animaciones', frets: 'Trastes visibles', accessibility: 'Accesibilidad', appearance: 'Apariencia', about: 'Acerca de',
       a11yTxt: 'OBI sigue las pautas WCAG 2.2: contraste AA (AAA en los temas de alto contraste), formas además de colores, navegación con teclado y lectores de pantalla.',
       resetAll: 'Borrar ajustes', resetConfirm: '¿Borrar todos los ajustes?', yes: 'Sí, borrar', cancel: 'Cancelar', version: 'OBI {v}',
-      themes: { amp: 'Ampli (naranjo)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Papel (claro)', salvia: 'Salvia (menta suave)', lavanda: 'Lavanda (niebla fría)', lakers: 'Púrpura y oro (Lakers)', celtics: 'Verde trébol (Celtics)', bulls: 'Rojo y negro (Bulls)', warriors: 'Azul y oro (Warriors)', y2k: 'Y2K (años 2000)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'Alto contraste oscuro', hcLight: 'Alto contraste claro' },
+      themes: { amp: 'Ampli (naranjo)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Papel (claro)', salvia: 'Salvia (menta suave)', lavanda: 'Lavanda (niebla fría)', lakers: 'Amatista y oro', celtics: 'Verde bosque', bulls: 'Carbón y rojo', warriors: 'Índigo y latón', y2k: 'Y2K (años 2000)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'Alto contraste oscuro', hcLight: 'Alto contraste claro' },
       woods: { maple: 'Arce', roasted: 'Arce tostado', mahogany: 'Caoba', rosewood: 'Palo rosa (Brasil)', indian: 'Palosanto de la India', ebony: 'Ébano', pauferro: 'Pau ferro', wenge: 'Wengué' },
       tempo: { largo: 'Largo', adagio: 'Adagio', andante: 'Andante', moderato: 'Moderato', allegro: 'Allegro', presto: 'Presto' },
       updated: 'OBI se actualizó',
@@ -141,7 +141,7 @@ window.OBI_I18N = (() => {
       reduceMotion: 'Reduce motion', frets: 'Visible frets', accessibility: 'Accessibility', appearance: 'Appearance', about: 'About',
       a11yTxt: 'OBI follows WCAG 2.2: AA contrast (AAA in high-contrast themes), shapes as well as colors, keyboard and screen reader support.',
       resetAll: 'Reset settings', resetConfirm: 'Reset all settings?', yes: 'Yes, reset', cancel: 'Cancel', version: 'OBI {v}',
-      themes: { amp: 'Amp (orange)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Paper (light)', salvia: 'Sage (soft mint)', lavanda: 'Lavender (cool mist)', lakers: 'Purple & gold (Lakers)', celtics: 'Shamrock green (Celtics)', bulls: 'Red & black (Bulls)', warriors: 'Blue & gold (Warriors)', y2k: 'Y2K (2000s)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'High contrast dark', hcLight: 'High contrast light' },
+      themes: { amp: 'Amp (orange)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Paper (light)', salvia: 'Sage (soft mint)', lavanda: 'Lavender (cool mist)', lakers: 'Amethyst & gold', celtics: 'Forest green', bulls: 'Charcoal & red', warriors: 'Indigo & brass', y2k: 'Y2K (2000s)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'High contrast dark', hcLight: 'High contrast light' },
       woods: { maple: 'Maple', roasted: 'Roasted maple', mahogany: 'Mahogany', rosewood: 'Brazilian rosewood', indian: 'Indian rosewood', ebony: 'Ebony', pauferro: 'Pau ferro', wenge: 'Wenge' },
       tempo: { largo: 'Largo', adagio: 'Adagio', andante: 'Andante', moderato: 'Moderato', allegro: 'Allegro', presto: 'Presto' },
       updated: 'OBI was updated',
@@ -179,6 +179,133 @@ window.OBI_I18N = (() => {
       latencyComp: 'Visual latency compensation', latencyHelp: 'If the metronome light runs ahead of the sound (e.g. with Bluetooth), raise it until they match.',
     },
   };
+
+  /* ---------- 2.4.2: Cuestionario Blitz, tips con ampolleta, favoritos ----------
+     En los tips, {n:G} se reemplaza por la nota en la notación activa (Sol / G) y {m:F} por el acorde menor (Fam / Fm). */
+  Object.assign(S.es, {
+    blitz: 'Cuestionario Blitz', blitzShort: 'Blitz',
+    blitzIntro: 'Ronda rápida de {n} preguntas: escucha y elige entre 4 opciones. Lo que falles queda en tu registro de debilidades.',
+    blitzStart: 'Empezar', blitzAgain: 'Otra ronda', blitzDone: 'Listo', blitzRepeat: 'Repetir sonido', blitzKeepOne: 'Deja al menos un tipo',
+    blitzWhat: 'Qué practicar', blitzQ: 'Pregunta {i} de {n}', blitzOf: '{ok} de {n}',
+    blitzQInt: '¿Qué intervalo suena?', blitzQCh: '¿Qué acorde suena?', blitzQEar: 'Primero suena {ref}. ¿Qué nota viene después?',
+    blitzPerfect: '¡Ronda perfecta!', blitzGood: '¡Buena ronda!', blitzRetry: 'Lo que fallaste va a aparecer más seguido.',
+    blitzExcellent: '¡Excelente!', blitzBuena: '¡Buena!', blitzAlmost: 'Casi: era {x}', blitzReinforce: 'Para reforzar',
+    blitzKinds: { int: 'Intervalos', ch: 'Acordes', ear: 'Oído' }, excellent: 'Excelente', good: 'Buena',
+    tipsBtn: 'Tips', tipsBasic: 'Básico', tipsAdv: 'Avanzado',
+    tipsSetting: 'Mostrar tips (💡)', tipsSettingSub: 'Una ampolleta en cada sección con ideas para tocar',
+    fav: 'Favoritos', favAdd: 'Guardar en favoritos', favRemove: 'Quitar de favoritos', favSaved: 'Guardado en favoritos', favRemoved: 'Quitado de favoritos',
+    favScales: 'Escalas guardadas', favChords: 'Acordes guardados',
+    favEmptySc: 'Todavía no guardas escalas. Toca ☆ junto al nombre de una escala para tenerla a mano.',
+    favEmptyCh: 'Todavía no guardas acordes. Toca ☆ bajo las posiciones para guardar el acorde o la posición que elegiste.',
+    favPickSc: 'Elegir una escala', favPickCh: 'Elegir un acorde',
+    favSaveChord: 'Guardar acorde', favSaveVoicing: 'Guardar posición', favChordOnly: 'Acorde (sin posición)',
+    favOtherTuning: 'Esta posición se guardó con otra afinación: abro el acorde sin marcarla.', favOtherTag: 'otra afinación', favFull: 'Llegaste al máximo de {n} favoritos: quita alguno primero.',
+    circlesLive: '{key} mayor · {sig} · relativa: {rel}',
+    tips: {
+      circles5: {
+        t: 'Círculo de quintas',
+        b: ['Toca la tónica y después la casilla de al lado: suena a vecina y casi siempre combina.', 'Hacia la derecha se suma un ♯; hacia la izquierda, un ♭.', 'La de adentro es su relativa menor: mismas notas, otro ánimo.'],
+        a: ['IV, I y V son las tres casillas juntas. Prueba {n:G} – {n:D} – {n:A} y ya tienes medio rock clásico.', 'Para un giro más oscuro, saca un acorde de la menor del mismo nombre: {m:F} dentro de {n:C} mayor.', 'Saltar dos casillas cambia de tono notoriamente, pero sin sonar a error.'],
+      },
+      circles3: {
+        t: 'Círculo de terceras',
+        b: ['Cada paso es una tercera: mayor, menor, mayor… así se arma un acorde.', 'Tres nodos seguidos = tríada. Cuatro = acorde con séptima.'],
+        a: ['Si partes del segundo nodo, sale la relativa menor con las mismas notas.', 'Sigue la cadena después del cuarto y aparecen la 9.ª, la 11.ª y la 13.ª: el sonido jazz sale solo.'],
+      },
+      scales: {
+        t: 'Escalas',
+        b: ['El rombo es la tónica. Parte y termina ahí y la escala suena “en casa”.', 'Domina una sola posición antes de recorrer todo el mástil.', 'Deja sonar la cuerda grave al aire mientras tocas: cada nota se oye con su color.'],
+        a: ['Dórico y Eólico se diferencian en una sola nota, la 6.ª. Toca uno y después el otro.', 'Al improvisar, cae en notas del acorde en el tiempo fuerte y usa el resto para pasar.', '3 notas por cuerda sirve para ligados rápidos; CAGED, para ubicar los acordes.'],
+      },
+      chords: {
+        t: 'Acordes',
+        b: ['El rombo marca la fundamental: búscala en la cuerda más grave que suene.', 'Toca cuerda por cuerda antes de rasguear. La que suena apagada te dice qué dedo revisar.'],
+        a: ['Con una inversión ({n:C}/{n:E}) queda otra nota en el bajo: sirve para que el bajo baje de a un paso.', 'Para cambiar rápido, deja quietos los dedos que se repiten entre un acorde y el siguiente.', 'Las posiciones abiertas suenan anchas; las cerradas cortan mejor con distorsión.'],
+      },
+      tetrads: {
+        t: 'Acordes con séptima',
+        b: ['Son acordes de 4 notas: la cuarta le pone tensión o un color más jazz.', '7 pide resolver. maj7 suena a atardecer. m7 suena relajado.'],
+        a: ['Con mucha distorsión, quítale la 5.ª: queda más limpio y no se embarra.', 'Un 7 cae natural en el acorde que está una quinta abajo: {n:G}7 → {n:C}.'],
+      },
+      intervals: {
+        t: 'Intervalos',
+        b: ['En una misma cuerda, cada traste es un semitono. Cuenta y listo.', 'Amarra cada intervalo al arranque de alguna canción que tengas en la cabeza.', 'La 5.ª justa es el power chord: tócala dos veces y ya no se te olvida.'],
+        a: ['4.ª aumentada y 5.ª disminuida suenan igual; el nombre depende de cómo escribas la nota.', 'Pasada la octava, réstale 7 al número: una 10.ª es una 3.ª una octava más arriba.'],
+      },
+      tuner: {
+        t: 'Afinador',
+        b: ['Toca la cuerda una vez y déjala sonar; no la vuelvas a tocar mientras miras la aguja.', 'Afina siempre subiendo. Si te pasas, baja un poco y vuelve a subir.', 'Verde y quieto: lista. Si tiembla, apaga las otras cuerdas con la palma.'],
+        a: ['Ágil reacciona al tiro; Suave aguanta mejor el ruido. Con bajo de 5 o 6 cuerdas, prueba Suave.', 'Cambia la referencia (432 o 442 Hz) solo si vas a tocar con alguien que ya está afinado así.', 'Las cuerdas nuevas se estiran: afina, toca unos minutos y vuelve a afinar.'],
+      },
+      practice: {
+        t: 'Práctica',
+        b: ['Excelente = acertaste rápido. Buena = acertaste pensándolo. Las dos suman.', 'Cinco minutos todos los días rinden más que una hora el domingo.'],
+        a: ['“Reforzar debilidades” se activa con 20 respuestas; antes no hay datos para elegir.', 'Lo que más se repite es lo que más fallas. Después tócalo en la guitarra.'],
+      },
+    },
+  });
+  Object.assign(S.en, {
+    blitz: 'Blitz Quiz', blitzShort: 'Blitz',
+    blitzIntro: 'Quick {n}-question round: listen and pick one of 4 options. Whatever you miss goes into your weak-spot log.',
+    blitzStart: 'Start', blitzAgain: 'Another round', blitzDone: 'Done', blitzRepeat: 'Play it again', blitzKeepOne: 'Keep at least one type',
+    blitzWhat: 'What to practise', blitzQ: 'Question {i} of {n}', blitzOf: '{ok} of {n}',
+    blitzQInt: 'Which interval is it?', blitzQCh: 'Which chord is it?', blitzQEar: 'First you hear {ref}. Which note comes next?',
+    blitzPerfect: 'Perfect round!', blitzGood: 'Nice round!', blitzRetry: 'What you missed will show up more often.',
+    blitzExcellent: 'Nailed it!', blitzBuena: 'Got it!', blitzAlmost: 'Close: it was {x}', blitzReinforce: 'To work on',
+    blitzKinds: { int: 'Intervals', ch: 'Chords', ear: 'Ear' }, excellent: 'Nailed it', good: 'Got it',
+    tipsBtn: 'Tips', tipsBasic: 'Basics', tipsAdv: 'Advanced',
+    tipsSetting: 'Show tips (💡)', tipsSettingSub: 'A lightbulb on each section with things to try',
+    fav: 'Favorites', favAdd: 'Save to favorites', favRemove: 'Remove from favorites', favSaved: 'Saved to favorites', favRemoved: 'Removed from favorites',
+    favScales: 'Saved scales', favChords: 'Saved chords',
+    favEmptySc: 'No saved scales yet. Tap ☆ next to a scale name to keep it handy.',
+    favEmptyCh: 'No saved chords yet. Tap ☆ under the shapes to save the chord or the shape you picked.',
+    favPickSc: 'Pick a scale', favPickCh: 'Pick a chord',
+    favSaveChord: 'Save chord', favSaveVoicing: 'Save shape', favChordOnly: 'Chord (no shape)',
+    favOtherTuning: 'This shape was saved in another tuning, so the chord opens without it.', favOtherTag: 'other tuning', favFull: 'You hit the limit of {n} favorites: remove one first.',
+    circlesLive: '{key} major · {sig} · relative: {rel}',
+    tips: {
+      circles5: {
+        t: 'Circle of fifths',
+        b: ['Play the root, then the slot next to it: neighbours almost always work together.', 'Each step right adds a ♯; each step left adds a ♭.', 'The inner ring is the relative minor: same notes, different mood.'],
+        a: ['IV, I and V sit side by side. Try {n:G} – {n:D} – {n:A} and you have half of classic rock.', 'For a darker turn, borrow a chord from the minor key with the same name: {m:F} inside {n:C} major.', 'Jumping two slots is a key change people notice, but it won’t sound like a mistake.'],
+      },
+      circles3: {
+        t: 'Circle of thirds',
+        b: ['Every step is a third: major, minor, major… that’s how a chord is built.', 'Three nodes in a row = a triad. Four = a seventh chord.'],
+        a: ['Start on the second node and you get the relative minor with the same notes.', 'Keep going past the fourth node and the 9th, 11th and 13th show up: instant jazz colour.'],
+      },
+      scales: {
+        t: 'Scales',
+        b: ['The diamond is the root. Start and end there and the scale sounds “home”.', 'Get one position under your fingers before roaming the whole neck.', 'Let the low open string ring while you play: you’ll hear each note’s colour.'],
+        a: ['Dorian and Aeolian differ by one note, the 6th. Play one, then the other.', 'When soloing, land on chord tones on the strong beat and use the rest to get there.', '3 notes per string is for fast legato; CAGED is for finding the chords.'],
+      },
+      chords: {
+        t: 'Chords',
+        b: ['The diamond marks the root: look for it on the lowest string that rings.', 'Pick string by string before you strum. A dead string tells you which finger to fix.'],
+        a: ['An inversion ({n:C}/{n:E}) puts another note in the bass, so the bass line can walk down step by step.', 'To switch fast, keep still the fingers that repeat between one chord and the next.', 'Open shapes sound wide; closed ones cut through distortion better.'],
+      },
+      tetrads: {
+        t: 'Seventh chords',
+        b: ['They’re 4-note chords: the extra note adds tension or a jazzier colour.', '7 wants to resolve. maj7 sounds like a sunset. m7 sounds laid back.'],
+        a: ['With heavy distortion, drop the 5th: it stays clean and doesn’t get muddy.', 'A 7 chord falls naturally to the chord a fifth below: {n:G}7 → {n:C}.'],
+      },
+      intervals: {
+        t: 'Intervals',
+        b: ['On one string, every fret is a semitone. Just count.', 'Tie each interval to the opening of a song you already have in your head.', 'The perfect 5th is the power chord: play it twice and it sticks.'],
+        a: ['An augmented 4th and a diminished 5th sound the same; the name depends on how you spell the note.', 'Past the octave, subtract 7 from the number: a 10th is a 3rd an octave up.'],
+      },
+      tuner: {
+        t: 'Tuner',
+        b: ['Pluck once and let it ring; don’t hit it again while you watch the needle.', 'Always tune up to the note. If you overshoot, drop a bit and come back up.', 'Green and still means done. If it shakes, mute the other strings with your palm.'],
+        a: ['Fast reacts right away; Smooth handles noise better. On a 5- or 6-string bass, try Smooth.', 'Only change the reference (432 or 442 Hz) if you’re playing with someone already tuned that way.', 'New strings stretch: tune, play a few minutes, tune again.'],
+      },
+      practice: {
+        t: 'Practice',
+        b: ['Nailed it = right and fast. Got it = right after thinking. Both count.', 'Five minutes every day beats an hour on Sunday.'],
+        a: ['“Work on weak spots” kicks in after 20 answers; before that there isn’t enough data.', 'Whatever keeps coming back is what you miss most. Play it on the guitar afterwards.'],
+      },
+    },
+  });
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

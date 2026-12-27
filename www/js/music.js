@@ -494,7 +494,8 @@ window.OBI_MUSIC = (() => {
     return minor ? spell(other, [0, 2, 4, 5, 7, 9, 11])[5] : other;
   }
   // nombre de acorde con la notación y el formato de menores activos: "Lam" o "La m", "Do7" o "Do 7"
-  const chordName = (rootName, type) => { const sym = chordSymbol(type); return show(rootName) + (sym ? (prefs.minFmt === 'space' ? ' ' : '') + sym : ''); };
+  // disminuidos con el símbolo ° pegado (Si°, B°, Si°7), igual que el vii° de los grados; el resto respeta el formato de menores
+  const chordName = (rootName, type) => { if (type === 'dim') return `${show(rootName)}°`; if (type === 'dim7') return `${show(rootName)}°7`; const sym = chordSymbol(type); return show(rootName) + (sym ? (prefs.minFmt === 'space' ? ' ' : '') + sym : ''); };
   const minorName = (rootName) => show(rootName) + (prefs.minFmt === 'space' ? ' m' : 'm');
 
   const triad = (name) => {

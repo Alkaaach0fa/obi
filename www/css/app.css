@@ -702,3 +702,22 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .pk-btn:active { transform: scale(.98); }
 .btn.big { width: 100%; min-height: 56px; font-size: 1.1rem; margin-top: .4rem; }
 @media (max-width: 400px) { #iv-dir .seg button { white-space: normal; line-height: 1.15; } }
+/* =================== OBI 2.4.2 =================== */
+.head-tools { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.page-head.row h1 { flex: 0 1 auto; min-width: 0; }
+.tip-btn { width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--surface2); border: var(--bw) solid var(--lineStrong); font-size: 1.15rem; line-height: 1; flex: 0 0 auto; }
+.tip-btn:active { transform: scale(.94); }
+.fav-chip { white-space: nowrap; } .fav-chip span { color: var(--acc); } .fav-chip small { font-weight: 800; color: var(--muted); }
+.tip-live { margin: 0 0 .6rem; padding: .5rem .7rem; border-radius: 10px; background: var(--surface2); font-weight: 700; }
+.tip-list { margin: .7rem 0 .2rem; padding-left: 1.1rem; display: grid; gap: .55rem; } .tip-list li { line-height: 1.45; }
+.with-star { display: flex; align-items: center; gap: .4rem; justify-content: space-between; } .with-star > span { min-width: 0; }
+.star-btn { flex: 0 0 auto; width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 50%; background: transparent; border: var(--bw) solid var(--lineStrong); color: var(--ink2); font-size: 1.35rem; line-height: 1; }
+.star-btn.on { color: var(--acc); border-color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, var(--surface)); }
+.fav-row { margin-top: .5rem; display: flex; justify-content: flex-end; }
+.star-cta .st { font-size: 1.15rem; line-height: 1; } .star-cta.on .st { color: var(--acc); }
+.vcard { position: relative; } .v-star { position: absolute; top: 4px; right: 6px; color: var(--acc); font-size: 1rem; line-height: 1; pointer-events: none; }
+.fav-list { list-style: none; margin: .3rem 0 .8rem; padding: 0; display: grid; gap: 6px; }
+.fav-list li { display: flex; align-items: center; gap: 8px; }
+.fav-item { flex: 1; min-width: 0; text-align: left; padding: .6rem .8rem; border-radius: 12px; background: var(--surface2); border: var(--bw) solid var(--lineStrong); display: grid; gap: 2px; }
+.fav-item small { color: var(--muted); }
+.pk-title { margin: 0 0 .4rem; font-size: 1.15rem; }

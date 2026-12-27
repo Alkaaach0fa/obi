@@ -64,8 +64,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ultima
-          name: OBI 2.4.1 (última versión)
-          body: OBI 2.4.1 — detector de intervalos y de acordes, modo Bolsillo (rachas de 5), desplazamiento más fluido en todos los temas, bordes de controles con mejor contraste y estadísticas guardadas aparte. Descarga OBI.apk desde tu teléfono Android e instálalo encima de la versión anterior.
+          name: OBI 2.4.2 (última versión)
+          body: OBI 2.4.2 — Cuestionario Blitz (antes Bolsillo), tips con ampolleta en cada sección (Básico/Avanzado, se pueden ocultar en Ajustes), favoritos con estrella en Escalas y Acordes, grafía coherente con bemoles en Círculos y nombres de temas genéricos. Descarga OBI.apk e instálalo encima de la versión anterior.
           files: OBI.apk
           make_latest: true
 
