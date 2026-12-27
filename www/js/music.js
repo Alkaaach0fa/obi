@@ -55,6 +55,8 @@ window.OBI_MUSIC = (() => {
   // Notas escritas de grave a aguda, como las dice un guitarrista; se guardan de aguda a grave (cuerda 1 primero).
   const T = (id, strings, es, en, lowToHigh, inst = 'guitar') => ({ id, strings, es, en, inst, notes: lowToHigh.slice().reverse() });
   const B = (id, strings, es, en, lowToHigh) => T(id, strings, es, en, lowToHigh, 'bass');
+  // afinaciones que se nombran con bemoles (Mi♭, Si♭…): el dato vive aquí, no en la interfaz
+  const FLAT_TUNINGS = new Set(['eb6', 'bb7', 'f8', 'c6', 'dropd8', 'eb4b']);
   const TUNINGS = [
     T('std6', 6, 'Estándar', 'Standard', [40, 45, 50, 55, 59, 64]),
     T('dropd', 6, 'Drop D', 'Drop D', [38, 45, 50, 55, 59, 64]),
@@ -104,6 +106,7 @@ window.OBI_MUSIC = (() => {
     B('fs6b', 6, 'Fa♯ grave (6)', 'Low F♯ (6)', [18, 23, 28, 33, 38, 43]),
     B('a6b', 6, 'La estándar (6)', 'A standard (6)', [21, 26, 31, 36, 41, 46]),
   ];
+  TUNINGS.forEach((x) => { x.flat = FLAT_TUNINGS.has(x.id); });
   const tuningById = (id) => TUNINGS.find((t) => t.id === id) || TUNINGS[0];
 
   /* ---------- Catálogo de escalas ---------- */
@@ -502,10 +505,74 @@ window.OBI_MUSIC = (() => {
     return { root, minor, notes: [sp.notes[0], sp.notes[2], sp.notes[4]], pcs: [r, mod12(r + (minor ? 3 : 4)), mod12(r + 7)] };
   };
 
+  /* ---------- 2.4.1: nombre de intervalos y reconocimiento de acordes (detectores inversos) ---------- */
+  const IV_REF = [0, 2, 4, 5, 7, 9, 11]; // semitonos de 1, 2, 3, 4, 5, 6, 7 (mayores/justas)
+  const PERFECT = new Set([0, 3, 4]); // 1.ª, 4.ª, 5.ª (y sus octavas)
+  const ORD_EN = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
+  // calidad de un intervalo de número `num` (1 = unísono) y `semi` semitonos; null si no existe (p. ej. 3.ª triple aumentada)
+  function ivQuality(num, semi) {
+    const k = (num - 1) % 7; const oct = Math.floor((num - 1) / 7);
+    const diff = semi - (IV_REF[k] + 12 * oct);
+    if (PERFECT.has(k)) return { '-1': 'dim', 0: 'P', 1: 'aug' }[diff] || null;
+    return { '-2': 'dim', '-1': 'm', 0: 'M', 1: 'aug' }[diff] || null;
+  }
+  const Q_ES = { P: 'justa', M: 'mayor', m: 'menor', aug: 'aumentada', dim: 'disminuida' };
+  const Q_EN = { P: 'perfect', M: 'major', m: 'minor', aug: 'augmented', dim: 'diminished' };
+  function ivText(num, q, lang = 'es') {
+    if (lang === 'en') { if (num === 1 && q === 'P') return 'unison'; if (num === 8 && q === 'P') return 'octave'; return `${Q_EN[q]} ${num === 1 ? 'unison' : ORD_EN(num)}`; }
+    if (num === 1) return q === 'P' ? 'Unísono' : q === 'aug' ? 'Unísono aumentado' : 'Unísono disminuido';
+    if (num === 8 && q === 'P') return '8.ª justa (octava)';
+    return `${num}.ª ${Q_ES[q]}`;
+  }
+  // intervalo entre dos nombres de nota (internos: C, F#, Bb…) separados `semi` semitonos hacia arriba (dir 'up') o abajo ('down')
+  function intervalBetween(n1, n2, semi, dir = 'up') {
+    const l1 = LETTERS.indexOf(n1[0]); const l2 = LETTERS.indexOf(n2[0]);
+    const steps = dir === 'down' ? (((l1 - l2) % 7) + 7) % 7 : (((l2 - l1) % 7) + 7) % 7;
+    let num = steps + 1 + 7 * Math.floor(semi / 12);
+    if (steps === 0 && semi % 12 >= 10) num += 7; // Si♯ → Do de la octava, etc.
+    let q = ivQuality(num, semi);
+    if (!q) { num = 1 + Math.round(semi * 7 / 12); q = ivQuality(num, semi) || 'P'; }
+    return { num, q, semi };
+  }
+  // otras escrituras del mismo número de semitonos (enarmonías)
+  function ivEnharmonics(num, semi) {
+    const out = [];
+    [num - 1, num + 1].forEach((n) => { if (n < 1) return; const q = ivQuality(n, semi); if (q) out.push({ num: n, q }); });
+    return out;
+  }
+  // acordes reconocibles por el detector (alcance acotado a propósito)
+  const ID_TYPES = ['maj', 'm', 'dim', 'aug', 'sus2', 'sus4', '6', 'm6', '7', 'maj7', 'm7', 'm7b5', 'dim7'];
+  // pcs: clases de altura (sin octavas); bassPc: la nota más grave (o null). Devuelve candidatos ordenados.
+  function identifyChord(pcs, bassPc = null) {
+    const set = [...new Set(pcs.map(mod12))].sort((a, b) => a - b);
+    if (set.length < 2) return [];
+    const out = [];
+    ID_TYPES.forEach((id, ti) => {
+      const ct = CHORD_TYPES.find((x) => x[0] === id); if (!ct) return;
+      const iv = ct[3];
+      for (let r = 0; r < 12; r++) {
+        const cp = [...new Set(iv.map((v) => mod12(r + v)))];
+        let kind = null;
+        if (cp.length === set.length && cp.every((p) => set.includes(p))) kind = 'exact';
+        else if (iv.length === 4 && iv.includes(7) && set.length === 3 && set.every((p) => cp.includes(p)) && !set.includes(mod12(r + 7))) kind = 'no5';
+        if (!kind) continue;
+        const bass = bassPc == null ? r : mod12(bassPc);
+        const tones = iv.map((v) => mod12(r + v));
+        const inv = tones.indexOf(bass); // 0 = fundamental, 1 = 1.ª inv., …
+        // menos puntaje = mejor: exacto, con la fundamental en el bajo, tipo más simple
+        let score = (kind === 'exact' ? 0 : 3) + (inv === 0 ? 0 : 1.2 + inv * 0.1) + ti * 0.02;
+        if (id === 'aug' || id === 'dim7') score += inv === 0 ? 0 : -1.1; // simétricos: el bajo manda
+        out.push({ root: r, type: id, kind, bassPc: bass, inv, score });
+      }
+    });
+    return out.sort((a, b) => a.score - b.score);
+  }
+
   return {
     SHARP, FLAT, TUNINGS, SCALES, SCALE_GROUPS, INTERVALS, CHORD_TYPES, CHORD_GROUPS, WOODS, FIFTHS, FIFTHS_ALT, REL_MINOR, KEY_SIG, THIRDS,
     setNotation, get notation() { return notation; }, setA4, get a4() { return a4; }, show, pc, nameOf, freq, midiName, mod12, parseNote,
     setPrefs, get prefs() { return { ...prefs }; }, keyRoot, keyAlt, chordName, minorName,
+    ivQuality, ivText, intervalBetween, ivEnharmonics, identifyChord, ID_TYPES,
     tuningById, scaleName, groupName, formula, spell, spellBest, chordDegree, chordSymbol, fretboard, chordDiagram, triad,
   };
 })();

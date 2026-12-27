@@ -1,4 +1,4 @@
-/* OBI 2.4 — app: estado, navegación y pantallas (Escalas, Acordes, Círculos, Afinador, Metrónomo, Ajustes). */
+/* OBI 2.4.1 — app: estado, navegación y pantallas (Escalas, Acordes, Círculos, Afinador, Metrónomo, Ajustes). */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '2.4.0';
+  const VERSION = '2.4.1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const L = (es, en) => (S && S.lang === 'en' ? en : es);
@@ -20,7 +20,7 @@
      Todas las preferencias (idioma, notación, enarmonía, formato de menores, tema, mano, afinación,
      A4, estabilidad del afinador…) y las métricas de práctica viven aquí. Versión del esquema: S.v.
      migrate() lleva cualquier versión anterior (2.0 → 2.3 = v3) a la actual (2.4 = v4) sin perder datos. */
-  const SCHEMA = 4;
+  const SCHEMA = 5;
   const DEF = {
     v: SCHEMA, onboarded: false, lang: 'es', notation: 'lat',
     enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
@@ -38,7 +38,7 @@
       rd: { hideStr: false, hideFret: false, zone: 'all', len: 20, pos: {}, weak: false },
       // métricas de diagnóstico (sólo en este dispositivo). Claves canónicas:
       //   note: clase de altura 0–11 · pos: "cuerda-traste" (por afinación: tid) · iv: semitonos · qt: tipo de pregunta
-      stats: { note: {}, pos: {}, iv: {}, qt: {} },
+      stats: { note: {}, pos: {}, iv: {}, qt: {}, ch: {} },
     },
   };
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -66,12 +66,31 @@
   }
   let S;
   try { S = migrate(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* almacenamiento bloqueado */ } };
+  /* v5 (2.4.1): las métricas de práctica viven en su propia clave y se guardan en un momento libre,
+     así guardar una preferencia no vuelve a serializar todo el historial. */
+  const KEY_ST = `${KEY}.stats`; const STATS_CAP = 1500;
+  const emptyStats = () => ({ note: {}, pos: {}, iv: {}, qt: {}, ch: {} });
+  try { const st = JSON.parse(localStorage.getItem(KEY_ST) || 'null'); if (isObj(st)) S.pr.stats = deepMerge(emptyStats(), st); else S.pr.stats = deepMerge(emptyStats(), S.pr.stats || {}); } catch (e) { S.pr.stats = emptyStats(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S, function (k, v) { return k === 'stats' && v === S.pr.stats ? undefined : v; })); } catch (e) { /* almacenamiento bloqueado */ } };
+  const capStats = () => {
+    const all = [];
+    Object.entries(S.pr.stats).forEach(([kind, m]) => Object.entries(m).forEach(([k, e]) => all.push([kind, k, (e.last || 0) + Math.min(e.n, 20) * 864e5])));
+    if (all.length <= STATS_CAP) return;
+    all.sort((a, b) => a[2] - b[2]).slice(0, all.length - STATS_CAP).forEach(([kind, k]) => { delete S.pr.stats[kind][k]; });
+  };
+  let stTimer = 0;
+  const saveStatsNow = () => { clearTimeout(stTimer); stTimer = 0; capStats(); try { localStorage.setItem(KEY_ST, JSON.stringify(S.pr.stats)); } catch (e) { /* almacenamiento bloqueado */ } };
+  const saveStats = () => { if (stTimer) return; stTimer = setTimeout(() => { if (window.requestIdleCallback) requestIdleCallback(saveStatsNow, { timeout: 1500 }); else saveStatsNow(); }, 800); };
+  window.addEventListener('pagehide', () => { if (stTimer) saveStatsNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && stTimer) saveStatsNow(); });
+  if (!localStorage.getItem(KEY_ST)) { saveStatsNow(); save(); }
   const preset = () => { const tt = M.tuningById(S.tuningId); return tt.inst === (S.inst || 'guitar') ? tt : M.TUNINGS.find((x) => x.inst === S.inst) || M.TUNINGS[0]; };
   const tuning = () => (S.custom && S.custom.length ? S.custom : preset().notes);
   const nStrings = () => tuning().length;
   const isBass = () => S.inst === 'bass';
-  const flatTuning = () => /^(eb6|bb7|f8|c6|dropd8|eb4b)$/.test(S.tuningId);
+  const flatTuning = () => !!M.tuningById(S.tuningId).flat;
+  // opciones comunes de todo mástil: afinación activa, mano, orden de cuerdas, madera y nombres
+  const neckOpts = (o = {}) => ({ tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, ...o });
   const tn = (m) => M.show(M.nameOf(m, flatTuning() ? true : undefined));
   const tuningText = () => tuning().slice().reverse().map(tn).join(' ');
 
@@ -87,6 +106,8 @@
     },
   };
 
+  // color de la barra del sistema por tema (evita leer estilos calculados al cambiar de tema)
+  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8'};
   function apply() {
     I.setLang(S.lang);
     M.setNotation(S.notation);
@@ -99,7 +120,7 @@
     root.style.fontSize = `${Math.round(16 * S.textScale)}px`;
     root.classList.toggle('calm', !!S.calm);
     const meta = $('meta[name=theme-color]');
-    if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#14100d';
+    if (meta) meta.content = THEME_BG[S.theme] || '#14100d';
   }
 
   const live = (msg) => { const l = $('#live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); } };
@@ -285,7 +306,7 @@
 
   /* ---------- Mástil reutilizable ---------- */
   function board(marks, { from = 0, to = S.frets, dim, tappable = true, what = '' } = {}) {
-    return M.fretboard({ tuning: tuning(), from, to, marks, wood: S.wood, tappable, dimOutside: dim, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, aria: t('fbAria', { n: nStrings(), what }) });
+    return M.fretboard(neckOpts({ from, to, marks, tappable, dimOutside: dim, aria: t('fbAria', { n: nStrings(), what }) }));
   }
   // Selector rápido de trastes visibles
   const FRET_OPTS = [12, 15, 19, 21, 22, 24];
@@ -358,6 +379,9 @@
     (VIEWS[S.tab] || VIEWS.scales)();
   }
   const VIEWS = {};
+  // acceso único a Escalas: misma tónica y escala, con posición/sistema/superposición reiniciados; notación, afinación y mano se mantienen
+  const openScale = (root, id) => { Object.assign(S.scale, { root: M.mod12(root), id, over: 'none', pos: -1, sys: 'all' }); save(); closeSheet(); go('scales'); };
+  const VC_EAGER = 4;
 
   /* =========================== Escalas =========================== */
   const ZONES = [['z0', 0, 4], ['z3', 3, 7], ['z5', 5, 9], ['z7', 7, 11], ['z9', 9, 13], ['z12', 12, 16], ['z15', 15, 19], ['z19', 19, 24]];
@@ -868,12 +892,110 @@
     });
     return { root: sp.root, names, flat };
   }
+
+  /* ---------- Acordes: Consulta | Detector ---------- */
+  const chordModeSeg = () => `<div id="ch-mode">${seg([['ref', L('Consulta', 'Reference')], ['det', L('Detector', 'Finder')]], S.chord.mode === 'det' ? 'det' : 'ref', L('Modo', 'Mode'))}</div>`;
+  const bindChordMode = () => bindRadios($('#ch-mode'), '[data-v]', (b) => { S.chord.mode = b.dataset.v; save(); teardown(); VIEWS.chords(); $(`#ch-mode [data-v="${S.chord.mode}"]`).focus(); });
+  const QUAL_ES = { maj: 'Mayor', m: 'Menor', dim: 'Disminuido', aug: 'Aumentado', sus2: 'Suspendido 2.ª', sus4: 'Suspendido 4.ª', 6: 'Sexta', m6: 'Menor sexta', 7: 'Séptima de dominante', maj7: 'Séptima mayor', m7: 'Menor séptima', m7b5: 'Semidisminuido', dim7: 'Séptima disminuida' };
+  const QUAL_EN = { maj: 'Major', m: 'Minor', dim: 'Diminished', aug: 'Augmented', sus2: 'Suspended 2nd', sus4: 'Suspended 4th', 6: 'Sixth', m6: 'Minor sixth', 7: 'Dominant seventh', maj7: 'Major seventh', m7: 'Minor seventh', m7b5: 'Half-diminished', dim7: 'Diminished seventh' };
+  const INV_TXT = () => [L('estado fundamental', 'root position'), L('1.ª inversión', '1st inversion'), L('2.ª inversión', '2nd inversion'), L('3.ª inversión', '3rd inversion')];
+  function chordDetView() {
+    const D = S.chord.det || (S.chord.det = { src: 'grid', picks: [], bass: true });
+    const tun = tuning();
+    const flat = D.src === 'neck' && flatTuning();
+    view.innerHTML = `<header class="page-head compact"><h1>${t('chordsTitle')}</h1></header>
+      ${chordModeSeg()}
+      <div class="ctx-row">${instrumentBar()}</div>
+      <section class="card">
+        <div id="cd-src">${seg([['grid', L('Botones', 'Buttons')], ['neck', L('Mástil', 'Neck')]], D.src, L('Entrada', 'Input'))}</div>
+        <p class="det-step" id="cd-step" role="status"></p>
+        <div id="cd-in"></div>
+        <label class="field check"><input type="checkbox" id="cd-bass" ${D.bass ? 'checked' : ''}><span>${L('Mostrar inversiones / bajo', 'Show inversions / bass')}</span></label>
+        <button class="btn ghost small" id="cd-clear" ${D.picks.length ? '' : 'disabled'}>${t('clear')}</button>
+      </section>
+      <section class="card info" id="cd-res" aria-live="polite"></section>`;
+    bindChordMode();
+    bindInstrument(view, () => { S.chord.det.picks = []; save(); teardown(); VIEWS.chords(); });
+    const midis = () => (D.src === 'neck' ? D.picks.map((p) => tun[p.s - 1] + p.f) : D.picks.slice());
+    const nm = (pc) => M.nameOf(pc, flat ? true : undefined);
+    const drawIn = () => {
+      const n = D.picks.length;
+      $('#cd-step').innerHTML = n < 3 ? `<b>${n}/3</b> · ${L(`elige ${3 - n} nota${3 - n > 1 ? 's' : ''} más (máx. 6)`, `pick ${3 - n} more note${3 - n > 1 ? 's' : ''} (max 6)`)}${D.src === 'grid' ? ` <span class="muted small">· ${L('la primera es el bajo', 'the first one is the bass')}</span>` : ''}` : `✓ ${n} ${L('notas', 'notes')}${n < 6 ? ` <span class="muted small">· ${L('puedes agregar hasta 6', 'you can add up to 6')}</span>` : ''}`;
+      $('#cd-clear').disabled = !n;
+      const box = $('#cd-in');
+      if (D.src === 'grid') {
+        box.innerHTML = `<div class="roots" role="group" aria-label="${L('Notas', 'Notes')}">${M.SHARP.map((_, p) => { const i = D.picks.findIndex((m) => M.mod12(m) === p); return `<button class="root-btn ${i >= 0 ? 'on' : ''}" data-pc="${p}" aria-pressed="${i >= 0}">${rootLabel(p)}${i === 0 ? `<sup>${L('B', 'B')}</sup>` : ''}</button>`; }).join('')}</div>`;
+        $$('[data-pc]', box).forEach((b) => b.onclick = () => {
+          const pc = +b.dataset.pc; const i = D.picks.findIndex((m) => M.mod12(m) === pc);
+          if (i >= 0) D.picks.splice(i, 1);
+          else if (D.picks.length >= 6) return toast(L('Máximo 6 notas', 'Up to 6 notes'));
+          else { const base = D.picks.length ? D.picks[0] : 48 + pc; let m = base + M.mod12(pc - M.mod12(base)); if (D.picks.length && m === base) m += 12; D.picks.push(D.picks.length ? m : base); A.playMidi(D.picks[D.picks.length - 1], { dur: 0.9 }); }
+          save(); drawIn(); drawRes();
+        });
+      } else {
+        const marks = D.picks.map((p) => ({ s: p.s, f: p.f, kind: 'note', label: M.show(nm(tun[p.s - 1] + p.f)) }));
+        box.innerHTML = `<div class="board-scroll" tabindex="0">${M.fretboard(neckOpts({ from: 0, to: S.frets, marks, tappable: true, aria: L('Mástil: toca de 3 a 6 notas', 'Neck: tap 3 to 6 notes') })).svg}</div>`;
+        $$('.fb-hit', box).forEach((h) => h.addEventListener('pointerdown', () => {
+          const s = +h.dataset.s; const f = +h.dataset.f;
+          const same = D.picks.findIndex((p) => p.s === s && p.f === f);
+          if (same >= 0) D.picks.splice(same, 1);
+          else {
+            const onStr = D.picks.findIndex((p) => p.s === s); // una nota por cuerda, como al tocar
+            if (onStr >= 0) D.picks.splice(onStr, 1, { s, f });
+            else if (D.picks.length >= 6) return toast(L('Máximo 6 notas', 'Up to 6 notes'));
+            else D.picks.push({ s, f });
+            A.playMidi(tun[s - 1] + f, { dur: 0.9 });
+          }
+          save(); drawIn(); drawRes();
+        }));
+        if (D.picks.length) scrollToFret($('.board-scroll', box), Math.min(...D.picks.map((p) => p.f)));
+      }
+    };
+    const label = (r) => `${M.chordName(nm(r.root), r.type)}${D.bass && r.inv !== 0 ? `/${M.show(nm(r.bassPc))}` : ''}`;
+    const drawRes = () => {
+      const res = $('#cd-res'); const ms = midis();
+      const pcs = [...new Set(ms.map(M.mod12))];
+      if (pcs.length < 3) { res.innerHTML = `<p class="muted">${L('Elige al menos 3 notas distintas. Se comparan sin importar la octava; con “Mostrar inversiones / bajo” la nota más grave se usa como bajo.', 'Pick at least 3 different notes. They are compared regardless of octave; with “Show inversions / bass” the lowest note is the bass.')}</p>`; return; }
+      const bassPc = M.mod12(Math.min(...ms));
+      const all = M.identifyChord(pcs, bassPc);
+      const seen = new Set(); const list = all.filter((r) => { const k = `${r.root}:${r.type}`; if (seen.has(k)) return false; seen.add(k); return true; });
+      const notes = pcs.map((p) => M.show(nm(p))).join(' · ');
+      if (!list.length) {
+        const near = TH.detectChords(pcs).filter((c) => M.ID_TYPES.includes(c.type)).slice(0, 2);
+        res.innerHTML = `<h2>${L('Sin coincidencia exacta', 'No exact match')}</h2><p class="small">${notes}</p>
+          <p class="muted small">${L('No es una tríada ni una cuatríada de la lista (mayor, menor, disminuido, aumentado, sus2, sus4, 6, 7, maj7, m7, m7♭5, dim7).', 'Not a triad or seventh chord from the list (major, minor, diminished, augmented, sus2, sus4, 6, 7, maj7, m7, m7♭5, dim7).')}</p>
+          ${near.length ? `<p class="small">${L('Lo más cercano', 'Closest')}: <b>${near.map((c) => esc(M.chordName(nm(c.root), c.type))).join(' · ')}</b></p>` : ''}`;
+        return;
+      }
+      const top = list[0]; const alts = list.slice(1, 3);
+      const Q = S.lang === 'en' ? QUAL_EN : QUAL_ES;
+      res.innerHTML = `<p class="pk-lbl">${L('Acorde', 'Chord')}</p>
+        <h2 class="cd-main">${esc(label(top))}</h2>
+        <p>${esc(Q[top.type] || top.type)}${D.bass ? ` · ${INV_TXT()[top.inv] || ''}` : ''}${top.kind === 'no5' ? ` · <span class="muted">${L('sin 5.ª', 'no 5th')}</span>` : ''}</p>
+        <p class="small">${L('Notas', 'Notes')}: <b>${notes}</b>${D.bass ? ` · ${L('bajo', 'bass')} <b>${esc(M.show(nm(bassPc)))}</b>` : ''}</p>
+        ${alts.length ? `<p class="small">${L('También puede leerse como', 'Can also be read as')}:</p><div class="chip-row">${alts.map((r, i) => `<button class="chip" data-alt="${i + 1}">${esc(label(r))}${r.kind === 'no5' ? ` <small>(${L('sin 5.ª', 'no 5th')})</small>` : ''}</button>`).join('')}</div>` : ''}
+        <div class="row2"><button class="btn primary" id="cd-play">🔊 ${t('play')}</button><button class="btn ghost" data-alt="0">${L('Ver en Consulta', 'Open in Reference')} →</button></div>`;
+      $('#cd-play').onclick = () => A.strum(ms.slice().sort((a, b) => a - b));
+      $$('[data-alt]', res).forEach((b) => b.onclick = () => {
+        const r = list[+b.dataset.alt];
+        Object.assign(S.chord, { root: r.root, type: r.type, bass: r.inv > 0 && D.bass ? `i${r.inv}` : 'root', mode: 'ref', cat: 'all' });
+        save(); teardown(); VIEWS.chords();
+      });
+    };
+    bindRadios($('#cd-src'), '[data-v]', (b) => { D.src = b.dataset.v; D.picks = []; save(); chordDetView(); $(`#cd-src [data-v="${D.src}"]`).focus(); });
+    $('#cd-bass').onchange = (e) => { D.bass = e.target.checked; save(); drawRes(); };
+    $('#cd-clear').onclick = () => { D.picks = []; save(); drawIn(); drawRes(); };
+    drawIn(); drawRes();
+  }
+
   VIEWS.chords = () => {
     const c0 = S.chord;
+    if (c0.mode === 'det') return chordDetView();
     let selV = -1; let voicingList = [];
     const GRP_SHORT = { tri: L('Tríadas', 'Triads'), sev: L('Séptimas', 'Sevenths'), ext: L('Extendidos', 'Extended'), alt: L('Alterados', 'Altered') };
     view.innerHTML = `
       <header class="page-head compact"><h1>${t('chordsTitle')}</h1></header>
+      ${chordModeSeg()}
       <button class="picker" data-open-sheet="pick" aria-haspopup="dialog"><span class="pk-lbl">${L('Acorde', 'Chord')} · ${M.CHORD_TYPES.length} ${L('tipos', 'types')}</span><b id="ch-pk-name"></b><small id="ch-pk-notes"></small><span class="caret" aria-hidden="true">▾</span></button>
       <div class="ctx-row">${instrumentBar()}</div>
       <div class="toolbar" role="toolbar" aria-label="${t('chordsTitle')}">
@@ -983,7 +1105,9 @@
           const INV = [L('fundamental', 'root position'), L('1.ª inv.', '1st inv.'), L('2.ª inv.', '2nd inv.'), L('3.ª inv.', '3rd inv.')];
           const invTxt = v.inv >= 0 ? INV[v.inv] : `/${M.show(M.nameOf(v.bassPc))}`;
           const extra = `${invTxt}${v.barre ? ` · ${L('cejilla', 'barre')} ${v.barre.fret}` : ''}`;
-          return `<button class="vcard ${i === selV ? 'on' : ''}" role="listitem" data-vi="${i}" aria-pressed="${i === selV}" aria-label="${esc(title)}: ${desc}, ${esc(extra)}, ${i + 1} ${L('de', 'of')} ${voicingList.length}">${M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre })}<small>${desc}</small><small class="v-extra">${esc(extra)}</small></button>`;
+          // 2.4.1: solo se dibujan de inmediato los primeros diagramas; el resto al acercarse al deslizar
+          const dia = i < VC_EAGER ? M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre }) : '<span class="cd-ph" aria-hidden="true"></span>';
+          return `<button class="vcard ${i === selV ? 'on' : ''}" role="listitem" data-vi="${i}" aria-pressed="${i === selV}" aria-label="${esc(title)}: ${desc}, ${esc(extra)}, ${i + 1} ${L('de', 'of')} ${voicingList.length}">${dia}<small>${desc}</small><small class="v-extra">${esc(extra)}</small></button>`;
         }).join('');
         // indicador de scroll del carrusel: contador + barra de progreso
         const grid = $('#ch-vgrid'); const cnt = $('#ch-vcount');
@@ -1000,8 +1124,17 @@
           cnt.querySelector('i').style.marginLeft = `${max > 0 ? (grid.scrollLeft / grid.scrollWidth) * 100 : 0}%`;
           grid.classList.toggle('more-r', grid.scrollLeft < max - 4); grid.classList.toggle('more-l', grid.scrollLeft > 4);
         };
-        grid.onscroll = () => requestAnimationFrame(updCount);
-        requestAnimationFrame(updCount);
+        const fillLazy = () => {
+          const lim = grid.scrollLeft + grid.clientWidth * 2.2;
+          $$('.cd-ph', grid).forEach((ph) => {
+            const b = ph.parentElement; if (b.offsetLeft > lim) return;
+            const v = voicingList[+b.dataset.vi]; const desc = v.frets.slice().reverse().map((f) => (f < 0 ? 'x' : f)).join('-');
+            const roots = v.frets.map((f, j) => (f >= 0 && M.mod12(tun[j] + f) === M.mod12(c0.root) ? j + 1 : 0)).filter(Boolean);
+            ph.outerHTML = M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre });
+          });
+        };
+        grid.onscroll = () => requestAnimationFrame(() => { updCount(); fillLazy(); });
+        requestAnimationFrame(() => { updCount(); fillLazy(); });
         $$('.vcard', vbox).forEach((b) => b.onclick = () => {
           selV = +b.dataset.vi === selV ? -1 : +b.dataset.vi;
           const v = voicingList[+b.dataset.vi];
@@ -1021,7 +1154,7 @@
       // escalas y modos compatibles
       const scs = TH.scalesForChord(c0.root, bassPc == null ? pcs : [...pcs, bassPc]);
       $('#ch-scales').innerHTML = `<h2>${t('compatScales')}</h2><p class="muted small">${t('compatHelp')}</p><div class="res-chips">${scs.map((r, i) => `<button class="chip res" data-sci="${i}">${esc(M.show(M.spellBest(r.root, M.SCALES[r.id].iv).root))} ${esc(M.scaleName(M.SCALES[r.id], S.lang))}</button>`).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
-      $$('[data-sci]').forEach((b) => b.onclick = () => { closeSheet(); const r = scs[+b.dataset.sci]; S.scale.root = r.root; S.scale.id = r.id; S.scale.over = 'none'; save(); go('scales'); });
+      $$('[data-sci]').forEach((b) => b.onclick = () => { closeSheet(); const r = scs[+b.dataset.sci]; openScale(r.root, r.id); });
       $('#ch-play').onclick = () => {
         if (selV >= 0 && voicingList[selV]) { const v = voicingList[selV]; A.strum(v.frets.map((f, j) => (f < 0 ? null : tun[j] + f)).filter((x) => x != null).sort((x, y) => x - y)); return; }
         const low = Math.min(...tun);
@@ -1044,6 +1177,7 @@
       tuning().forEach((o, i) => { for (let f = 0; f <= S.frets; f++) { const k = pcs.indexOf(M.mod12(o + f)); if (k >= 0) out.push({ s: i + 1, f, kind: ty[3][k] === 0 ? 'root' : 'note', label: M.chordDegree(ty[3][k], c0.type) }); } });
       return out;
     };
+    bindChordMode();
     bindInstrument(view, () => { teardown(); VIEWS.chords(); });
     draw();
   };
@@ -1106,8 +1240,8 @@
     $$('.chord-chip', box).forEach((b) => b.onclick = () => A.strum(chordMidis(+b.dataset.deg)));
     $('#c-prog').onclick = () => { [0, 3, 4, 0].forEach((d, i) => setTimeout(() => A.strum(chordMidis(d)), i * 800)); };
     // abrir en Escalas conserva la tonalidad (y la notación, la afinación y el instrumento, que son globales)
-    $('#c-open').onclick = () => { Object.assign(S.scale, { root: keyPc(k), id: 'ionian', over: 'none', pos: -1, sys: 'all' }); save(); go('scales'); };
-    $('#c-open-m').onclick = () => { Object.assign(S.scale, { root: (keyPc(k) + 9) % 12, id: 'aeolian', over: 'none', pos: -1, sys: 'all' }); save(); go('scales'); };
+    $('#c-open').onclick = () => { openScale(keyPc(k), 'ionian'); };
+    $('#c-open-m').onclick = () => { openScale((keyPc(k) + 9) % 12, 'aeolian'); };
     $$('.cseg', box).forEach((g) => {
       const pick = () => { c.key = +g.dataset.k; save(); fifthsView(box); $(`.cseg[data-k="${c.key}"]`, box).focus(); live(`${keyName(c.key)} ${t('major')}`); };
       g.addEventListener('click', pick);
@@ -1536,6 +1670,7 @@
       e.n++; if (ok) e.ok++;
       if (ok && ms != null) { e.t.push(ms); e.t = e.t.slice(-10); }
       e.r = [...(e.r || []), ok ? 1 : 0].slice(-8); e.last = Date.now();
+      saveStats();
     },
     get(kind, key) { return (S.pr.stats[kind] || {})[key]; },
     // 0 = dominado · 1 = muy débil. Pesa más lo reciente; en lectura también cuenta el tiempo.
@@ -1616,28 +1751,121 @@
   const noteGrid = (id, naturals = false) => `<div class="note-grid ${naturals ? 'nat' : ''}" id="${id}" role="group" aria-label="${L('Responder nota', 'Answer note')}">${M.SHARP.map((_, p) => (naturals && M.SHARP[p].length > 1 ? '' : `<button class="root-btn" data-pc="${p}">${rootLabel(p)}</button>`)).join('')}</div>`;
   const statLine = (o) => `<div class="stats" aria-live="polite"><span>🔥 ${L('Racha', 'Streak')} <b>${o.streak}</b></span><span>🏆 ${L('Mejor', 'Best')} <b>${o.best}</b></span><span>🎯 ${L('Precisión', 'Accuracy')} <b>${o.n ? Math.round((o.ok / o.n) * 100) : 0}%</b> <small>(${o.ok}/${o.n})</small></span></div>`;
   const scoreOf = (o, ok) => { o.n++; if (ok) { o.ok++; o.streak++; o.best = Math.max(o.best, o.streak); } else o.streak = 0; save(); };
-  const fbBoard = (marks, opts = {}) => M.fretboard({ tuning: tuning(), from: 0, to: S.frets, marks, wood: S.wood, tappable: false, names: opts.names !== false, numbers: opts.numbers !== false, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, aria: t('fbAria', { n: nStrings(), what: opts.what || '' }) }).svg;
+  const fbBoard = (marks, opts = {}) => M.fretboard(neckOpts({ from: 0, to: S.frets, marks, tappable: false, names: opts.names !== false, numbers: opts.numbers !== false, aria: t('fbAria', { n: nStrings(), what: opts.what || '' }) })).svg;
 
   VIEWS.practice = () => {
     const P = S.pr;
     view.innerHTML = `<header class="page-head compact"><h1>${L('Práctica', 'Practice')}</h1></header>
-      <div id="pr-tabs">${seg([['int', `🎯 ${L('Intervalos', 'Intervals')}`], ['ear', `👂 ${L('Oído', 'Ear')}`], ['read', `⏱ ${L('Lectura', 'Reading')}`]], P.tab, L('Práctica', 'Practice'))}</div>
+      <div id="pr-tabs" class="tabs4">${seg([['int', L('Intervalos', 'Intervals')], ['ear', L('Oído', 'Ear')], ['read', L('Lectura', 'Reading')], ['pocket', `⚡ ${L('Bolsillo', 'Pocket')}`]], P.tab, L('Práctica', 'Practice'))}</div>
       <div class="ctx-row">${instrumentBar()}</div>
       <div id="pr-box"></div>`;
     bindRadios($('#pr-tabs'), '[data-v]', (b) => { P.tab = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#pr-tabs [data-v="${P.tab}"]`).focus(); });
     bindInstrument(view, () => { teardown(); VIEWS.practice(); });
     cleanup.push(() => { pTimers.forEach(clearTimeout); pTimers.length = 0; });
     const box = $('#pr-box');
-    if (P.tab === 'int') intervalsView(box); else if (P.tab === 'ear') earView(box); else readView(box);
+    if (P.tab === 'int') intervalsView(box); else if (P.tab === 'ear') earView(box); else if (P.tab === 'pocket') pocketView(box); else readView(box);
   };
+
+
+  /* ---------- Modo Bolsillo: rachas de 5 preguntas con 4 opciones cercanas ---------- */
+  const PK_LEN = 5; const PK_FAST = 3000;
+  const PK_CH = ['maj', 'm', '7', 'maj7', 'm7', 'dim', 'aug', 'sus2', 'sus4'];
+  // distractores musicalmente cercanos (misma fundamental, otra cualidad)
+  const PK_NEAR = { maj: ['m', '7', 'sus4', 'aug', 'maj7'], m: ['maj', 'm7', 'dim', 'sus2'], 7: ['maj7', 'maj', 'm7', 'sus4'], maj7: ['7', 'maj', 'm7'], m7: ['m', '7', 'm7b5', 'maj7'], dim: ['m', 'm7b5', 'aug'], aug: ['maj', 'dim', 'sus4'], sus2: ['sus4', 'maj', 'm'], sus4: ['sus2', 'maj', '7'] };
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // vecinos en semitonos, sin salir de [lo, hi]
+  const nearNums = (n, lo, hi, k) => { const out = []; for (let d = 1; out.length < k && d < 12; d++) { [n - d, n + d].forEach((x) => { if (x >= lo && x <= hi && out.length < k) out.push(x); }); } return out; };
+  function pkQuestion(kinds) {
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const [lo, hi] = midiRange();
+    if (kind === 'int') {
+      const n = Stats.pick('iv', Array.from({ length: 12 }, (_, i) => i + 1), String, true);
+      const r = Math.max(lo, Math.min(hi - n, 48 + Math.floor(Math.random() * 12)));
+      const opts = shuffle([n, ...nearNums(n, 1, 12, 3)]);
+      return { kind, key: String(n), ans: n, opts: opts.map((x) => ({ v: x, label: ivName(x) })), play: () => playPair(r, r + n, 'up'), prompt: L('¿Qué intervalo suena?', 'Which interval is it?'), name: ivName(n) };
+    }
+    if (kind === 'ch') {
+      const type = Stats.pick('ch', PK_CH, (x) => x, true);
+      const root = Math.floor(Math.random() * 12); const ct = M.CHORD_TYPES.find((x) => x[0] === type);
+      const base = 48 + root; const ms = ct[3].map((v) => base + v);
+      const opts = shuffle([type, ...shuffle(PK_NEAR[type].slice()).slice(0, 3)]);
+      const nm = (ty) => M.chordName(M.nameOf(root), ty);
+      return { kind, key: type, ans: type, opts: opts.map((x) => ({ v: x, label: nm(x) })), play: () => A.strum(ms), prompt: L('¿Qué acorde suena?', 'Which chord is it?'), name: nm(type) };
+    }
+    // oído: referencia Do y luego la nota; opciones a 1–2 semitonos
+    const pc = Stats.pick('note', Array.from({ length: 12 }, (_, i) => i), String, true);
+    const ref = 60; const m = 60 + pc;
+    const opts = shuffle([pc, ...nearNums(pc + 12, 12, 23, 3).map((x) => x - 12)]);
+    return { kind: 'ear', key: String(pc), ans: pc, opts: opts.map((x) => ({ v: x, label: M.show(M.nameOf(x)) })), play: () => { A.playMidi(ref, { dur: 0.8 }); later(() => A.playMidi(m, { dur: 1.2 }), 750); }, prompt: L(`Primero suena ${M.show('C')}. ¿Qué nota viene después?`, `First you hear ${M.show('C')}. Which note follows?`), name: M.show(M.nameOf(pc)) };
+  }
+  function pocketView(box) {
+    const P = S.pr; const K = P.pk || (P.pk = { f: ['int', 'ch', 'ear'] });
+    const KINDS = [['int', `🎯 ${L('Intervalos', 'Intervals')}`], ['ch', `🎸 ${L('Acordes', 'Chords')}`], ['ear', `👂 ${L('Oído', 'Ear')}`]];
+    let run = null;
+    box.innerHTML = `<section class="card pk">
+        <div class="chip-row" id="pk-f" role="group" aria-label="${L('Qué practicar', 'What to practise')}">${KINDS.map(([v, l]) => `<button class="chip ${K.f.includes(v) ? 'on' : ''}" data-k="${v}" aria-pressed="${K.f.includes(v)}">${l}</button>`).join('')}</div>
+        <div id="pk-body"></div>
+      </section>`;
+    const intro = () => {
+      run = null;
+      const weak = [...Stats.top('iv', (k) => ivName(+k)), ...Stats.top('ch', (k) => (S.lang === 'en' ? QUAL_EN : QUAL_ES)[k] || k), ...Stats.top('note', (k) => M.show(M.nameOf(+k)))].slice(0, 4);
+      $('#pk-body').innerHTML = `<p class="muted">${L(`Micro-sesión de ${PK_LEN} preguntas: escucha y elige entre 4 opciones. Cuenta para tu registro de debilidades.`, `${PK_LEN}-question micro-session: listen and pick one of 4 options. It feeds your weak-spot log.`)}</p>
+        ${weakList(weak)}
+        <button class="btn primary big" id="pk-go" ${K.f.length ? '' : 'disabled'}>⚡ ${L('Empezar', 'Start')}</button>`;
+      $('#pk-go').onclick = start;
+    };
+    const start = () => { run = { i: 0, ok: 0, fast: 0, miss: [] }; ask(); };
+    const ask = () => {
+      pTimers.forEach(clearTimeout); pTimers.length = 0;
+      const q = pkQuestion(K.f); run.q = q; run.t0 = performance.now(); run.done = false;
+      $('#pk-body').innerHTML = `<div class="pk-top"><span class="pk-prog" aria-label="${L('Pregunta', 'Question')} ${run.i + 1} ${L('de', 'of')} ${PK_LEN}">${Array.from({ length: PK_LEN }, (_, i) => `<i class="${i < run.i ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('')}</span><span class="muted small">${run.i + 1}/${PK_LEN}</span></div>
+        <p class="q-prompt">${esc(q.prompt)}</p>
+        <button class="btn ghost" id="pk-rep">🔁 ${L('Repetir sonido', 'Repeat sound')}</button>
+        <div class="pk-ans" id="pk-ans">${q.opts.map((o) => `<button class="pk-btn" data-v="${esc(String(o.v))}">${esc(o.label)}</button>`).join('')}</div>
+        <p class="feedback" id="pk-fb" role="status"></p>`;
+      $('#pk-rep').onclick = () => q.play();
+      later(() => q.play(), 150);
+      $$('#pk-ans .pk-btn').forEach((b) => b.onclick = () => answer(b));
+    };
+    const answer = (b) => {
+      if (run.done) return; run.done = true;
+      const q = run.q; const ms = performance.now() - run.t0;
+      const ok = String(q.ans) === b.dataset.v; const fast = ok && ms < PK_FAST;
+      Stats.rec(q.kind === 'int' ? 'iv' : q.kind === 'ch' ? 'ch' : 'note', q.key, ok, ms);
+      Stats.rec('qt', `pk-${q.kind}`, ok, ms);
+      if (ok) { run.ok++; if (fast) run.fast++; } else run.miss.push(q.name);
+      $$('#pk-ans .pk-btn').forEach((x) => { x.disabled = true; if (x.dataset.v === String(q.ans)) x.classList.add('good'); else if (x === b) x.classList.add('bad'); });
+      $('#pk-fb').className = `feedback ${ok ? 'ok' : 'ko'}`;
+      $('#pk-fb').textContent = ok ? (fast ? `✓ ${L('¡Excelente!', 'Excellent!')}` : `✓ ${L('¡Buena!', 'Good!')}`) : `${L('Casi: era', 'Almost: it was')} ${q.name}`;
+      run.i++;
+      later(() => (run.i >= PK_LEN ? summary() : ask()), ok ? 900 : 1700);
+    };
+    const summary = () => {
+      const msg = run.ok === PK_LEN ? L('¡Racha perfecta!', 'Perfect run!') : run.ok >= 3 ? L('¡Buena racha!', 'Good run!') : L('Cada intento cuenta: lo que falló vuelve más seguido.', 'Every try counts: misses come back more often.');
+      $('#pk-body').innerHTML = `<h2>${run.ok} ${L('de', 'of')} ${PK_LEN} ✓</h2>
+        <p><span class="tag fast">${run.fast} ${L('Excelente', 'Excellent')}</span> <span class="tag slow">${run.ok - run.fast} ${L('Buena', 'Good')}</span></p>
+        <p>${msg}</p>
+        ${run.miss.length ? `<p class="small weak-line">🎯 ${L('Para reforzar', 'To reinforce')}: <b>${run.miss.map(esc).join(' · ')}</b></p>` : ''}
+        <div class="row2"><button class="btn primary" id="pk-again">⚡ ${L('Otra racha', 'Another run')}</button><button class="btn ghost" id="pk-end">${L('Listo', 'Done')}</button></div>`;
+      $('#pk-again').onclick = start; $('#pk-end').onclick = intro;
+      save();
+    };
+    $$('#pk-f [data-k]').forEach((b) => b.onclick = () => {
+      const k = b.dataset.k; const i = K.f.indexOf(k);
+      if (i >= 0) { if (K.f.length === 1) return toast(L('Deja al menos un tipo', 'Keep at least one type')); K.f.splice(i, 1); } else K.f.push(k);
+      b.classList.toggle('on', K.f.includes(k)); b.setAttribute('aria-pressed', K.f.includes(k)); save();
+      if (!run) intro();
+    });
+    intro();
+  }
 
   /* ---------- Intervalos: consulta y práctica ---------- */
   function intervalsView(box) {
     const P = S.pr;
-    box.innerHTML = `<div id="iv-mode">${seg([['ref', L('Consulta', 'Reference')], ['quiz', L('Práctica', 'Quiz')]], P.im, L('Modo', 'Mode'))}</div><div id="iv-body"></div>`;
+    box.innerHTML = `<div id="iv-mode">${seg([['ref', L('Consulta', 'Reference')], ['det', L('Detector', 'Finder')], ['quiz', L('Práctica', 'Quiz')]], P.im, L('Modo', 'Mode'))}</div><div id="iv-body"></div>`;
     bindRadios($('#iv-mode'), '[data-v]', (b) => { P.im = b.dataset.v; save(); pTimers.forEach(clearTimeout); intervalsView(box); $(`#iv-mode [data-v="${P.im}"]`).focus(); });
     const body = $('#iv-body');
-    if (P.im === 'ref') ivRef(body); else ivQuiz(body);
+    if (P.im === 'ref') ivRef(body); else if (P.im === 'det') ivDet(body); else ivQuiz(body);
   }
   function ivRef(body) {
     const P = S.pr;
@@ -1670,6 +1898,96 @@
     $('#iv-sel').onchange = (e) => { P.is = +e.target.value; draw(); };
     bindRadios($('#iv-dir'), '[data-v]', (b) => { P.idir = b.dataset.v; $$('#iv-dir [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); draw(); });
     draw();
+  }
+
+  /* ---------- Intervalos: detector inverso (Nota 1 → Nota 2) ---------- */
+  // grado corto a partir de número y calidad: 3 · ♭3 · ♯4 · ♭♭7
+  const gradeOf = (num, q) => `${{ m: '♭', aug: '♯', dim: [0, 3, 4].includes((num - 1) % 7) ? '♭' : '♭♭' }[q] || ''}${num}`;
+  const ivTxt = (num, q) => M.ivText(num, q, S.lang);
+  function ivDet(body) {
+    const P = S.pr; const D = P.idt || (P.idt = { src: 'grid', comp: false, a: null, b: null });
+    const tun = tuning();
+    const midiOf = (x) => (x == null ? null : D.src === 'neck' ? tun[x.s - 1] + x.f : x.m);
+    const nm = (m) => M.nameOf(m, D.src === 'neck' && flatTuning() ? true : undefined);
+    body.innerHTML = `<section class="card">
+        <div id="ivd-src">${seg([['grid', L('Botones', 'Buttons')], ['neck', L('Mástil', 'Neck')]], D.src, L('Entrada', 'Input'))}</div>
+        <p class="det-step" id="ivd-step" role="status"></p>
+        <div id="ivd-in"></div>
+        <h3 class="lbl">${L('Dirección', 'Direction')}</h3>
+        <div id="ivd-dir">${seg([['up', `↑ ${L('Ascendente', 'Ascending')}`], ['down', `↓ ${L('Descendente', 'Descending')}`], ['harm', `≡ ${L('Armónico', 'Harmonic')}`]], P.idir, L('Dirección', 'Direction'))}</div>
+        <label class="field check"><input type="checkbox" id="ivd-comp" ${D.comp ? 'checked' : ''}><span>${L('Intervalos compuestos (más de una octava)', 'Compound intervals (over an octave)')}</span></label>
+        <button class="btn ghost small" id="ivd-clear">${t('clear')}</button>
+      </section>
+      <section class="card info" id="ivd-res" aria-live="polite"></section>`;
+    const step = () => {
+      $('#ivd-step').innerHTML = D.a == null ? `<b>1</b> · ${L('Elige la Nota 1', 'Pick note 1')}` : D.b == null ? `<b>2</b> · ${L('Elige la Nota 2', 'Pick note 2')} <span class="muted small">(${esc(M.show(nm(midiOf(D.a))))} = ${L('Nota 1', 'note 1')})</span>` : `✓ ${L('Toca otra nota para empezar de nuevo', 'Tap another note to start over')}`;
+    };
+    const tapNote = (x) => {
+      if (D.a == null || D.b != null) { D.a = x; D.b = null; } else D.b = x;
+      const m = midiOf(x); if (m != null) A.playMidi(m, { dur: 0.9 });
+      save(); drawIn(); drawRes();
+    };
+    const drawIn = () => {
+      step();
+      const box = $('#ivd-in');
+      if (D.src === 'grid') {
+        const pa = D.a ? M.mod12(D.a.m) : null; const pb = D.b ? M.mod12(D.b.m) : null;
+        box.innerHTML = `<div class="roots" role="group" aria-label="${L('Notas', 'Notes')}">${M.SHARP.map((_, p) => `<button class="root-btn ${p === pa ? 'on' : ''} ${p === pb ? 'on2' : ''}" data-pc="${p}" aria-pressed="${p === pa || p === pb}">${rootLabel(p)}${p === pa ? '<sup>1</sup>' : ''}${p === pb ? '<sup>2</sup>' : ''}</button>`).join('')}</div>`;
+        $$('[data-pc]', box).forEach((b) => b.onclick = () => {
+          const pc = +b.dataset.pc;
+          if (D.a == null || D.b != null) return tapNote({ m: 60 + pc });
+          // la Nota 2 se ubica según la dirección (en botones no hay octava real)
+          const a = D.a.m; let semi = P.idir === 'down' ? M.mod12(a - pc) : M.mod12(pc - a); if (!semi) semi = 12;
+          if (D.comp) semi += 12;
+          tapNote({ m: P.idir === 'down' ? a - semi : a + semi });
+        });
+      } else {
+        const marks = [];
+        if (D.a) marks.push({ s: D.a.s, f: D.a.f, kind: 'root', label: '1' });
+        if (D.b) marks.push({ s: D.b.s, f: D.b.f, kind: 'note', label: '2' });
+        box.innerHTML = `<div class="board-scroll" tabindex="0">${M.fretboard(neckOpts({ from: 0, to: S.frets, marks, tappable: true, aria: L('Mástil: toca dos notas', 'Neck: tap two notes') })).svg}</div>`;
+        $$('.fb-hit', box).forEach((h) => h.addEventListener('pointerdown', () => tapNote({ s: +h.dataset.s, f: +h.dataset.f })));
+        if (D.a) scrollToFret($('.board-scroll', box), Math.max(0, Math.min(D.a.f, D.b ? D.b.f : D.a.f) - 1));
+      }
+    };
+    const drawRes = () => {
+      const res = $('#ivd-res');
+      const m1 = midiOf(D.a); const m2 = midiOf(D.b);
+      if (m1 == null || m2 == null) { res.innerHTML = `<p class="muted">${L('Elige dos notas para ver el intervalo, sus semitonos, su grado y sus enarmonías.', 'Pick two notes to see the interval, semitones, degree and enharmonics.')}</p>`; return; }
+      const d = m2 - m1; const realDir = d < 0 ? 'down' : 'up';
+      const semi = Math.abs(d);
+      let shown = semi; let reduced = 0;
+      if (!D.comp && semi > 12) { shown = ((semi - 1) % 12) + 1; reduced = semi - shown; } else if (semi > 24) { shown = ((semi - 1) % 12) + 13; reduced = semi - shown; }
+      const n1 = nm(m1); const n2 = nm(m2);
+      const lo = P.idir === 'harm' ? (d < 0 ? n2 : n1) : n1; const hi = P.idir === 'harm' ? (d < 0 ? n1 : n2) : n2;
+      const iv = M.intervalBetween(lo, hi, shown, P.idir === 'harm' ? 'up' : realDir);
+      const enh = M.ivEnharmonics(iv.num, shown).filter((e) => e.num <= (D.comp ? 15 : 8));
+      const arrow = P.idir === 'harm' ? '+' : realDir === 'down' ? '↘' : '↗';
+      const clash = P.idir !== 'harm' && d !== 0 && realDir !== P.idir;
+      res.innerHTML = `<h2>${esc(M.show(n1))} ${arrow} ${esc(M.show(n2))}</h2>
+        <p class="big-iv"><b>${esc(ivTxt(iv.num, iv.q))}</b></p>
+        <p>${shown} ${shown === 1 ? L('semitono', 'semitone') : L('semitonos', 'semitones')} · ${L('grado', 'degree')} <b>${gradeOf(iv.num, iv.q)}</b> · ${P.idir === 'harm' ? L('armónico', 'harmonic') : realDir === 'down' ? L('descendente', 'descending') : L('ascendente', 'ascending')}</p>
+        ${enh.length ? `<p class="small">${L('Enarmonías', 'Enharmonics')}: <b>${enh.map((e) => esc(ivTxt(e.num, e.q))).join(' · ')}</b></p>` : ''}
+        ${iv.num > 8 ? `<p class="small muted">${L('Compuesto', 'Compound')}: ${L('octava', 'octave')} + ${esc(ivTxt(iv.num - 7, iv.q))}</p>` : ''}
+        ${reduced ? `<p class="small muted">${L(`Se muestra como simple: en el mástil hay ${reduced / 12} octava${reduced > 12 ? 's' : ''} más. Activa “Intervalos compuestos” para verlo completo.`, `Shown as simple: there ${reduced > 12 ? 'are' : 'is'} ${reduced / 12} more octave${reduced > 12 ? 's' : ''} on the neck. Turn on compound intervals to see it in full.`)}</p>` : ''}
+        ${clash ? `<p class="small weak-line">${realDir === 'down' ? L('La Nota 2 quedó más grave que la 1: es un intervalo descendente.', 'Note 2 is lower than note 1: this is a descending interval.') : L('La Nota 2 quedó más aguda que la 1: es un intervalo ascendente.', 'Note 2 is higher than note 1: this is an ascending interval.')}</p>` : ''}
+        <p class="small">${ivFormula(shown)}</p>
+        <button class="btn primary" id="ivd-play">🔊 ${t('play')}</button>`;
+      $('#ivd-play').onclick = () => playPair(m1, m2, P.idir);
+    };
+    bindRadios($('#ivd-src'), '[data-v]', (b) => { D.src = b.dataset.v; D.a = null; D.b = null; save(); ivDet(body); $(`#ivd-src [data-v="${D.src}"]`).focus(); });
+    bindRadios($('#ivd-dir'), '[data-v]', (b) => {
+      P.idir = b.dataset.v; $$('#ivd-dir [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+      if (D.src === 'grid' && D.a && D.b) { const pc = M.mod12(D.b.m); D.b = null; D.a = { m: D.a.m }; const a = D.a.m; let semi = P.idir === 'down' ? M.mod12(a - pc) : M.mod12(pc - a); if (!semi) semi = 12; if (D.comp) semi += 12; D.b = { m: P.idir === 'down' ? a - semi : a + semi }; }
+      save(); drawIn(); drawRes();
+    });
+    $('#ivd-comp').onchange = (e) => {
+      D.comp = e.target.checked;
+      if (D.src === 'grid' && D.a && D.b) { const dd = D.b.m - D.a.m; const sg = Math.sign(dd) || 1; let semi = Math.abs(dd); semi = D.comp ? (semi <= 12 ? semi + 12 : semi) : (semi > 12 ? semi - 12 : semi); D.b = { m: D.a.m + sg * semi }; }
+      save(); drawRes();
+    };
+    $('#ivd-clear').onclick = () => { D.a = null; D.b = null; save(); drawIn(); drawRes(); };
+    drawIn(); drawRes();
   }
   function ivQuiz(body) {
     const Q = S.pr.iq;
@@ -2070,7 +2388,7 @@
     };
     $('#st-prreset').onclick = () => confirmDanger(L('¿Borrar estadísticas de práctica?', 'Clear practice stats?'), L('Se borran rachas, precisión, historial de errores, tiempos de lectura y el mapa de puntos a reforzar (por nota, posición e intervalo). Tus ajustes no cambian.', 'Streaks, accuracy, error history, reading times and the weak-spot map (by note, position and interval) are deleted. Your settings stay.'), L('Sí, borrar estadísticas', 'Yes, clear stats'), () => { const fresh = JSON.parse(JSON.stringify(DEF.pr)); const keep = (a, b, ks) => ks.forEach((k) => { if (b[k] !== undefined) a[k] = b[k]; });
       keep(fresh, S.pr, ['tab', 'im', 'ir', 'is', 'idir']); keep(fresh.iq, S.pr.iq, ['mode', 'set', 'dir', 'weak']); keep(fresh.ear, S.pr.ear, ['diff', 'ref', 'sF', 'sT', 'fF', 'fT', 'nat', 'oct', 'weak']); keep(fresh.rd, S.pr.rd, ['hideStr', 'hideFret', 'zone', 'len', 'weak']);
-      S.pr = fresh; save(); toast(L('Estadísticas y mapa de debilidades borrados', 'Stats and weak-spot map cleared')); re(); });
+      S.pr = fresh; save(); saveStatsNow(); toast(L('Estadísticas y mapa de debilidades borrados', 'Stats and weak-spot map cleared')); re(); });
     $('#st-reset').onclick = () => confirmDanger(L('¿Borrar todos los ajustes?', 'Reset all settings?'), L('Vuelven a los valores de fábrica el tema, la afinación, el idioma, la mano, los presets del metrónomo y las estadísticas de práctica. La app se reinicia.', 'Theme, tuning, language, hand, metronome presets and practice stats go back to defaults. The app restarts.'), L('Sí, borrar todo', 'Yes, reset everything'), () => { try { localStorage.removeItem(KEY); } catch (e) { /* nada */ } location.reload(); });
   };
 
