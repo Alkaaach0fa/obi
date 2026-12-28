@@ -520,10 +520,18 @@ window.OBI_MUSIC = (() => {
   const Q_ES = { P: 'justa', M: 'mayor', m: 'menor', aug: 'aumentada', dim: 'disminuida' };
   const Q_EN = { P: 'perfect', M: 'major', m: 'minor', aug: 'augmented', dim: 'diminished' };
   function ivText(num, q, lang = 'es') {
-    if (lang === 'en') { if (num === 1 && q === 'P') return 'unison'; if (num === 8 && q === 'P') return 'octave'; return `${Q_EN[q]} ${num === 1 ? 'unison' : ORD_EN(num)}`; }
+    // 2.4.6: mismos nombres comunes que en Intervalos → Consulta (tritono, octava, doble octava)
+    const tri = (num === 4 && q === 'aug') || (num === 5 && q === 'dim');
+    if (lang === 'en') {
+      if (num === 1 && q === 'P') return 'unison';
+      if (num === 8 && q === 'P') return 'perfect octave';
+      if (num === 15 && q === 'P') return 'double octave';
+      return `${Q_EN[q]} ${num === 1 ? 'unison' : ORD_EN(num)}${tri ? ' (tritone)' : ''}`;
+    }
     if (num === 1) return q === 'P' ? 'Unísono' : q === 'aug' ? 'Unísono aumentado' : 'Unísono disminuido';
     if (num === 8 && q === 'P') return '8.ª justa (octava)';
-    return `${num}.ª ${Q_ES[q]}`;
+    if (num === 15 && q === 'P') return '15.ª justa (doble octava)';
+    return `${num}.ª ${Q_ES[q]}${tri ? ' (tritono)' : ''}`;
   }
   // intervalo entre dos nombres de nota (internos: C, F#, Bb…) separados `semi` semitonos hacia arriba (dir 'up') o abajo ('down')
   function intervalBetween(n1, n2, semi, dir = 'up') {

@@ -760,3 +760,23 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
   --mkNote: #ffffff; --mkNoteInk: #2b1a0e; --mkRootInk: #ffffff; --mkStroke: #2b1a0e; --mkSw: 2;
   --bgimg: none; color-scheme: light;
 }
+/* =================== OBI 2.4.6 =================== */
+/* Teléfono en horizontal (pantalla ancha pero baja): barra lateral solo con iconos */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  #app { max-width: none; display: grid; grid-template-columns: 72px minmax(0,1fr); grid-template-rows: auto 1fr; }
+  #top { grid-column: 1 / -1; }
+  #nav { position: sticky; top: 3.6rem; bottom: auto; left: auto; right: auto; grid-column: 1; grid-row: 2; height: max-content; margin: .5rem .35rem; padding: .35rem; border: var(--bw) solid var(--line); border-radius: var(--r); }
+  #nav [role=tablist] { flex-direction: column; height: auto; gap: 4px; }
+  #nav [role=tab][aria-selected=true] { background: var(--surface2); border-radius: calc(var(--r) - 4px); }
+  #view { grid-column: 2; padding-bottom: 1.5rem; }
+  #nav [role=tab] { justify-content: center; padding: .6rem 0; gap: 0; }
+  #nav [role=tab] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #view { max-width: none; }
+}
+/* Ajustes: el icono del widget ya no queda bajo el texto */
+.widget-card .wg-ic { flex: 0 0 2.4rem; width: 2.4rem; text-align: center; font-size: 1.8rem; }
+.widget-card > div:last-child { flex: 1 1 auto; min-width: 0; }
+/* Acerca de: logo de OBIsoft Creations */
+.maker { margin: .8rem 0 .2rem; display: grid; justify-items: center; gap: .3rem; }
+.maker img { width: 150px; height: auto; border-radius: 12px; background: #fbf6ee; padding: 6px; box-shadow: var(--shadow); image-rendering: auto; }
+.maker p { margin: 0; }

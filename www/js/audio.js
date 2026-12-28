@@ -46,9 +46,20 @@ window.OBI_AUDIO = (() => {
   // Retardo visual: latencia de salida del dispositivo (Bluetooth, etc.) + compensación manual
   let userLagMs = 0;
   const outLatency = () => (ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0);
+  // 2.4.6: instante que realmente está sonando. getOutputTimestamp() incluye la latencia real del dispositivo
+  // (en Android suele no informarse en outputLatency, y por eso las luces se adelantaban al sonido).
+  function audibleTime() {
+    if (ctx.getOutputTimestamp) {
+      try {
+        const ts = ctx.getOutputTimestamp();
+        if (ts && ts.contextTime > 0 && ts.performanceTime > 0) return ts.contextTime + Math.max(0, (performance.now() - ts.performanceTime) / 1000);
+      } catch (e) { /* sin marca de salida */ }
+    }
+    return ctx.currentTime - outLatency();
+  }
   function pump() {
     if (ctx) {
-      const t = ctx.currentTime - outLatency() - userLagMs / 1000;
+      const t = audibleTime() - userLagMs / 1000;
       while (queue.length && queue[0].time <= t + 0.008) { const q = queue.shift(); try { q.fn(); } catch (e) { console.error(e); } }
     }
     requestAnimationFrame(pump);
@@ -169,43 +180,23 @@ window.OBI_AUDIO = (() => {
   }
   function stopVoices() { voices.forEach((v) => { try { v.stop(); } catch (e) { /* nada */ } }); voices.clear(); }
 
+  // 2.4.6: la nota de referencia del afinador suena como cuerda (guitarra o bajo, sintetizada o realista), no como teclado.
   let held = null;
   function refStop() {
     if (!held) return;
-    const { o, o2, g } = held; const n = ctx.currentTime;
-    g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, 0.05);
-    try { o.stop(n + 0.3); o2.stop(n + 0.3); } catch (e) { /* nada */ }
+    clearInterval(held.timer);
+    const n = ctx.currentTime;
+    held.voices.forEach((v) => { try { v.stop(n + 0.15); } catch (e) { /* ya terminó */ } });
     held = null;
   }
-  // Tono de referencia sostenido (hasta que se vuelve a tocar)
+  // Nota sostenida: la cuerda se vuelve a pulsar cada 1,6 s hasta que se toca otra vez
   function refHold(midi) {
     ensure(); refStop();
-    const t = ctx.currentTime + 0.02;
-    const o = ctx.createOscillator(); const o2 = ctx.createOscillator(); const g = ctx.createGain(); const g2 = ctx.createGain();
-    o.type = 'triangle'; o2.type = 'sine';
-    o.frequency.value = M.freq(midi); o2.frequency.value = M.freq(midi) * 2; g2.gain.value = 0.25;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.06);
-    o.connect(g); o2.connect(g2).connect(g); g.connect(synthBus);
-    o.start(t); o2.start(t);
-    held = { o, o2, g, midi };
+    held = { midi, voices: [], timer: 0 };
+    const hit = () => { if (!held) return; const v = pluck(midi, null, { dur: 1.9, vel: 0.85 }); if (v) { held.voices.push(v); if (held.voices.length > 3) held.voices.shift(); } };
+    hit(); held.timer = setInterval(hit, 1600);
   }
-  function refTone(midi, dur = 1.8) {
-    ensure();
-    const t = ctx.currentTime + 0.02;
-    const o = ctx.createOscillator();
-    const o2 = ctx.createOscillator();
-    const g = ctx.createGain();
-    const g2 = ctx.createGain();
-    o.type = 'triangle'; o2.type = 'sine';
-    o.frequency.value = M.freq(midi); o2.frequency.value = M.freq(midi) * 2;
-    g2.gain.value = 0.3;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.35, t + 0.05);
-    g.gain.setValueAtTime(0.35, t + dur - 0.3);
-    g.gain.linearRampToValueAtTime(0, t + dur);
-    o.connect(g); o2.connect(g2).connect(g); g.connect(synthBus);
-    o.start(t); o2.start(t); o.stop(t + dur); o2.stop(t + dur);
-  }
+  function refTone(midi, dur = 2.2) { ensure(); return pluck(midi, null, { dur, vel: 0.9 }); }
 
   /* ---------- Metrónomo ----------
      Cada arranque crea su propio bus (pulso y subdivisión con volumen independiente). Al detener: se cancela el planificador,

@@ -1,5 +1,14 @@
 # Registro de cambios de OBI
 
+## 2.4.6 — 28 dic 2026
+- Escalas: las notas se iluminan al mismo tiempo que suenan. Las luces se guían por el instante que realmente se oye (getOutputTimestamp), que en Android incluye la latencia real; además, cada muestra del sonido realista empieza en su ataque (se quitó hasta 55 ms de silencio inicial).
+- Teléfono en horizontal: la barra lateral muestra solo iconos (con el nombre al mantener presionado y para lectores de pantalla).
+- Ajustes: el texto de la tarjeta del widget ya no tapa el icono del tambor.
+- Intervalos: el tritono se nombra igual en toda la app ("4.ª aumentada (tritono)", "5.ª disminuida (tritono)"), y también la octava y la doble octava.
+- Afinador: la nota de referencia suena como cuerda de guitarra o bajo (sintetizada o con sonido realista); "Mantener nota" la vuelve a pulsar cada 1,6 s.
+- Coherencia: "fundamental" para acordes (antes también "raíz"), ordinales con punto (3.ª), "solo" sin tilde, "BPM", "Detector" (EN: "Finder") en las tres secciones.
+- Acerca de: "OBI es una app desarrollada por OBIsoft Creations", con su logo.
+
 ## 2.4.5 — 28 dic 2026
 - Avisos (por ejemplo, "Guardado en favoritos") desaparecen por completo; antes quedaba un borde visible cuando ocupaban dos líneas.
 - Metrónomo: cada golpe recorre normal → acento → silencio; el primer tiempo ya puede quedar como golpe normal.

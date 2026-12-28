@@ -1,4 +1,4 @@
-/* OBI 2.4.5 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 2.4.6 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '2.4.5';
+  const VERSION = '2.4.6';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -381,7 +381,7 @@
     $('#btn-settings').onclick = () => go('settings');
     const nav = $('#nav');
     nav.setAttribute('aria-label', 'OBI');
-    nav.innerHTML = `<div role="tablist" aria-orientation="horizontal">${TABS.map((id) => `<button role="tab" id="tab-${id}" aria-controls="view" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-tab="${id}">${icon(id, 24)}<span>${tabLabel(id)}</span></button>`).join('')}</div>`;
+    nav.innerHTML = `<div role="tablist" aria-orientation="horizontal">${TABS.map((id) => `<button role="tab" id="tab-${id}" aria-controls="view" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-tab="${id}" title="${esc(tabLabel(id))}">${icon(id, 24)}<span>${tabLabel(id)}</span></button>`).join('')}</div>`;
     const tabs = $$('[role=tab]', nav);
     tabs.forEach((b, i) => {
       b.onclick = () => { if (b.dataset.tab !== S.tab) go(b.dataset.tab); };
@@ -1848,7 +1848,7 @@
   // [ES, EN, corto, número de intervalo]
   const IVS = [null,
     ['2.ª menor', 'minor 2nd', '♭2', 2], ['2.ª mayor', 'major 2nd', '2', 2], ['3.ª menor', 'minor 3rd', '♭3', 3], ['3.ª mayor', 'major 3rd', '3', 3],
-    ['4.ª justa', 'perfect 4th', '4', 4], ['Tritono (4.ª aum.)', 'Tritone (aug. 4th)', '♯4', 4], ['5.ª justa', 'perfect 5th', '5', 5], ['6.ª menor', 'minor 6th', '♭6', 6],
+    ['4.ª justa', 'perfect 4th', '4', 4], ['4.ª aumentada (tritono)', 'augmented 4th (tritone)', '♯4', 4], ['5.ª justa', 'perfect 5th', '5', 5], ['6.ª menor', 'minor 6th', '♭6', 6],
     ['6.ª mayor', 'major 6th', '6', 6], ['7.ª menor', 'minor 7th', '♭7', 7], ['7.ª mayor', 'major 7th', '7', 7], ['8.ª justa (octava)', 'perfect octave', '8', 8],
     ['9.ª menor', 'minor 9th', '♭9', 9], ['9.ª mayor', 'major 9th', '9', 9], ['10.ª menor', 'minor 10th', '♭10', 10], ['10.ª mayor', 'major 10th', '10', 10],
     ['11.ª justa', 'perfect 11th', '11', 11], ['11.ª aumentada', 'augmented 11th', '♯11', 11], ['12.ª justa', 'perfect 12th', '12', 12], ['13.ª menor', 'minor 13th', '♭13', 13],
@@ -2490,7 +2490,7 @@
         <div class="row2"><button class="btn primary" id="st-export">⬇ ${t('bk.export')}</button><button class="btn ghost" id="st-import">⬆ ${t('bk.import')}</button></div>
         <input type="file" id="st-impfile" accept=".json,application/json,text/plain" hidden>
         <div id="st-bk" aria-live="polite"></div>`)}
-      ${sheetSrc('about', t('about'), `<div class="center-col">${obi(72)}<p class="muted small">${t('version', { v: VERSION })}</p><p class="muted small">${t('appTagline')}</p><p class="muted small">${t('real.credits')}</p></div><button class="btn danger" id="st-reset">${t('ui.borrarAjustes')}</button>`)}`;
+      ${sheetSrc('about', t('about'), `<div class="center-col">${obi(72)}<p class="muted small">${t('version', { v: VERSION })}</p><p class="muted small">${t('appTagline')}</p><p class="muted small">${t('real.credits')}</p><div class="maker"><img src="img/obisoft.webp" width="150" height="123" alt="${esc(t('makerAlt'))}" loading="lazy" decoding="async"><p class="small">${t('maker')}</p></div></div><button class="btn danger" id="st-reset">${t('ui.borrarAjustes')}</button>`)}`;
     const re = () => keepSheet(() => VIEWS.settings());
     $('#st-back').onclick = () => go('scales');
     bindRadios($('#st-lang'), '[data-v]', (b) => { S.lang = b.dataset.v; save(); apply(); renderChrome(); re(); });

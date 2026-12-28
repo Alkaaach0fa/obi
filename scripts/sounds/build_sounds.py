@@ -8,7 +8,7 @@ de la nota más cercana y la afina con playbackRate, a lo más ±1 semitono).
 
 Uso: python3 scripts/sounds/build_sounds.py <carpeta con los *-ogg.js descargados>
 """
-import base64, json, os, re, subprocess, sys, tempfile
+import array, base64, json, os, re, subprocess, sys, tempfile
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/tmp/sf'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'www', 'audio')
@@ -39,9 +39,15 @@ for inst, (fname, lo, hi) in INSTR.items():
         for i, m in enumerate(picks):
             src = os.path.join(tmp, f'{m}.ogg'); open(src, 'wb').write(base64.b64decode(notes[m]))
             wav = os.path.join(tmp, f'{i:03d}.wav')
-            # mono, 22,05 kHz, recorte, fundido de salida y relleno hasta completar el espacio fijo
+            # 2.4.6: la nota empieza en su ataque (se quita el silencio inicial, hasta 55 ms en algunas notas)
+            raw = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', src, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+            pcm = array.array('f'); pcm.frombytes(raw)
+            peak = max((abs(x) for x in pcm), default=0) or 1
+            onset = next((k for k, x in enumerate(pcm) if abs(x) > peak * 0.1), 0)
+            start = max(0.0, onset / SR - 0.003)
+            # mono, recorte, fundido de salida y relleno hasta completar el espacio fijo
             run('ffmpeg', '-y', '-i', src, '-ac', '1', '-ar', str(SR), '-af',
-                f'atrim=0:{NOTE_LEN},afade=t=out:st={NOTE_LEN - FADE}:d={FADE},apad=whole_dur={SLOT}', '-t', str(SLOT), wav)
+                f'atrim={start:.4f}:{start + NOTE_LEN:.4f},asetpts=PTS-STARTPTS,afade=t=out:st={NOTE_LEN - FADE}:d={FADE},apad=whole_dur={SLOT}', '-t', str(SLOT), wav)
             parts.append(wav)
         lst = os.path.join(tmp, 'list.txt'); open(lst, 'w').write(''.join(f"file '{p}'\n" for p in parts))
         joined = os.path.join(tmp, 'all.wav')

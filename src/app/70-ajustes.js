@@ -59,7 +59,7 @@
         <div class="row2"><button class="btn primary" id="st-export">⬇ ${t('bk.export')}</button><button class="btn ghost" id="st-import">⬆ ${t('bk.import')}</button></div>
         <input type="file" id="st-impfile" accept=".json,application/json,text/plain" hidden>
         <div id="st-bk" aria-live="polite"></div>`)}
-      ${sheetSrc('about', t('about'), `<div class="center-col">${obi(72)}<p class="muted small">${t('version', { v: VERSION })}</p><p class="muted small">${t('appTagline')}</p><p class="muted small">${t('real.credits')}</p></div><button class="btn danger" id="st-reset">${t('ui.borrarAjustes')}</button>`)}`;
+      ${sheetSrc('about', t('about'), `<div class="center-col">${obi(72)}<p class="muted small">${t('version', { v: VERSION })}</p><p class="muted small">${t('appTagline')}</p><p class="muted small">${t('real.credits')}</p><div class="maker"><img src="img/obisoft.webp" width="150" height="123" alt="${esc(t('makerAlt'))}" loading="lazy" decoding="async"><p class="small">${t('maker')}</p></div></div><button class="btn danger" id="st-reset">${t('ui.borrarAjustes')}</button>`)}`;
     const re = () => keepSheet(() => VIEWS.settings());
     $('#st-back').onclick = () => go('scales');
     bindRadios($('#st-lang'), '[data-v]', (b) => { S.lang = b.dataset.v; save(); apply(); renderChrome(); re(); });

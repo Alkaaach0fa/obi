@@ -13,10 +13,10 @@ const iv = (a, b, s, d) => { const r = M.intervalBetween(a, b, s, d); return M.i
 const top = (pcs, bass) => { const r = M.identifyChord(pcs, bass)[0]; return r ? `${r.root}:${r.type}:${r.inv}:${r.kind}` : null; };
 console.log('Intervalos');
 test('escritura decide el nombre: Do–Sol♯ = 5.ª aum., Do–La♭ = 6.ª menor', () => { assert.equal(iv('C', 'G#', 8), '5.ª aumentada'); assert.equal(iv('C', 'Ab', 8), '6.ª menor'); });
-test('justas, tritono y octava', () => { assert.equal(iv('C', 'G', 7), '5.ª justa'); assert.equal(iv('C', 'F#', 6), '4.ª aumentada'); assert.equal(iv('C', 'Gb', 6), '5.ª disminuida'); assert.equal(iv('C', 'C', 12), '8.ª justa (octava)'); });
+test('justas, tritono y octava', () => { assert.equal(iv('C', 'G', 7), '5.ª justa'); assert.equal(iv('C', 'F#', 6), '4.ª aumentada (tritono)'); assert.equal(iv('C', 'Gb', 6), '5.ª disminuida (tritono)'); assert.equal(iv('C', 'C', 12), '8.ª justa (octava)'); });
 test('descendente: La ↘ Do = 6.ª mayor', () => assert.equal(iv('A', 'C', 9, 'down'), '6.ª mayor'));
 test('compuestos: Do–Mi + octava = 10.ª mayor', () => assert.equal(iv('C', 'E', 16), '10.ª mayor'));
-test('enarmonías del tritono', () => { const e = M.ivEnharmonics(4, 6).map((x) => M.ivText(x.num, x.q)); assert.ok(e.includes('5.ª disminuida')); });
+test('enarmonías del tritono', () => { const e = M.ivEnharmonics(4, 6).map((x) => M.ivText(x.num, x.q)); assert.ok(e.includes('5.ª disminuida (tritono)')); });
 test('los 12 intervalos simples tienen nombre', () => { const N = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']; for (let s = 1; s <= 12; s++) assert.ok(iv('C', N[s % 12], s).length > 3); });
 test('inglés', () => { const r = M.intervalBetween('C', 'E', 4); assert.equal(M.ivText(r.num, r.q, 'en'), 'major 3rd'); });
 console.log('Acordes');

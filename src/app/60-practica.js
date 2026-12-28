@@ -2,7 +2,7 @@
   // [ES, EN, corto, número de intervalo]
   const IVS = [null,
     ['2.ª menor', 'minor 2nd', '♭2', 2], ['2.ª mayor', 'major 2nd', '2', 2], ['3.ª menor', 'minor 3rd', '♭3', 3], ['3.ª mayor', 'major 3rd', '3', 3],
-    ['4.ª justa', 'perfect 4th', '4', 4], ['Tritono (4.ª aum.)', 'Tritone (aug. 4th)', '♯4', 4], ['5.ª justa', 'perfect 5th', '5', 5], ['6.ª menor', 'minor 6th', '♭6', 6],
+    ['4.ª justa', 'perfect 4th', '4', 4], ['4.ª aumentada (tritono)', 'augmented 4th (tritone)', '♯4', 4], ['5.ª justa', 'perfect 5th', '5', 5], ['6.ª menor', 'minor 6th', '♭6', 6],
     ['6.ª mayor', 'major 6th', '6', 6], ['7.ª menor', 'minor 7th', '♭7', 7], ['7.ª mayor', 'major 7th', '7', 7], ['8.ª justa (octava)', 'perfect octave', '8', 8],
     ['9.ª menor', 'minor 9th', '♭9', 9], ['9.ª mayor', 'major 9th', '9', 9], ['10.ª menor', 'minor 10th', '♭10', 10], ['10.ª mayor', 'major 10th', '10', 10],
     ['11.ª justa', 'perfect 11th', '11', 11], ['11.ª aumentada', 'augmented 11th', '♯11', 11], ['12.ª justa', 'perfect 12th', '12', 12], ['13.ª menor', 'minor 13th', '♭13', 13],

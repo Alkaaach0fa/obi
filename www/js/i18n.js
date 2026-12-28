@@ -26,7 +26,7 @@ window.OBI_I18N = (() => {
       fbAria: 'Mástil de {n} cuerdas con {what}. Rombo = tónica, círculo = nota; anillo doble = nota objetivo, borde discontinuo = nota a evitar.',
       // acordes
       chordsTitle: 'Acordes', chordsSub: 'Todas las notas del acorde en el mástil, según tu afinación', chordType: 'Tipo', playChord: 'Tocar acorde',
-      chordLegend: 'Rombo = raíz · círculo = 3ª, 5ª y 7ª · cuadrado = tensiones (9, 11, 13) o bajo alternativo',
+      chordLegend: 'Rombo = fundamental · círculo = 3.ª, 5.ª y 7.ª · cuadrado = tensiones (9, 11, 13) o bajo alternativo',
       // círculos
       circlesTitle: 'Círculos', fifths: 'Quintas', thirds: 'Terceras', fifthsSub: 'Toca una tonalidad para ver su escala y sus acordes.',
       thirdsSub: 'Los 24 acordes mayores y menores, unidos por terceras: cada vecino comparte dos\u00a0notas.',
@@ -66,14 +66,14 @@ window.OBI_I18N = (() => {
       allPositions: 'Todas', overNone: 'Ninguno (sin capas)',
       cagedBass: 'CAGED es un sistema de guitarra; en bajo usa 3NPS / cajas o zonas.', cagedNeedsStd: 'CAGED necesita afinación estándar (o estándar bajada). Prueba 3NPS.',
       npsHint: '3NPS: tres notas por cuerda (dos en pentatónicas). Ideal para velocidad y legato.', cagedHint: 'CAGED: cinco formas (C, A, G, E, D) unidas por la tónica a lo largo del mástil.',
-      detector: 'Detector inverso', detHelp: 'Marca de 3 a 6 notas en el mástil y OBI te mostrará con qué escalas y acordes coinciden.', detTapHint: 'Toca el mástil para marcar o quitar notas.',
+      detector: 'Detector', detHelp: 'Marca de 3 a 6 notas en el mástil y OBI te mostrará con qué escalas y acordes coinciden.', detTapHint: 'Toca el mástil para marcar o quitar notas.',
       detMax: 'Máximo 6 notas', clear: 'Limpiar', detScales: 'Escalas compatibles', detChords: 'Acordes compatibles', detNeed: 'Marca al menos 3 notas distintas.',
       playMode: 'Modo de reproducción', dirUp: 'Ascendente', dirDown: 'Descendente', dirUpDown: 'Ascendente y descendente', dirArp: 'Arpegio (1-3-5-7)', loop: 'Bucle',
       shareImg: 'Compartir imagen', copyText: 'Copiar texto', imgSaved: 'Imagen guardada', shareFail: 'No se pudo compartir', copied: 'Copiado',
       legendTarget: 'Notas objetivo de {chord}', legendAvoid: 'Notas a evitar (medio tono sobre una nota del acorde)',
       bassInv: 'Bajo / inversión', invRoot: 'Fundamental', inv1: '1.ª inversión', inv2: '2.ª inversión', inv3: '3.ª inversión', slashBass: 'Bajo alternativo (slash)', bassNote: 'bajo',
       voicings: 'Posiciones del acorde', voicing: 'Posición', vcAll: 'Todas', vcOpen: 'Abiertas', vcBarre: 'Cejilla', vcTriad: 'Tríadas', vcDrop2: 'Abierta (drop 2)', vcDrop3: 'Abierta (drop 3)', vcHendrix: 'Hendrix',
-      vcHelp: 'Toca un diagrama para oírlo y verlo en el mástil. Rombo = raíz.', vcNone: 'No hay formas tocables de este tipo con esta afinación y rango de trastes.',
+      vcHelp: 'Toca un diagrama para oírlo y verlo en el mástil. Rombo = fundamental.', vcNone: 'No hay formas tocables de este tipo con esta afinación y rango de trastes.',
       bassArp: 'En bajo se muestran los arpegios del acorde en todo el mástil.', compatScales: 'Escalas y modos compatibles', compatHelp: 'Contienen todas las notas del acorde. Toca una para abrirla.',
       refFreq: 'Frecuencia de referencia', def: 'estándar', tunerMode: 'Modo', modeTemper: 'Por cuerdas', modeCents: 'Cromático (cents)',
       muteMode: 'Modo silencioso', holdMode: 'Tono continuo', muteHelp: 'Modo silencioso: no suena nada. Toca una cuerda para fijarla como objetivo.', holdHelp: 'Tono continuo: la nota suena hasta que vuelvas a tocarla.',
@@ -150,7 +150,7 @@ window.OBI_I18N = (() => {
       allPositions: 'All', overNone: 'None (no layers)',
       cagedBass: 'CAGED is a guitar system; on bass use 3NPS / boxes or zones.', cagedNeedsStd: 'CAGED needs standard tuning (or standard tuned down). Try 3NPS.',
       npsHint: '3NPS: three notes per string (two for pentatonics). Great for speed and legato.', cagedHint: 'CAGED: five shapes (C, A, G, E, D) linked by the root along the neck.',
-      detector: 'Reverse finder', detHelp: 'Mark 3 to 6 notes on the neck and OBI tells you which scales and chords fit.', detTapHint: 'Tap the neck to add or remove notes.',
+      detector: 'Finder', detHelp: 'Mark 3 to 6 notes on the neck and OBI tells you which scales and chords fit.', detTapHint: 'Tap the neck to add or remove notes.',
       detMax: 'Up to 6 notes', clear: 'Clear', detScales: 'Matching scales', detChords: 'Matching chords', detNeed: 'Mark at least 3 different notes.',
       playMode: 'Playback mode', dirUp: 'Ascending', dirDown: 'Descending', dirUpDown: 'Up and down', dirArp: 'Arpeggio (1-3-5-7)', loop: 'Loop',
       shareImg: 'Share image', copyText: 'Copy text', imgSaved: 'Image saved', shareFail: 'Could not share', copied: 'Copied',
@@ -339,7 +339,7 @@ window.OBI_I18N = (() => {
     "oido": "Oído",
     "lectura": "Lectura",
     "practica2": "Práctica",
-    "notaRaiz": "Nota raíz",
+    "notaRaiz": "Nota fundamental",
     "distancia": "Distancia",
     "simples": "Simples",
     "compuestos": "Compuestos",
@@ -399,7 +399,7 @@ window.OBI_I18N = (() => {
     "octava2": "Octava",
     "historialDeErrores": "Historial de errores",
     "grado4": "grado",
-    "modoSoloNotasNaturales": "Modo: sólo notas naturales",
+    "modoSoloNotasNaturales": "Modo: solo notas naturales",
     "modo12Notas": "Modo: 12 notas",
     "sono": "Sonó",
     "respondiste": "respondiste",
@@ -718,7 +718,7 @@ window.OBI_I18N = (() => {
     "siBorrarTodo": "Yes, reset everything",
     "paso": "Step"
   };
-  S.es.ui2 = {"detMarked": "{n} notas marcadas ✓", "detMarkedOf": "{n}/{need} notas marcadas", "detMarkMore": "marca {n} más en el mástil (máx. 6)", "hfNeeds7": "El campo armónico por terceras se arma con escalas de 7 notas. Esta escala tiene {n}. Prueba con su modo o escala madre (por ejemplo, mayor/menor natural).", "cdPickMore1": "elige 1 nota más (máx. 6)", "cdPickMoreN": "elige {n} notas más (máx. 6)", "fewSamples": "Aún hay pocas muestras ({n} de {min}): por ahora las preguntas siguen siendo variadas para no sesgar desde el inicio.", "semis": "{n} semitonos", "tone1": "1 tono", "tonesN": "{n} tonos", "halfTone": "½ tono", "oneStringFrets": "En una misma cuerda: {n} trastes.", "shownSimple1": "Se muestra como simple: en el mástil hay 1 octava más. Activa “Intervalos compuestos” para verlo completo.", "shownSimpleN": "Se muestra como simple: en el mástil hay {n} octavas más. Activa “Intervalos compuestos” para verlo completo.", "earRange": "Cuerdas {s1}–{s2}, trastes {f1}–{f2}", "earNat": ", sólo naturales", "earAll": ", 12 notas", "earOct": ", responde también la octava", "readLegend": "Excelente = acierto en {s} s o menos (memoria consolidada). Buena = acierto con algo más de tiempo (deducción). A repasar = vuelve en la próxima práctica de refuerzo."};
+  S.es.ui2 = {"detMarked": "{n} notas marcadas ✓", "detMarkedOf": "{n}/{need} notas marcadas", "detMarkMore": "marca {n} más en el mástil (máx. 6)", "hfNeeds7": "El campo armónico por terceras se arma con escalas de 7 notas. Esta escala tiene {n}. Prueba con su modo o escala madre (por ejemplo, mayor/menor natural).", "cdPickMore1": "elige 1 nota más (máx. 6)", "cdPickMoreN": "elige {n} notas más (máx. 6)", "fewSamples": "Aún hay pocas muestras ({n} de {min}): por ahora las preguntas siguen siendo variadas para no sesgar desde el inicio.", "semis": "{n} semitonos", "tone1": "1 tono", "tonesN": "{n} tonos", "halfTone": "½ tono", "oneStringFrets": "En una misma cuerda: {n} trastes.", "shownSimple1": "Se muestra como simple: en el mástil hay 1 octava más. Activa “Intervalos compuestos” para verlo completo.", "shownSimpleN": "Se muestra como simple: en el mástil hay {n} octavas más. Activa “Intervalos compuestos” para verlo completo.", "earRange": "Cuerdas {s1}–{s2}, trastes {f1}–{f2}", "earNat": ", solo naturales", "earAll": ", 12 notas", "earOct": ", responde también la octava", "readLegend": "Excelente = acierto en {s} s o menos (memoria consolidada). Buena = acierto con algo más de tiempo (deducción). A repasar = vuelve en la próxima práctica de refuerzo."};
   S.en.ui2 = {"detMarked": "{n} notes marked ✓", "detMarkedOf": "{n}/{need} notes marked", "detMarkMore": "mark {n} more on the neck (max 6)", "hfNeeds7": "A harmonic field built in thirds needs a 7-note scale. This one has {n}. Try its parent scale (e.g. major / natural minor).", "cdPickMore1": "pick 1 more note (max 6)", "cdPickMoreN": "pick {n} more notes (max 6)", "fewSamples": "Few samples yet ({n} of {min}): questions stay varied for now so the focus isn't biased.", "semis": "{n} semitones", "tone1": "1 whole step", "tonesN": "{n} whole steps", "halfTone": "half step", "oneStringFrets": "On one string: {n} frets.", "shownSimple1": "Shown as simple: there is 1 more octave on the neck. Turn on compound intervals to see it in full.", "shownSimpleN": "Shown as simple: there are {n} more octaves on the neck. Turn on compound intervals to see it in full.", "earRange": "Strings {s1}–{s2}, frets {f1}–{f2}", "earNat": ", naturals only", "earAll": ", all 12 notes", "earOct": ", answer the octave too", "readLegend": "Excellent = correct within {s} s (solid memory). Good = correct with a bit more time (deduction). To review = comes back in your next focused practice."};
   S.es.tunGroups = { std: 'Estándar y descensos', drop: 'Drop', open: 'Abiertas', other: 'Otras' };
   S.en.tunGroups = { std: 'Standard & lowered', drop: 'Drop', open: 'Open', other: 'Other' };
@@ -834,7 +834,7 @@ window.OBI_I18N = (() => {
     "metro": {
       "t": "Metrónomo",
       "b": [
-        "Comienza unos 20 bpm por debajo de tu límite y sube de 5 en 5 cuando el pasaje salga limpio tres veces seguidas.",
+        "Comienza unos 20 BPM por debajo de tu límite y sube de 5 en 5 cuando el pasaje salga limpio tres veces seguidas.",
         "Marca el pulso con el pie."
       ],
       "a": [
@@ -964,7 +964,7 @@ window.OBI_I18N = (() => {
     "metro": {
       "t": "Metronome",
       "b": [
-        "Start about 20 bpm below your limit and go up in steps of 5 once the passage is clean three times in a row.",
+        "Start about 20 BPM below your limit and go up in steps of 5 once the passage is clean three times in a row.",
         "Keep the pulse with your foot."
       ],
       "a": [
@@ -1005,6 +1005,8 @@ window.OBI_I18N = (() => {
       ]
     }
   };
+  Object.assign(S.es, { maker: 'OBI es una app desarrollada por <b>OBIsoft Creations</b>.', makerAlt: 'Logo de OBIsoft Creations: un gato siamés de ojos azules sobre el nombre' });
+  Object.assign(S.en, { maker: 'OBI is an app developed by <b>OBIsoft Creations</b>.', makerAlt: 'OBIsoft Creations logo: a blue-eyed Siamese cat resting on the name' });
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

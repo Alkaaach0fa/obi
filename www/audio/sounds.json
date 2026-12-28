@@ -32,7 +32,7 @@
     86,
     88
    ],
-   "bytes": 360203
+   "bytes": 359626
   },
   "clean": {
    "file": "audio/clean.ogg",
@@ -69,7 +69,7 @@
     86,
     88
    ],
-   "bytes": 401253
+   "bytes": 398753
   },
   "bass": {
    "file": "audio/bass.ogg",
@@ -103,7 +103,7 @@
     74,
     76
    ],
-   "bytes": 369467
+   "bytes": 367251
   }
  }
 }
