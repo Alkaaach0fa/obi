@@ -252,8 +252,9 @@ input[type=range] { width: 100%; accent-color: var(--acc); min-height: 44px; }
 .lang-btn b { font-size: 1.15rem; } .lang-btn small { color: var(--muted); font-weight: 800; }
 .lang-btn.on { border: 3px solid var(--acc); background: var(--bg); } .lang-btn.on b::before { content: "✓ "; color: var(--acc); }
 .obi { flex-shrink: 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
-#toast { position: fixed; z-index: 90; left: 50%; top: calc(.8rem + var(--st)); transform: translate(-50%, -150%); padding: .7rem 1rem; border-radius: var(--r); background: var(--ink); color: var(--bg); font-weight: 800; transition: transform .3s; }
-#toast.show { transform: translate(-50%, 0); }
+/* 2.4.5: el aviso se oculta del todo (antes, si ocupaba 2 líneas, quedaba un borde asomado bajo la barra superior) */
+#toast { position: fixed; z-index: 90; left: 50%; top: calc(.8rem + var(--st)); max-width: min(92vw, 420px); text-align: center; transform: translate(-50%, calc(-100% - 1rem - var(--st))); opacity: 0; visibility: hidden; pointer-events: none; padding: .7rem 1rem; border-radius: var(--r); background: var(--ink); color: var(--bg); font-weight: 800; transition: transform .3s, opacity .3s, visibility 0s linear .3s; }
+#toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s, opacity .2s, visibility 0s; }
 .hint-web { opacity: .85; }
 
 /* ---------- movimiento reducido ---------- */
@@ -738,3 +739,24 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .rs-top { position: fixed; left: 0; right: 0; top: 0; z-index: 80; height: 22px; background: var(--surface); border-bottom: var(--bw) solid var(--lineStrong); pointer-events: none; }
 .rs-top i { position: absolute; inset: 0 auto 0 0; width: 0; background: color-mix(in srgb, var(--acc) 45%, transparent); transition: width .2s linear; }
 .rs-top span { position: relative; display: block; text-align: center; font-size: .72rem; line-height: 22px; font-weight: 700; color: var(--ink); }
+/* =================== OBI 2.4.5 =================== */
+.pk-prog { flex: 1; max-width: 70%; } .pk-prog i { flex: 1 1 0; width: auto; max-width: 22px; min-width: 6px; }
+#pk-len { margin-bottom: .6rem; }
+
+/* 2.4.5: temas pastel Rosa pastel (#FFD1DC) y Melocotón (#FFDAB9): texto oscuro, rombos y aciertos/errores con contraste ≥ 4,5:1 */
+[data-theme="rosa"] {
+  --bg: #ffd1dc; --surface: #fff4f7; --surface2: #ffe3ea; --ink: #2a1520; --ink2: #452231; --muted: #6b3f52; --line: #e8afc0;
+  --acc: #8e2c6e; --accInk: #ffffff; --acc2: #7a3e00; --ok: #1b6a39; --bad: #a8152f; --focus: #1d4fa0;
+  --okInk: #ffffff; --badInk: #ffffff; --lineStrong: #9c7180;
+  --bw: 1px; --r: 16px; --shadow: 0 1px 2px rgba(40,20,28,.08), 0 3px 0 rgba(40,20,28,.05); --glow: none;
+  --mkNote: #ffffff; --mkNoteInk: #2a1520; --mkRootInk: #ffffff; --mkStroke: #2a1520; --mkSw: 2;
+  --bgimg: none; color-scheme: light;
+}
+[data-theme="melocoton"] {
+  --bg: #ffdab9; --surface: #fff6ee; --surface2: #ffe8d3; --ink: #2b1a0e; --ink2: #45291a; --muted: #6b4a32; --line: #e9be98;
+  --acc: #8f3d0c; --accInk: #ffffff; --acc2: #2f5d73; --ok: #1d6a3a; --bad: #a51d33; --focus: #1c4f9c;
+  --okInk: #ffffff; --badInk: #ffffff; --lineStrong: #99795e;
+  --bw: 1px; --r: 16px; --shadow: 0 1px 2px rgba(40,20,28,.08), 0 3px 0 rgba(40,20,28,.05); --glow: none;
+  --mkNote: #ffffff; --mkNoteInk: #2b1a0e; --mkRootInk: #ffffff; --mkStroke: #2b1a0e; --mkSw: 2;
+  --bgimg: none; color-scheme: light;
+}

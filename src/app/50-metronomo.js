@@ -106,8 +106,10 @@
       gridEl.innerHTML = Array.from({ length: g.beats }, (_, b) => `<div class="mcol ${g.groups && starts.has(b) ? 'gstart' : ''}">${Array.from({ length: slots }, (__, k) => {
         const st = grid && grid[b] ? grid[b][k] ?? 1 : 1;
         const def = k === 0 ? (b === 0 && ms.accent ? 'acc' : 'beat') : 'sub';
-        const cls = st === 0 ? 'st0' : st === 2 ? 'st2' : def;
-        const lbl = `${t('beatN', { n: b + 1 })}${slots > 1 ? `, ${t('hitN', { n: k + 1 })}` : ''}: ${st === 0 ? t('stRest') : st === 2 ? t('stAccent') : t('stNormal')}`;
+        // 1 = como viene (acento en el 1 si "Acentuar el primer tiempo" está activo) · 2 = acento · 3 = normal sin acento · 0 = silencio
+        const cls = st === 0 ? 'st0' : st === 2 ? 'st2' : st === 3 ? (k === 0 ? 'beat' : 'sub') : def;
+        const isAcc = st === 2 || (st === 1 && def === 'acc');
+        const lbl = `${t('beatN', { n: b + 1 })}${slots > 1 ? `, ${t('hitN', { n: k + 1 })}` : ''}: ${st === 0 ? t('stRest') : isAcc ? t('stAccent') : t('stNormal')}`;
         return `<button class="mcell ${cls}" data-b="${b}" data-s="${k}" aria-label="${lbl}"></button>`;
       }).join('')}</div>`).join('');
       $$('.mcell', gridEl).forEach((c) => c.onclick = () => {
@@ -115,7 +117,11 @@
         ms.grids = ms.grids || {};
         const gr = ms.grids[key] || Array.from({ length: g.beats }, () => Array(slots).fill(1));
         const cur = gr[b][k] ?? 1;
-        gr[b][k] = cur === 1 ? 2 : cur === 2 ? 0 : 1;
+        // ciclo siempre de 3 estados visibles: normal → acento → silencio → normal
+        const accDef = b === 0 && k === 0 && ms.accent;
+        const shown = cur === 0 ? 'rest' : cur === 2 || (cur === 1 && accDef) ? 'acc' : 'norm';
+        const next = shown === 'norm' ? 'acc' : shown === 'acc' ? 'rest' : 'norm';
+        gr[b][k] = next === 'rest' ? 0 : next === 'acc' ? (accDef ? 1 : 2) : (accDef ? 3 : 1);
         ms.grids[key] = gr; save();
         MT.grid = gr; MT.refresh(); drawGrid();
         const nb = gridEl.querySelector(`[data-b="${b}"][data-s="${k}"]`); if (nb) nb.focus();

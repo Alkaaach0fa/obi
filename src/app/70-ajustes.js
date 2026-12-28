@@ -1,5 +1,5 @@
   /* =========================== Ajustes =========================== */
-  const THEMES = ['amp', 'vapor', 'metal', 'paper', 'salvia', 'lavanda', 'lakers', 'celtics', 'bulls', 'warriors', 'y2k', 'steampunk', 'retro', 'bit8', 'hcDark', 'hcLight'];
+  const THEMES = ['amp', 'vapor', 'metal', 'paper', 'salvia', 'lavanda', 'rosa', 'melocoton', 'lakers', 'celtics', 'bulls', 'warriors', 'y2k', 'steampunk', 'retro', 'bit8', 'hcDark', 'hcLight'];
   VIEWS.settings = () => {
     const wakeLbl = { off: t('wakeOff'), active: t('wakeActive'), always: t('wakeAlways') }[S.wake];
     const row = (key, ic, label, value, cls = '', extra = '') => `<button class="set-row ${cls}" data-open-sheet="${key}" aria-haspopup="dialog"><span class="sr-ic" aria-hidden="true">${ic}</span><span class="sr-txt"><b>${label}</b><small>${esc(value)}</small></span>${extra}<span class="caret" aria-hidden="true">›</span></button>`;
@@ -44,7 +44,7 @@
         <p class="muted small">${t('latencyHelp')}</p>
         <h3 class="lbl">${t('real.title')}</h3>
         <label class="field check switch"><input type="checkbox" role="switch" id="st-real" ${S.realSound ? 'checked' : ''}><span>${t('real.switch')}</span></label>
-        <div id="st-realg" ${S.realSound ? '' : 'hidden'}><p class="lbl small">${t('real.guitar')}</p>${seg([['nylon', t('real.inst.nylon')], ['clean', t('real.inst.clean')]], S.realGuitar === 'clean' ? 'clean' : 'nylon', t('real.guitar'))}</div>
+        <div id="st-realg" ${S.realSound ? '' : 'hidden'}>${S.inst === 'bass' ? `<p class="small">🎵 ${t('real.bassOnly')}</p>` : `<p class="lbl small">${t('real.guitar')}</p>${seg([['nylon', t('real.inst.nylon')], ['clean', t('real.inst.clean')]], S.realGuitar === 'clean' ? 'clean' : 'nylon', t('real.guitar'))}`}</div>
         <div class="rs-bar" id="st-rs" role="progressbar" aria-valuemin="0" aria-valuemax="100" ${S.realSound ? '' : 'hidden'}><i></i><span></span></div>
         <p class="muted small">${t('real.help')}</p>`)}
       ${sheetSrc('a11y', t('accessibility'), `

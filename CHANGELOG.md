@@ -1,5 +1,14 @@
 # Registro de cambios de OBI
 
+## 2.4.5 — 28 dic 2026
+- Avisos (por ejemplo, "Guardado en favoritos") desaparecen por completo; antes quedaba un borde visible cuando ocupaban dos líneas.
+- Metrónomo: cada golpe recorre normal → acento → silencio; el primer tiempo ya puede quedar como golpe normal.
+- Android: Atrás cierra la hoja o el aviso abierto, después vuelve a la pantalla anterior; en Escalas, dos pulsaciones seguidas preguntan si cerrar OBI (plugin @capacitor/app).
+- Sonido realista: con el bajo seleccionado ya no se ofrece nailon/eléctrica; se indica que suena el bajo eléctrico.
+- Textos: tips reescritos con un tono cercano pero cuidado, sin modismos, en ES y EN.
+- Temas nuevos Rosa pastel (#FFD1DC) y Melocotón (#FFDAB9), con texto, rombos y aciertos/errores en contraste ≥ 4,5:1.
+- Cuestionario Blitz: 5, 10, 15 o 20 preguntas por ronda.
+
 ## 2.4.4 — 28 dic 2026 (sonido realista)
 - Ajustes → Sonido y sincronía → **Sonido realista** (apagado por defecto). Guitarra de nailon o eléctrica limpia, y bajo eléctrico, grabados de FluidR3 (Frank Wen, MIT; renderizado por Benjamin Gleitzman, CC BY 3.0). Crédito en Acerca de.
 - 3 archivos dentro de la app (`www/audio/`, 1,1 MB en total): una nota cada 2 semitonos, mono a 32 kHz; el resto se afina desde la nota más cercana (máx. ±1 semitono) y respeta la calibración A4.

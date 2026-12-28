@@ -1,4 +1,4 @@
-/* OBI 2.4.4 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 2.4.5 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '2.4.4';
+  const VERSION = '2.4.5';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,7 +107,7 @@
   };
 
   // color de la barra del sistema por tema (evita leer estilos calculados al cambiar de tema)
-  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8'};
+  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8', 'rosa': '#ffd1dc', 'melocoton': '#ffdab9'};
   function apply() {
     I.setLang(S.lang);
     M.setNotation(S.notation);
@@ -343,14 +343,37 @@
   const TAB_LABEL = { scales: 'tabScales', chords: 'tabChords', circles: 'tabCircles', tuner: 'tabTuner', metro: 'tabMetro' };
   const tabLabel = (id) => (id === 'practice' ? t('ui.practica') : id === 'metro' ? t('ui.metronomo') : t(TAB_LABEL[id]));
   function teardown() { cleanup.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); cleanup = []; A.stopAll(); A.Metro.listeners.clear(); if (TU.active) TU.stop(); }
+  const NAV = []; // pantallas visitadas, para el botón/gesto Atrás de Android
   function go(tab, push = true) {
     closeSheet();
     teardown();
+    const prevTab = S.tab;
     S.tab = TABS.includes(tab) || tab === 'settings' ? tab : 'scales';
+    if (push && prevTab && prevTab !== S.tab) { NAV.push(prevTab); if (NAV.length > 30) NAV.shift(); }
     save();
     if (push) history.pushState({ tab: S.tab }, '', `#${S.tab}`);
     render();
   }
+  /* 2.4.5: Atrás de Android. Cierra primero lo que esté encima (hoja, aviso, vista horizontal), después vuelve a la
+     pantalla anterior; en la pantalla de inicio, dos veces seguidas preguntan si cerrar la app. */
+  (() => {
+    const cap = window.Capacitor;
+    const AppP = cap && cap.isNativePlatform && cap.isNativePlatform() && (cap.Plugins.App || (cap.registerPlugin && cap.registerPlugin('App')));
+    if (!AppP || !AppP.addListener) return;
+    let lastBack = 0; let asking = false;
+    AppP.addListener('backButton', () => {
+      const land = $('.land [data-x]'); if (land) { land.click(); return; }
+      const ms = $$('.modal-wrap.show'); if (ms.length) { const x = ms[ms.length - 1].querySelector('.modal-x'); if (x) x.click(); return; }
+      if (NAV.length) { const prev = NAV.pop(); go(prev, false); history.replaceState({ tab: S.tab }, '', `#${S.tab}`); return; }
+      if (S.tab !== 'scales') { go('scales', false); return; }
+      const now = Date.now();
+      if (now - lastBack > 1600) { lastBack = now; toast(t('exitAgain')); return; }
+      if (asking) return; asking = true;
+      const m = modal(`<h2 class="sheet-title">${esc(t('exitTitle'))}</h2><p class="muted">${esc(t('exitBody'))}</p><div class="row2"><button class="btn ghost" data-no data-autofocus>${esc(t('exitNo'))}</button><button class="btn primary" data-yes>${esc(t('exitYes'))}</button></div>`, { label: t('exitTitle'), onClose: () => { asking = false; } });
+      m.el.querySelector('[data-no]').onclick = () => m.close();
+      m.el.querySelector('[data-yes]').onclick = () => { m.close(); try { AppP.exitApp(); } catch (e) { /* nada */ } };
+    });
+  })();
   window.addEventListener('popstate', (e) => { closeSheet(); teardown(); S.tab = (e.state && e.state.tab) || 'scales'; render(); });
   function renderChrome() {
     $('#top').innerHTML = `<div class="brand" title="${esc(t('appTagline'))}">${obi(38)}<span class="sr-only">OBI</span></div><span class="sr-only">${t('appTagline')}</span><span class="top-spacer"></span>

@@ -63,7 +63,7 @@
 
 
   /* ---------- Cuestionario Blitz (clave interna 'pocket'): rondas de 5 preguntas con 4 opciones cercanas ---------- */
-  const PK_LEN = 5; const PK_FAST = 3000;
+  const PK_LENS = [5, 10, 15, 20]; const PK_FAST = 3000;
   const PK_CH = ['maj', 'm', '7', 'maj7', 'm7', 'dim', 'aug', 'sus2', 'sus4'];
   // distractores musicalmente cercanos (misma fundamental, otra cualidad)
   const PK_NEAR = { maj: ['m', '7', 'sus4', 'aug', 'maj7'], m: ['maj', 'm7', 'dim', 'sus2'], 7: ['maj7', 'maj', 'm7', 'sus4'], maj7: ['7', 'maj', 'm7'], m7: ['m', '7', 'm7b5', 'maj7'], dim: ['m', 'm7b5', 'aug'], aug: ['maj', 'dim', 'sus4'], sus2: ['sus4', 'maj', 'm'], sus4: ['sus2', 'maj', '7'] };
@@ -95,6 +95,8 @@
   }
   function pocketView(box) {
     const P = S.pr; const K = P.pk || (P.pk = { f: ['int', 'ch', 'ear'] });
+    if (!PK_LENS.includes(K.len)) K.len = 5;
+    const PK_LEN_ = () => K.len;
     const KINDS = [['int', `🎯 ${t('blitzKinds.int')}`], ['ch', `🎸 ${t('blitzKinds.ch')}`], ['ear', `👂 ${t('blitzKinds.ear')}`]];
     let run = null;
     box.innerHTML = `<section class="card pk">
@@ -105,16 +107,18 @@
     const intro = () => {
       run = null;
       const weak = [...Stats.top('iv', (k) => ivName(+k)), ...Stats.top('ch', (k) => (S.lang === 'en' ? QUAL_EN : QUAL_ES)[k] || k), ...Stats.top('note', (k) => M.show(M.nameOf(+k)))].slice(0, 4);
-      $('#pk-body').innerHTML = `<p class="muted">${t('blitzIntro', { n: PK_LEN })}</p>
+      $('#pk-body').innerHTML = `<p class="lbl small">${t('blitzCount')}</p><div id="pk-len">${seg(PK_LENS.map((n) => [String(n), String(n)]), String(K.len), t('blitzCount'))}</div>
+        <p class="muted">${t('blitzIntro', { n: K.len })}</p>
         ${weakList(weak)}
         <button class="btn primary big" id="pk-go" ${K.f.length ? '' : 'disabled'}>⚡ ${t('blitzStart')}</button>`;
       $('#pk-go').onclick = start;
+      bindRadios($('#pk-len'), '[data-v]', (b) => { K.len = +b.dataset.v; save(); intro(); $(`#pk-len [data-v="${K.len}"]`).focus(); });
     };
     const start = () => { run = { i: 0, ok: 0, fast: 0, miss: [] }; ask(); };
     const ask = () => {
       pTimers.forEach(clearTimeout); pTimers.length = 0;
       const q = pkQuestion(K.f); run.q = q; run.t0 = performance.now(); run.done = false;
-      $('#pk-body').innerHTML = `<div class="pk-top"><span class="pk-prog" aria-label="${esc(t('blitzQ', { i: run.i + 1, n: PK_LEN }))}">${Array.from({ length: PK_LEN }, (_, i) => `<i class="${i < run.i ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('')}</span><span class="muted small">${run.i + 1}/${PK_LEN}</span></div>
+      $('#pk-body').innerHTML = `<div class="pk-top"><span class="pk-prog" aria-label="${esc(t('blitzQ', { i: run.i + 1, n: PK_LEN_() }))}">${Array.from({ length: PK_LEN_() }, (_, i) => `<i class="${i < run.i ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('')}</span><span class="muted small">${run.i + 1}/${PK_LEN_()}</span></div>
         <p class="q-prompt">${esc(q.prompt)}</p>
         <button class="btn ghost" id="pk-rep">🔁 ${t('blitzRepeat')}</button>
         <div class="pk-ans" id="pk-ans">${q.opts.map((o) => `<button class="pk-btn" data-v="${esc(String(o.v))}">${esc(o.label)}</button>`).join('')}</div>
@@ -134,11 +138,11 @@
       $('#pk-fb').className = `feedback ${ok ? 'ok' : 'ko'}`;
       $('#pk-fb').textContent = ok ? `✓ ${fast ? t('blitzExcellent') : t('blitzBuena')}` : t('blitzAlmost', { x: q.name });
       run.i++;
-      later(() => (run.i >= PK_LEN ? summary() : ask()), ok ? 900 : 1700);
+      later(() => (run.i >= PK_LEN_() ? summary() : ask()), ok ? 900 : 1700);
     };
     const summary = () => {
-      const msg = run.ok === PK_LEN ? t('blitzPerfect') : run.ok >= 3 ? t('blitzGood') : t('blitzRetry');
-      $('#pk-body').innerHTML = `<h2>${t('blitzOf', { ok: run.ok, n: PK_LEN })} ✓</h2>
+      const msg = run.ok === PK_LEN_() ? t('blitzPerfect') : run.ok >= Math.ceil(PK_LEN_() * 0.6) ? t('blitzGood') : t('blitzRetry');
+      $('#pk-body').innerHTML = `<h2>${t('blitzOf', { ok: run.ok, n: PK_LEN_() })} ✓</h2>
         <p><span class="tag fast">${run.fast} ${t('excellent')}</span> <span class="tag slow">${run.ok - run.fast} ${t('good')}</span></p>
         <p>${msg}</p>
         ${run.miss.length ? `<p class="small weak-line">🎯 ${t('blitzReinforce')}: <b>${run.miss.map(esc).join(' · ')}</b></p>` : ''}

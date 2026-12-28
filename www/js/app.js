@@ -1,4 +1,4 @@
-/* OBI 2.4.4 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 2.4.5 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '2.4.4';
+  const VERSION = '2.4.5';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,7 +107,7 @@
   };
 
   // color de la barra del sistema por tema (evita leer estilos calculados al cambiar de tema)
-  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8'};
+  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8', 'rosa': '#ffd1dc', 'melocoton': '#ffdab9'};
   function apply() {
     I.setLang(S.lang);
     M.setNotation(S.notation);
@@ -343,14 +343,37 @@
   const TAB_LABEL = { scales: 'tabScales', chords: 'tabChords', circles: 'tabCircles', tuner: 'tabTuner', metro: 'tabMetro' };
   const tabLabel = (id) => (id === 'practice' ? t('ui.practica') : id === 'metro' ? t('ui.metronomo') : t(TAB_LABEL[id]));
   function teardown() { cleanup.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); cleanup = []; A.stopAll(); A.Metro.listeners.clear(); if (TU.active) TU.stop(); }
+  const NAV = []; // pantallas visitadas, para el botón/gesto Atrás de Android
   function go(tab, push = true) {
     closeSheet();
     teardown();
+    const prevTab = S.tab;
     S.tab = TABS.includes(tab) || tab === 'settings' ? tab : 'scales';
+    if (push && prevTab && prevTab !== S.tab) { NAV.push(prevTab); if (NAV.length > 30) NAV.shift(); }
     save();
     if (push) history.pushState({ tab: S.tab }, '', `#${S.tab}`);
     render();
   }
+  /* 2.4.5: Atrás de Android. Cierra primero lo que esté encima (hoja, aviso, vista horizontal), después vuelve a la
+     pantalla anterior; en la pantalla de inicio, dos veces seguidas preguntan si cerrar la app. */
+  (() => {
+    const cap = window.Capacitor;
+    const AppP = cap && cap.isNativePlatform && cap.isNativePlatform() && (cap.Plugins.App || (cap.registerPlugin && cap.registerPlugin('App')));
+    if (!AppP || !AppP.addListener) return;
+    let lastBack = 0; let asking = false;
+    AppP.addListener('backButton', () => {
+      const land = $('.land [data-x]'); if (land) { land.click(); return; }
+      const ms = $$('.modal-wrap.show'); if (ms.length) { const x = ms[ms.length - 1].querySelector('.modal-x'); if (x) x.click(); return; }
+      if (NAV.length) { const prev = NAV.pop(); go(prev, false); history.replaceState({ tab: S.tab }, '', `#${S.tab}`); return; }
+      if (S.tab !== 'scales') { go('scales', false); return; }
+      const now = Date.now();
+      if (now - lastBack > 1600) { lastBack = now; toast(t('exitAgain')); return; }
+      if (asking) return; asking = true;
+      const m = modal(`<h2 class="sheet-title">${esc(t('exitTitle'))}</h2><p class="muted">${esc(t('exitBody'))}</p><div class="row2"><button class="btn ghost" data-no data-autofocus>${esc(t('exitNo'))}</button><button class="btn primary" data-yes>${esc(t('exitYes'))}</button></div>`, { label: t('exitTitle'), onClose: () => { asking = false; } });
+      m.el.querySelector('[data-no]').onclick = () => m.close();
+      m.el.querySelector('[data-yes]').onclick = () => { m.close(); try { AppP.exitApp(); } catch (e) { /* nada */ } };
+    });
+  })();
   window.addEventListener('popstate', (e) => { closeSheet(); teardown(); S.tab = (e.state && e.state.tab) || 'scales'; render(); });
   function renderChrome() {
     $('#top').innerHTML = `<div class="brand" title="${esc(t('appTagline'))}">${obi(38)}<span class="sr-only">OBI</span></div><span class="sr-only">${t('appTagline')}</span><span class="top-spacer"></span>
@@ -1662,8 +1685,10 @@
       gridEl.innerHTML = Array.from({ length: g.beats }, (_, b) => `<div class="mcol ${g.groups && starts.has(b) ? 'gstart' : ''}">${Array.from({ length: slots }, (__, k) => {
         const st = grid && grid[b] ? grid[b][k] ?? 1 : 1;
         const def = k === 0 ? (b === 0 && ms.accent ? 'acc' : 'beat') : 'sub';
-        const cls = st === 0 ? 'st0' : st === 2 ? 'st2' : def;
-        const lbl = `${t('beatN', { n: b + 1 })}${slots > 1 ? `, ${t('hitN', { n: k + 1 })}` : ''}: ${st === 0 ? t('stRest') : st === 2 ? t('stAccent') : t('stNormal')}`;
+        // 1 = como viene (acento en el 1 si "Acentuar el primer tiempo" está activo) · 2 = acento · 3 = normal sin acento · 0 = silencio
+        const cls = st === 0 ? 'st0' : st === 2 ? 'st2' : st === 3 ? (k === 0 ? 'beat' : 'sub') : def;
+        const isAcc = st === 2 || (st === 1 && def === 'acc');
+        const lbl = `${t('beatN', { n: b + 1 })}${slots > 1 ? `, ${t('hitN', { n: k + 1 })}` : ''}: ${st === 0 ? t('stRest') : isAcc ? t('stAccent') : t('stNormal')}`;
         return `<button class="mcell ${cls}" data-b="${b}" data-s="${k}" aria-label="${lbl}"></button>`;
       }).join('')}</div>`).join('');
       $$('.mcell', gridEl).forEach((c) => c.onclick = () => {
@@ -1671,7 +1696,11 @@
         ms.grids = ms.grids || {};
         const gr = ms.grids[key] || Array.from({ length: g.beats }, () => Array(slots).fill(1));
         const cur = gr[b][k] ?? 1;
-        gr[b][k] = cur === 1 ? 2 : cur === 2 ? 0 : 1;
+        // ciclo siempre de 3 estados visibles: normal → acento → silencio → normal
+        const accDef = b === 0 && k === 0 && ms.accent;
+        const shown = cur === 0 ? 'rest' : cur === 2 || (cur === 1 && accDef) ? 'acc' : 'norm';
+        const next = shown === 'norm' ? 'acc' : shown === 'acc' ? 'rest' : 'norm';
+        gr[b][k] = next === 'rest' ? 0 : next === 'acc' ? (accDef ? 1 : 2) : (accDef ? 3 : 1);
         ms.grids[key] = gr; save();
         MT.grid = gr; MT.refresh(); drawGrid();
         const nb = gridEl.querySelector(`[data-b="${b}"][data-s="${k}"]`); if (nb) nb.focus();
@@ -1880,7 +1909,7 @@
 
 
   /* ---------- Cuestionario Blitz (clave interna 'pocket'): rondas de 5 preguntas con 4 opciones cercanas ---------- */
-  const PK_LEN = 5; const PK_FAST = 3000;
+  const PK_LENS = [5, 10, 15, 20]; const PK_FAST = 3000;
   const PK_CH = ['maj', 'm', '7', 'maj7', 'm7', 'dim', 'aug', 'sus2', 'sus4'];
   // distractores musicalmente cercanos (misma fundamental, otra cualidad)
   const PK_NEAR = { maj: ['m', '7', 'sus4', 'aug', 'maj7'], m: ['maj', 'm7', 'dim', 'sus2'], 7: ['maj7', 'maj', 'm7', 'sus4'], maj7: ['7', 'maj', 'm7'], m7: ['m', '7', 'm7b5', 'maj7'], dim: ['m', 'm7b5', 'aug'], aug: ['maj', 'dim', 'sus4'], sus2: ['sus4', 'maj', 'm'], sus4: ['sus2', 'maj', '7'] };
@@ -1912,6 +1941,8 @@
   }
   function pocketView(box) {
     const P = S.pr; const K = P.pk || (P.pk = { f: ['int', 'ch', 'ear'] });
+    if (!PK_LENS.includes(K.len)) K.len = 5;
+    const PK_LEN_ = () => K.len;
     const KINDS = [['int', `🎯 ${t('blitzKinds.int')}`], ['ch', `🎸 ${t('blitzKinds.ch')}`], ['ear', `👂 ${t('blitzKinds.ear')}`]];
     let run = null;
     box.innerHTML = `<section class="card pk">
@@ -1922,16 +1953,18 @@
     const intro = () => {
       run = null;
       const weak = [...Stats.top('iv', (k) => ivName(+k)), ...Stats.top('ch', (k) => (S.lang === 'en' ? QUAL_EN : QUAL_ES)[k] || k), ...Stats.top('note', (k) => M.show(M.nameOf(+k)))].slice(0, 4);
-      $('#pk-body').innerHTML = `<p class="muted">${t('blitzIntro', { n: PK_LEN })}</p>
+      $('#pk-body').innerHTML = `<p class="lbl small">${t('blitzCount')}</p><div id="pk-len">${seg(PK_LENS.map((n) => [String(n), String(n)]), String(K.len), t('blitzCount'))}</div>
+        <p class="muted">${t('blitzIntro', { n: K.len })}</p>
         ${weakList(weak)}
         <button class="btn primary big" id="pk-go" ${K.f.length ? '' : 'disabled'}>⚡ ${t('blitzStart')}</button>`;
       $('#pk-go').onclick = start;
+      bindRadios($('#pk-len'), '[data-v]', (b) => { K.len = +b.dataset.v; save(); intro(); $(`#pk-len [data-v="${K.len}"]`).focus(); });
     };
     const start = () => { run = { i: 0, ok: 0, fast: 0, miss: [] }; ask(); };
     const ask = () => {
       pTimers.forEach(clearTimeout); pTimers.length = 0;
       const q = pkQuestion(K.f); run.q = q; run.t0 = performance.now(); run.done = false;
-      $('#pk-body').innerHTML = `<div class="pk-top"><span class="pk-prog" aria-label="${esc(t('blitzQ', { i: run.i + 1, n: PK_LEN }))}">${Array.from({ length: PK_LEN }, (_, i) => `<i class="${i < run.i ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('')}</span><span class="muted small">${run.i + 1}/${PK_LEN}</span></div>
+      $('#pk-body').innerHTML = `<div class="pk-top"><span class="pk-prog" aria-label="${esc(t('blitzQ', { i: run.i + 1, n: PK_LEN_() }))}">${Array.from({ length: PK_LEN_() }, (_, i) => `<i class="${i < run.i ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('')}</span><span class="muted small">${run.i + 1}/${PK_LEN_()}</span></div>
         <p class="q-prompt">${esc(q.prompt)}</p>
         <button class="btn ghost" id="pk-rep">🔁 ${t('blitzRepeat')}</button>
         <div class="pk-ans" id="pk-ans">${q.opts.map((o) => `<button class="pk-btn" data-v="${esc(String(o.v))}">${esc(o.label)}</button>`).join('')}</div>
@@ -1951,11 +1984,11 @@
       $('#pk-fb').className = `feedback ${ok ? 'ok' : 'ko'}`;
       $('#pk-fb').textContent = ok ? `✓ ${fast ? t('blitzExcellent') : t('blitzBuena')}` : t('blitzAlmost', { x: q.name });
       run.i++;
-      later(() => (run.i >= PK_LEN ? summary() : ask()), ok ? 900 : 1700);
+      later(() => (run.i >= PK_LEN_() ? summary() : ask()), ok ? 900 : 1700);
     };
     const summary = () => {
-      const msg = run.ok === PK_LEN ? t('blitzPerfect') : run.ok >= 3 ? t('blitzGood') : t('blitzRetry');
-      $('#pk-body').innerHTML = `<h2>${t('blitzOf', { ok: run.ok, n: PK_LEN })} ✓</h2>
+      const msg = run.ok === PK_LEN_() ? t('blitzPerfect') : run.ok >= Math.ceil(PK_LEN_() * 0.6) ? t('blitzGood') : t('blitzRetry');
+      $('#pk-body').innerHTML = `<h2>${t('blitzOf', { ok: run.ok, n: PK_LEN_() })} ✓</h2>
         <p><span class="tag fast">${run.fast} ${t('excellent')}</span> <span class="tag slow">${run.ok - run.fast} ${t('good')}</span></p>
         <p>${msg}</p>
         ${run.miss.length ? `<p class="small weak-line">🎯 ${t('blitzReinforce')}: <b>${run.miss.map(esc).join(' · ')}</b></p>` : ''}
@@ -2397,7 +2430,7 @@
   }
 
   /* =========================== Ajustes =========================== */
-  const THEMES = ['amp', 'vapor', 'metal', 'paper', 'salvia', 'lavanda', 'lakers', 'celtics', 'bulls', 'warriors', 'y2k', 'steampunk', 'retro', 'bit8', 'hcDark', 'hcLight'];
+  const THEMES = ['amp', 'vapor', 'metal', 'paper', 'salvia', 'lavanda', 'rosa', 'melocoton', 'lakers', 'celtics', 'bulls', 'warriors', 'y2k', 'steampunk', 'retro', 'bit8', 'hcDark', 'hcLight'];
   VIEWS.settings = () => {
     const wakeLbl = { off: t('wakeOff'), active: t('wakeActive'), always: t('wakeAlways') }[S.wake];
     const row = (key, ic, label, value, cls = '', extra = '') => `<button class="set-row ${cls}" data-open-sheet="${key}" aria-haspopup="dialog"><span class="sr-ic" aria-hidden="true">${ic}</span><span class="sr-txt"><b>${label}</b><small>${esc(value)}</small></span>${extra}<span class="caret" aria-hidden="true">›</span></button>`;
@@ -2442,7 +2475,7 @@
         <p class="muted small">${t('latencyHelp')}</p>
         <h3 class="lbl">${t('real.title')}</h3>
         <label class="field check switch"><input type="checkbox" role="switch" id="st-real" ${S.realSound ? 'checked' : ''}><span>${t('real.switch')}</span></label>
-        <div id="st-realg" ${S.realSound ? '' : 'hidden'}><p class="lbl small">${t('real.guitar')}</p>${seg([['nylon', t('real.inst.nylon')], ['clean', t('real.inst.clean')]], S.realGuitar === 'clean' ? 'clean' : 'nylon', t('real.guitar'))}</div>
+        <div id="st-realg" ${S.realSound ? '' : 'hidden'}>${S.inst === 'bass' ? `<p class="small">🎵 ${t('real.bassOnly')}</p>` : `<p class="lbl small">${t('real.guitar')}</p>${seg([['nylon', t('real.inst.nylon')], ['clean', t('real.inst.clean')]], S.realGuitar === 'clean' ? 'clean' : 'nylon', t('real.guitar'))}`}</div>
         <div class="rs-bar" id="st-rs" role="progressbar" aria-valuemin="0" aria-valuemax="100" ${S.realSound ? '' : 'hidden'}><i></i><span></span></div>
         <p class="muted small">${t('real.help')}</p>`)}
       ${sheetSrc('a11y', t('accessibility'), `

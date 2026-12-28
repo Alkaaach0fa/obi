@@ -291,7 +291,7 @@ window.OBI_AUDIO = (() => {
         const row = this.grid && this.grid[b];
         const base = b === 0 && this.accent ? 'accent' : this.groups ? (groupStarts.has(b) ? 'beat' : 'weak') : 'beat';
         const st0 = row ? row[0] : 1;
-        if (st0 !== 0) ev.push({ t: b, kind: st0 === 2 ? 'accent' : base, b, s: 0 });
+        if (st0 !== 0) ev.push({ t: b, kind: st0 === 2 ? 'accent' : st0 === 3 ? (base === 'accent' ? 'beat' : base) : base, b, s: 0 });
         else ev.push({ t: b, kind: 'rest', b, s: 0 });
         if (span === 1) {
           const offs = subOffs(this.sub, this.swing);
