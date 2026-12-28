@@ -1,4 +1,4 @@
-/* OBI 2.4.3 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 2.4.4 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '2.4.3';
+  const VERSION = '2.4.4';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +24,7 @@
     v: SCHEMA, onboarded: false, lang: 'es', notation: 'lat',
     enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
     theme: 'amp', wood: 'rosewood', textScale: 1, calm: false, frets: 15, inst: 'guitar', tuningId: 'std6', custom: null, favTunings: [],
-    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable',
+    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', realSound: false, realGuitar: 'nylon',
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
@@ -71,7 +71,7 @@
   const KEY_ST = `${KEY}.stats`; const STATS_CAP = 1500;
   const emptyStats = () => ({ note: {}, pos: {}, iv: {}, qt: {}, ch: {} });
   try { const st = JSON.parse(localStorage.getItem(KEY_ST) || 'null'); if (isObj(st)) S.pr.stats = deepMerge(emptyStats(), st); else S.pr.stats = deepMerge(emptyStats(), S.pr.stats || {}); } catch (e) { S.pr.stats = emptyStats(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S, function (k, v) { return k === 'stats' && v === S.pr.stats ? undefined : v; })); } catch (e) { /* almacenamiento bloqueado */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S, function (k, v) { return k === 'stats' && v === S.pr.stats ? undefined : v; })); } catch (e) { /* almacenamiento bloqueado */ } if (window.OBI_REAL_SYNC) window.OBI_REAL_SYNC(); };
   const capStats = () => {
     const all = [];
     Object.entries(S.pr.stats).forEach(([kind, m]) => Object.entries(m).forEach(([k, e]) => all.push([kind, k, (e.last || 0) + Math.min(e.n, 20) * 864e5])));
@@ -2407,7 +2407,7 @@
         ${row('look', '🎨', t('appearance'), `${t('wood')}: ${t(`woods.${S.wood}`)}`, '', `<span class="sw mini" data-theme="${S.theme}" aria-hidden="true"><i></i><i></i><i></i></span>`)}
         ${row('hand', '✋', t('handNeck'), `${S.lefty ? t('leftHanded') : t('rightHanded')} · ${S.frets} ${t('frets').toLowerCase()}`)}
         ${row('inst', isBass() ? '🎵' : '🎸', t('instrument'), `${nStrings()} · ${tuningName()} · ${tuningText()}`)}
-        ${row('sound', '🔊', t('soundSync'), `A4 = ${S.a4} Hz · ${S.latency} ms`)}
+        ${row('sound', '🔊', t('soundSync'), `A4 = ${S.a4} Hz · ${S.latency} ms${S.realSound ? ` · ${t('real.title')}` : ''}`)}
         <div class="set-row toggle-row"><span class="sr-ic" aria-hidden="true">💡</span><label class="sr-txt" for="st-tips"><b>${t('tipsSetting')}</b><small>${t('tipsSettingSub')}</small></label><input type="checkbox" role="switch" class="switch-in" id="st-tips" ${S.tips !== false ? 'checked' : ''}></div>
         <div class="set-row toggle-row"><span class="sr-ic" aria-hidden="true">🔆</span><label class="sr-txt" for="st-wakeon"><b>${t('wakeLock')}</b><small>${t('ui.mientrasUsasElMetronomoEl')}</small></label><input type="checkbox" role="switch" class="switch-in" id="st-wakeon" ${S.wake !== 'off' ? 'checked' : ''}></div>
         ${S.wake !== 'off' ? `<div class="set-row toggle-row sub"><span class="sr-ic" aria-hidden="true"></span><label class="sr-txt" for="st-wakeall"><b>${t('ui.tambienEnElRestoDe')}</b><small>${t('ui.usaMasBateria')}</small></label><input type="checkbox" role="switch" class="switch-in" id="st-wakeall" ${S.wake === 'always' ? 'checked' : ''}></div>` : ''}
@@ -2439,7 +2439,12 @@
       ${sheetSrc('sound', t('soundSync'), `
         <label class="field"><span>${t('refFreq')}</span><select id="st-a4">${A4_OPTS.map((hz) => `<option value="${hz}" ${hz === S.a4 ? 'selected' : ''}>A4 = ${hz} Hz${hz === 440 ? ` (${t('def')})` : ''}</option>`).join('')}</select></label>
         <label class="field"><span>${t('latencyComp')}: <b id="st-latv">${S.latency} ms</b></span><input type="range" id="st-lat" min="0" max="400" step="10" value="${S.latency}" aria-valuetext="${S.latency} ms"></label>
-        <p class="muted small">${t('latencyHelp')}</p>`)}
+        <p class="muted small">${t('latencyHelp')}</p>
+        <h3 class="lbl">${t('real.title')}</h3>
+        <label class="field check switch"><input type="checkbox" role="switch" id="st-real" ${S.realSound ? 'checked' : ''}><span>${t('real.switch')}</span></label>
+        <div id="st-realg" ${S.realSound ? '' : 'hidden'}><p class="lbl small">${t('real.guitar')}</p>${seg([['nylon', t('real.inst.nylon')], ['clean', t('real.inst.clean')]], S.realGuitar === 'clean' ? 'clean' : 'nylon', t('real.guitar'))}</div>
+        <div class="rs-bar" id="st-rs" role="progressbar" aria-valuemin="0" aria-valuemax="100" ${S.realSound ? '' : 'hidden'}><i></i><span></span></div>
+        <p class="muted small">${t('real.help')}</p>`)}
       ${sheetSrc('a11y', t('accessibility'), `
         <label class="field"><span>${t('textSize')}: <b id="st-ts">${Math.round(S.textScale * 100)}%</b></span><input type="range" id="st-text" min="0.9" max="1.6" step="0.1" value="${S.textScale}" aria-valuetext="${Math.round(S.textScale * 100)}%"></label>
         <label class="field check switch"><input type="checkbox" role="switch" id="st-calm" ${S.calm ? 'checked' : ''}><span>${t('reduceMotion')}</span></label>
@@ -2452,7 +2457,7 @@
         <div class="row2"><button class="btn primary" id="st-export">⬇ ${t('bk.export')}</button><button class="btn ghost" id="st-import">⬆ ${t('bk.import')}</button></div>
         <input type="file" id="st-impfile" accept=".json,application/json,text/plain" hidden>
         <div id="st-bk" aria-live="polite"></div>`)}
-      ${sheetSrc('about', t('about'), `<div class="center-col">${obi(72)}<p class="muted small">${t('version', { v: VERSION })}</p><p class="muted small">${t('appTagline')}</p></div><button class="btn danger" id="st-reset">${t('ui.borrarAjustes')}</button>`)}`;
+      ${sheetSrc('about', t('about'), `<div class="center-col">${obi(72)}<p class="muted small">${t('version', { v: VERSION })}</p><p class="muted small">${t('appTagline')}</p><p class="muted small">${t('real.credits')}</p></div><button class="btn danger" id="st-reset">${t('ui.borrarAjustes')}</button>`)}`;
     const re = () => keepSheet(() => VIEWS.settings());
     $('#st-back').onclick = () => go('scales');
     bindRadios($('#st-lang'), '[data-v]', (b) => { S.lang = b.dataset.v; save(); apply(); renderChrome(); re(); });
@@ -2461,6 +2466,12 @@
     $('#st-lowtop').onchange = (e) => { S.lowTop = e.target.checked; save(); prev(); };
     $('#st-a4').onchange = (e) => { S.a4 = +e.target.value; save(); apply(); re(); };
     $('#st-tips').onchange = (e) => { S.tips = e.target.checked; save(); re(); };
+    if ($('#st-real')) {
+      const st = A.Real.progress(); const box = $('#st-rs');
+      if (S.realSound && st.want.length && st.ready.length === st.want.length) { box.classList.add('done'); box.querySelector('i').style.width = '100%'; box.querySelector('span').textContent = t('real.ready'); }
+      $('#st-real').onchange = (e) => { S.realSound = e.target.checked; $('#st-realg').hidden = !S.realSound; box.hidden = !S.realSound; if (S.realSound) { box.classList.remove('done'); box.querySelector('i').style.width = '0%'; box.querySelector('span').textContent = t('real.loading', { inst: realName(realIds()[0]), p: 0 }); } save(); realSync(); };
+      bindRadios($('#st-realg'), '[data-v]', (b) => { S.realGuitar = b.dataset.v; $$('#st-realg [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); save(); realSync(); A.playMidi(52, { dur: 1.2 }); });
+    }
     $('#st-wakeon').onchange = (e) => { S.wake = e.target.checked ? 'active' : 'off'; save(); Wake.update(); re(); };
     const wa = $('#st-wakeall'); if (wa) wa.onchange = (e) => { S.wake = e.target.checked ? 'always' : 'active'; save(); Wake.update(); };
     bindRadios($('#st-enh'), '[data-v]', (b) => { S.enh = b.dataset.v; save(); apply(); re(); });
@@ -2561,8 +2572,32 @@
     draw(m);
   }
 
+  /* ---------- 2.4.4: sonido realista ----------
+     Guitarra: nailon o eléctrica limpia. Con nailon, las notas bajo Mi2 (cuerdas 7 y 8, afinaciones graves) usan la eléctrica limpia. */
+  const realIds = () => { if (S.inst === 'bass') return ['bass']; if (S.realGuitar === 'clean') return ['clean']; return Math.min(...tuning()) < 40 ? ['nylon', 'clean'] : ['nylon']; };
+  A.route = (m) => (S.inst === 'bass' ? 'bass' : S.realGuitar === 'clean' || m < 40 ? 'clean' : 'nylon');
+  let realKey = '';
+  const realSync = () => { const k = S.realSound ? realIds().join(',') : 'off'; if (k === realKey) return; realKey = k; A.Real.configure({ on: !!S.realSound, ids: realIds() }); };
+  window.OBI_REAL_SYNC = () => setTimeout(realSync, 0);
+  const realName = (id) => t(`real.inst.${id}`);
+  const realBar = document.createElement('div');
+  realBar.className = 'rs-top'; realBar.hidden = true; realBar.setAttribute('role', 'progressbar'); realBar.setAttribute('aria-valuemin', '0'); realBar.setAttribute('aria-valuemax', '100');
+  realBar.innerHTML = '<i></i><span></span>';
+  document.body.appendChild(realBar);
+  A.Real.subscribe((e) => {
+    const pct = Math.round((e.p || 0) * 100);
+    const txt = e.phase === 'error' ? t('real.error') : e.phase === 'done' || e.phase === 'idle' ? t('real.ready') : t('real.loading', { inst: realName(e.id), p: pct });
+    const inSheet = $('#st-rs');
+    if (inSheet) { inSheet.hidden = false; inSheet.querySelector('i').style.width = `${e.phase === 'idle' || e.phase === 'done' ? 100 : pct}%`; inSheet.querySelector('span').textContent = txt; inSheet.classList.toggle('done', e.phase === 'done' || e.phase === 'idle'); inSheet.setAttribute('aria-valuenow', e.phase === 'idle' ? 100 : pct); }
+    const busy = e.phase === 'load' || e.phase === 'decode';
+    realBar.hidden = !busy || !!inSheet;
+    if (busy) { realBar.querySelector('i').style.width = `${pct}%`; realBar.querySelector('span').textContent = txt; realBar.setAttribute('aria-valuenow', pct); }
+    if (e.phase === 'error') toast(t('real.error'));
+  });
+
   /* =========================== Arranque =========================== */
   apply();
+  setTimeout(realSync, 600); // si estaba activado, se carga en segundo plano; mientras tanto suena el sintetizado
   const startTab = (location.hash || '').slice(1);
   if (TABS.includes(startTab) || startTab === 'settings') S.tab = startTab;
   history.replaceState({ tab: S.tab }, '', `#${S.tab}`);

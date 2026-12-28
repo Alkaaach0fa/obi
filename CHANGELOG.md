@@ -1,5 +1,12 @@
 # Registro de cambios de OBI
 
+## 2.4.4 — 28 dic 2026 (sonido realista)
+- Ajustes → Sonido y sincronía → **Sonido realista** (apagado por defecto). Guitarra de nailon o eléctrica limpia, y bajo eléctrico, grabados de FluidR3 (Frank Wen, MIT; renderizado por Benjamin Gleitzman, CC BY 3.0). Crédito en Acerca de.
+- 3 archivos dentro de la app (`www/audio/`, 1,1 MB en total): una nota cada 2 semitonos, mono a 32 kHz; el resto se afina desde la nota más cercana (máx. ±1 semitono) y respeta la calibración A4.
+- Rango: guitarra de 8 cuerdas desde Fa♯1 y bajo de 6 cuerdas desde Si0. Con nailon, las notas bajo Mi2 suenan con la eléctrica limpia.
+- Se carga una vez por instrumento, con barra de progreso en Ajustes (y una barra delgada arriba si carga en otra pantalla). Mientras carga o si falla, suena el sintetizado. Al apagarlo se libera la memoria.
+- `scripts/sounds/build_sounds.py` rearma los archivos de sonido desde la fuente.
+
 ## 2.4.3 — 28 dic 2026 (plan de mejoras)
 1. Inglés: refuerzo positivo unificado en "Excellent / Good" en toda la app.
 2. Todos los textos de la interfaz pasan a `i18n.js` (quedaban 357 escritos dentro de `app.js`); la prueba de idioma verifica que ES y EN tengan las mismas claves.

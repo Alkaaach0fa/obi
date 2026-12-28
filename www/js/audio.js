@@ -1,4 +1,5 @@
-/* OBI 2.1 — audio: guitarra/bajo sintetizados (Karplus-Strong), metrónomo con subdivisiones avanzadas, secuencias y bordón. Todo se genera en el dispositivo. */
+/* OBI 2.4.4 — audio: guitarra/bajo sintetizados (Karplus-Strong) o, si se activa, con muestras reales (FluidR3) incluidas en la app;
+   metrónomo con subdivisiones avanzadas, secuencias y bordón. Todo funciona sin conexión. */
 window.OBI_AUDIO = (() => {
   const M = window.OBI_MUSIC;
   let ctx = null;
@@ -76,14 +77,79 @@ window.OBI_AUDIO = (() => {
     return buf;
   }
   const voices = new Set();
+
+  /* ---------- 2.4.4: sonido realista (muestras FluidR3 incluidas en la app, sin conexión) ----------
+     Un archivo por instrumento (audio/*.ogg) con una nota cada 2 semitonos en espacios fijos; se carga una sola vez
+     por instrumento y se libera al apagar la opción. Mientras carga, o si falla, suena el sintetizado. */
+  const Real = (() => {
+    let meta = null; let on = false; let want = [];
+    const packs = {}; const loading = {}; const subs = new Set();
+    const emit = (e) => subs.forEach((f) => { try { f(e); } catch (er) { /* nada */ } });
+    const getMeta = async () => { if (!meta) meta = await (await fetch('audio/sounds.json')).json(); return meta; };
+    async function load(id) {
+      if (packs[id]) return packs[id];
+      if (loading[id]) return loading[id];
+      loading[id] = (async () => {
+        const m = await getMeta(); const info = m.inst[id]; ensure();
+        emit({ id, phase: 'load', p: 0 });
+        const res = await fetch(info.file);
+        const total = +res.headers.get('content-length') || info.bytes || 1;
+        let ab;
+        if (res.body && res.body.getReader) {
+          const rd = res.body.getReader(); const chunks = []; let got = 0;
+          for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; emit({ id, phase: 'load', p: Math.min(0.85, (got / total) * 0.85) }); }
+          const u = new Uint8Array(got); let o = 0; chunks.forEach((c) => { u.set(c, o); o += c.length; }); ab = u.buffer;
+        } else ab = await res.arrayBuffer();
+        emit({ id, phase: 'decode', p: 0.9 });
+        const buf = await new Promise((ok, ko) => ctx.decodeAudioData(ab, ok, ko));
+        if (!want.includes(id)) { delete loading[id]; return null; } // se apagó mientras cargaba
+        packs[id] = { buf, notes: info.notes, slot: m.slot };
+        delete loading[id];
+        emit({ id, phase: 'done', p: 1 });
+        return packs[id];
+      })();
+      try { return await loading[id]; } catch (e) { delete loading[id]; emit({ id, phase: 'error', p: 0 }); return null; }
+    }
+    // on: activado · ids: paquetes que necesita el instrumento actual (p. ej. ['nylon', 'clean'] en 8 cuerdas)
+    async function configure(o) {
+      on = !!o.on; want = on ? o.ids.slice() : [];
+      Object.keys(packs).forEach((id) => { if (!want.includes(id)) delete packs[id]; }); // libera memoria
+      for (const id of want) await load(id); // de a uno: menos memoria al mismo tiempo en teléfonos modestos
+      emit({ phase: 'idle' });
+    }
+    const ready = (id) => !!packs[id];
+    const progress = () => ({ on, want: want.slice(), ready: want.filter((id) => packs[id]), loading: Object.keys(loading) });
+    return { configure, ready, progress, subscribe: (f) => { subs.add(f); return () => subs.delete(f); }, get on() { return on; }, packs};
+  })();
+  let route = null; // (midi) => id del paquete a usar, o null para sintetizado; la define la app
+  function samplePluck(pk, midi, t, vel, dur) {
+    let k = 0; let best = 99;
+    pk.notes.forEach((n, i) => { const d = Math.abs(n - midi); if (d < best) { best = d; k = i; } });
+    if (best > 1.5) return null; // fuera de rango: sintetizado
+    const src = ctx.createBufferSource();
+    src.buffer = pk.buf;
+    const rate = 2 ** ((midi - pk.notes[k]) / 12) * (M.a4 / 440);
+    src.playbackRate.value = rate;
+    const g = ctx.createGain();
+    const play = Math.min(dur, (pk.slot - 0.25) / rate);
+    g.gain.setValueAtTime(vel, t);
+    g.gain.setValueAtTime(vel, t + Math.max(0.02, play - 0.12));
+    g.gain.linearRampToValueAtTime(0, t + play);
+    src.connect(g).connect(synthBus);
+    src.start(t, k * pk.slot, play * rate + 0.02);
+    voices.add(src);
+    src.onended = () => { voices.delete(src); try { g.disconnect(); } catch (e) { /* ya desconectado */ } };
+    return src;
+  }
   function pluck(midi, when, opts = {}) {
     ensure();
     const t = Math.max(when ?? ctx.currentTime, ctx.currentTime);
+    const vel = opts.vel ?? 0.8;
+    const dur = opts.dur ?? 1.6;
+    if (Real.on && route) { const id = route(midi); const pk = id && Real.packs[id]; if (pk) { const v = samplePluck(pk, midi, t, vel * 1.15, dur); if (v) return v; } }
     const src = ctx.createBufferSource();
     src.buffer = ksBuffer(midi);
     const g = ctx.createGain();
-    const vel = opts.vel ?? 0.8;
-    const dur = opts.dur ?? 1.6;
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vel, t + 0.004);
     g.gain.setValueAtTime(vel, t + Math.max(0.01, dur - 0.08));
@@ -389,6 +455,7 @@ window.OBI_AUDIO = (() => {
   function stopAll() { Metro.stop(); Seq.stop(); droneStop(); stopVoices(); refStop(); }
 
   return {
+    Real, set route(fn) { route = fn; },
     ensure, setSession, at, clearQueue, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
     get ctx() { return ctx; }, get droneOn() { return !!drone; }, get held() { return held ? held.midi : null; },
     outLatency, set userLagMs(v) { userLagMs = +v || 0; }, get userLagMs() { return userLagMs; },

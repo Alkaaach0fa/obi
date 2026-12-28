@@ -30,6 +30,12 @@ for (const lang of ['es', 'en']) {
   await go("OBI.S.circle.tab='thirds'; OBI.go('circles')");
   for (const tab of ['int', 'ear', 'read', 'pocket']) await go(`OBI.S.pr.tab='${tab}'; OBI.go('practice')`);
   for (const im of ['ref', 'det', 'quiz']) await go(`OBI.S.pr.tab='int'; OBI.S.pr.im='${im}'; OBI.go('practice')`);
+  // sonido realista: activar, esperar la carga y tocar una nota con muestras
+  await go("OBI.S.realSound=true; localStorage.setItem('obi.v2', JSON.stringify(OBI.S)); OBI.go('scales')");
+  await page.waitForTimeout(2500);
+  const ok = await page.evaluate(() => OBI_AUDIO.Real.progress().ready.length > 0 && OBI_AUDIO.playMidi(64, { dur: 0.3 }).buffer.duration > 10);
+  if (!ok) errors.push(`[${lang}] el sonido realista no cargó`);
+  await go("OBI.S.realSound=false; localStorage.setItem('obi.v2', JSON.stringify(OBI.S))");
   // abrir un tip y la hoja de favoritos
   await go("OBI.go('scales')");
   const tip = await page.$('[data-tip]'); if (tip) { await tip.click(); await page.waitForTimeout(200); await page.keyboard.press('Escape'); steps++; }

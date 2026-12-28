@@ -844,6 +844,18 @@ window.OBI_I18N = (() => {
     bk: { title: 'Data backup', hint: 'Save your settings, stats and favorites. Do it before uninstalling or switching phones.', export: 'Export', import: 'Import', copyHint: 'The backup was copied. Paste it into a note or send it to yourself; you can also copy it from here:', copy: 'Copy backup', copied: 'Backup copied', copyFail: 'Couldn’t copy: select the text and copy it', importHint: 'Paste the backup text here or pick the .json file.', file: 'Pick a file', restore: 'Restore', invalid: 'That text isn’t an OBI backup', confirmTitle: 'Restore this backup?', confirmBody: 'OBI {v} backup ({d}). It replaces your current settings, stats and favorites.', confirmOk: 'Yes, restore' },
     fav2: { up: 'Move up', down: 'Move down', posN: 'position {n}' },
   });
+  Object.assign(S.es, {
+    real: { title: 'Sonido realista', switch: 'Usar sonido realista (guitarra y bajo grabados)', guitar: 'Sonido de guitarra', inst: { nylon: 'Nailon', clean: 'Eléctrica limpia', bass: 'Bajo eléctrico' },
+      loading: 'Cargando {inst}… {p} %', ready: 'Sonido realista listo', error: 'No se pudo cargar el sonido realista: sigue el sintetizado',
+      help: 'Viene dentro de la app (≈ 1 MB), funciona sin conexión y se carga una vez por instrumento; después cada nota suena al instante. Con nailon, las notas más graves de 7 y 8 cuerdas suenan con la eléctrica limpia. Mientras carga, suena el sintetizado.',
+      credits: 'Sonido realista: FluidR3 de Frank Wen (licencia MIT), renderizado por Benjamin Gleitzman (CC BY 3.0).' },
+  });
+  Object.assign(S.en, {
+    real: { title: 'Realistic sound', switch: 'Use realistic sound (recorded guitar and bass)', guitar: 'Guitar sound', inst: { nylon: 'Nylon', clean: 'Clean electric', bass: 'Electric bass' },
+      loading: 'Loading {inst}… {p}%', ready: 'Realistic sound ready', error: 'Couldn’t load the realistic sound: the synth keeps playing',
+      help: 'It ships inside the app (≈ 1 MB), works offline and loads once per instrument; after that every note plays instantly. With nylon, the lowest notes on 7- and 8-string guitars use the clean electric. The synth plays while it loads.',
+      credits: 'Realistic sound: FluidR3 by Frank Wen (MIT license), rendered by Benjamin Gleitzman (CC BY 3.0).' },
+  });
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {
