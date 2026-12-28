@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: OBI ${{ env.OBI_VER }} — sonido realista opcional (Ajustes → Sonido y sincronía): guitarra de nailon o eléctrica limpia y bajo eléctrico grabados (FluidR3), sin conexión, con barra de carga. Incluye todo lo de la 2.4.3 (compilación más liviana, respaldo de datos, tips nuevos). Si tienes una versión anterior a la 2.4.3, desinstálala una vez antes de instalar esta.
+          body: "OBI ${{ env.OBI_VER }} — sonido realista opcional (Ajustes → Sonido y sincronía): guitarra de nailon o eléctrica limpia y bajo eléctrico grabados (FluidR3), sin conexión, con barra de carga. Incluye todo lo de la 2.4.3 (compilación más liviana, respaldo de datos, tips nuevos). Si tienes una versión anterior a la 2.4.3, desinstálala una vez antes de instalar esta."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)
@@ -92,7 +92,7 @@ jobs:
         with:
           tag_name: v${{ env.OBI_VER }}
           name: OBI ${{ env.OBI_VER }}
-          body: Respaldo de OBI ${{ env.OBI_VER }}. El código queda en la etiqueta v${{ env.OBI_VER }} y el APK va adjunto.
+          body: "Respaldo de OBI ${{ env.OBI_VER }}. El código queda en la etiqueta v${{ env.OBI_VER }} y el APK va adjunto."
           files: OBI.apk
           make_latest: false
 
