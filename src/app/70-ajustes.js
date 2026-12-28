@@ -1,5 +1,5 @@
   /* =========================== Ajustes =========================== */
-  const THEMES = ['amp', 'vapor', 'metal', 'paper', 'salvia', 'lavanda', 'rosa', 'melocoton', 'lakers', 'celtics', 'bulls', 'warriors', 'y2k', 'steampunk', 'retro', 'bit8', 'hcDark', 'hcLight'];
+  const THEMES = ['amp', 'vapor', 'metal', 'paper', 'salvia', 'lavanda', 'rosa', 'celeste', 'lakers', 'celtics', 'bulls', 'warriors', 'y2k', 'steampunk', 'retro', 'bit8', 'hcDark', 'hcLight'];
   VIEWS.settings = () => {
     const wakeLbl = { off: t('wakeOff'), active: t('wakeActive'), always: t('wakeAlways') }[S.wake];
     const row = (key, ic, label, value, cls = '', extra = '') => `<button class="set-row ${cls}" data-open-sheet="${key}" aria-haspopup="dialog"><span class="sr-ic" aria-hidden="true">${ic}</span><span class="sr-txt"><b>${label}</b><small>${esc(value)}</small></span>${extra}<span class="caret" aria-hidden="true">›</span></button>`;
@@ -9,7 +9,7 @@
         ${row('look', '🎨', t('appearance'), `${t('wood')}: ${t(`woods.${S.wood}`)}`, '', `<span class="sw mini" data-theme="${S.theme}" aria-hidden="true"><i></i><i></i><i></i></span>`)}
         ${row('hand', '✋', t('handNeck'), `${S.lefty ? t('leftHanded') : t('rightHanded')} · ${S.frets} ${t('frets').toLowerCase()}`)}
         ${row('inst', isBass() ? '🎵' : '🎸', t('instrument'), `${nStrings()} · ${tuningName()} · ${tuningText()}`)}
-        ${row('sound', '🔊', t('soundSync'), `A4 = ${S.a4} Hz · ${S.latency} ms${S.realSound ? ` · ${t('real.title')}` : ''}`)}
+        ${row('sound', '🔊', t('soundSync'), `A4 = ${S.a4} Hz · ${S.latency} ms${S.realSound ? '' : ` · ${t('real.basicShort')}`}`)}
         <div class="set-row toggle-row"><span class="sr-ic" aria-hidden="true">💡</span><label class="sr-txt" for="st-tips"><b>${t('tipsSetting')}</b><small>${t('tipsSettingSub')}</small></label><input type="checkbox" role="switch" class="switch-in" id="st-tips" ${S.tips !== false ? 'checked' : ''}></div>
         <div class="set-row toggle-row"><span class="sr-ic" aria-hidden="true">🔆</span><label class="sr-txt" for="st-wakeon"><b>${t('wakeLock')}</b><small>${t('ui.mientrasUsasElMetronomoEl')}</small></label><input type="checkbox" role="switch" class="switch-in" id="st-wakeon" ${S.wake !== 'off' ? 'checked' : ''}></div>
         ${S.wake !== 'off' ? `<div class="set-row toggle-row sub"><span class="sr-ic" aria-hidden="true"></span><label class="sr-txt" for="st-wakeall"><b>${t('ui.tambienEnElRestoDe')}</b><small>${t('ui.usaMasBateria')}</small></label><input type="checkbox" role="switch" class="switch-in" id="st-wakeall" ${S.wake === 'always' ? 'checked' : ''}></div>` : ''}
@@ -43,7 +43,9 @@
         <label class="field"><span>${t('latencyComp')}: <b id="st-latv">${S.latency} ms</b></span><input type="range" id="st-lat" min="0" max="400" step="10" value="${S.latency}" aria-valuetext="${S.latency} ms"></label>
         <p class="muted small">${t('latencyHelp')}</p>
         <h3 class="lbl">${t('real.title')}</h3>
-        <label class="field check switch"><input type="checkbox" role="switch" id="st-real" ${S.realSound ? 'checked' : ''}><span>${t('real.switch')}</span></label>
+        <p class="small">${t('real.intro')}</p>
+        <label class="field check switch"><input type="checkbox" role="switch" id="st-real" ${S.realSound ? '' : 'checked'} aria-describedby="st-basic-h"><span>${t('real.basic')}</span></label>
+        <p class="muted small" id="st-basic-h">${t('real.basicHint')}</p>
         <div id="st-realg" ${S.realSound ? '' : 'hidden'}>${S.inst === 'bass' ? `<p class="small">🎵 ${t('real.bassOnly')}</p>` : `<p class="lbl small">${t('real.guitar')}</p>${seg([['nylon', t('real.inst.nylon')], ['clean', t('real.inst.clean')]], S.realGuitar === 'clean' ? 'clean' : 'nylon', t('real.guitar'))}`}</div>
         <div class="rs-bar" id="st-rs" role="progressbar" aria-valuemin="0" aria-valuemax="100" ${S.realSound ? '' : 'hidden'}><i></i><span></span></div>
         <p class="muted small">${t('real.help')}</p>`)}
@@ -71,7 +73,7 @@
     if ($('#st-real')) {
       const st = A.Real.progress(); const box = $('#st-rs');
       if (S.realSound && st.want.length && st.ready.length === st.want.length) { box.classList.add('done'); box.querySelector('i').style.width = '100%'; box.querySelector('span').textContent = t('real.ready'); }
-      $('#st-real').onchange = (e) => { S.realSound = e.target.checked; $('#st-realg').hidden = !S.realSound; box.hidden = !S.realSound; if (S.realSound) { box.classList.remove('done'); box.querySelector('i').style.width = '0%'; box.querySelector('span').textContent = t('real.loading', { inst: realName(realIds()[0]), p: 0 }); } save(); realSync(); };
+      $('#st-real').onchange = (e) => { S.realSound = !e.target.checked; $('#st-realg').hidden = !S.realSound; box.hidden = !S.realSound; if (S.realSound) { box.classList.remove('done'); box.querySelector('i').style.width = '0%'; box.querySelector('span').textContent = t('real.loading', { inst: realName(realIds()[0]), p: 0 }); } save(); realSync(); };
       bindRadios($('#st-realg'), '[data-v]', (b) => { S.realGuitar = b.dataset.v; $$('#st-realg [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); save(); realSync(); A.playMidi(52, { dur: 1.2 }); });
     }
     $('#st-wakeon').onchange = (e) => { S.wake = e.target.checked ? 'active' : 'off'; save(); Wake.update(); re(); };

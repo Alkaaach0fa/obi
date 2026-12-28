@@ -752,12 +752,12 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
   --mkNote: #ffffff; --mkNoteInk: #2a1520; --mkRootInk: #ffffff; --mkStroke: #2a1520; --mkSw: 2;
   --bgimg: none; color-scheme: light;
 }
-[data-theme="melocoton"] {
-  --bg: #ffdab9; --surface: #fff6ee; --surface2: #ffe8d3; --ink: #2b1a0e; --ink2: #45291a; --muted: #6b4a32; --line: #e9be98;
-  --acc: #8f3d0c; --accInk: #ffffff; --acc2: #2f5d73; --ok: #1d6a3a; --bad: #a51d33; --focus: #1c4f9c;
-  --okInk: #ffffff; --badInk: #ffffff; --lineStrong: #99795e;
-  --bw: 1px; --r: 16px; --shadow: 0 1px 2px rgba(40,20,28,.08), 0 3px 0 rgba(40,20,28,.05); --glow: none;
-  --mkNote: #ffffff; --mkNoteInk: #2b1a0e; --mkRootInk: #ffffff; --mkStroke: #2b1a0e; --mkSw: 2;
+[data-theme="celeste"] {
+  --bg: #d6ecfa; --surface: #f5fbff; --surface2: #e2f1fc; --ink: #0e2233; --ink2: #1b3950; --muted: #3c5a71; --line: #a6cbe5;
+  --acc: #0b5a8a; --accInk: #ffffff; --acc2: #7a3d8a; --ok: #1d6a3a; --bad: #a51d33; --focus: #9a3412;
+  --okInk: #ffffff; --badInk: #ffffff; --lineStrong: #64849c;
+  --bw: 1px; --r: 16px; --shadow: 0 1px 2px rgba(14,34,51,.08), 0 3px 0 rgba(14,34,51,.05); --glow: none;
+  --mkNote: #ffffff; --mkNoteInk: #0e2233; --mkRootInk: #ffffff; --mkStroke: #0e2233; --mkSw: 2;
   --bgimg: none; color-scheme: light;
 }
 /* =================== OBI 2.4.6 =================== */
@@ -780,3 +780,17 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .maker { margin: .8rem 0 .2rem; display: grid; justify-items: center; gap: .3rem; }
 .maker img { width: 150px; height: auto; border-radius: 12px; background: #fbf6ee; padding: 6px; box-shadow: var(--shadow); image-rendering: auto; }
 .maker p { margin: 0; }
+/* =================== OBI 0.2.4.7 =================== */
+/* Estilos de las escalas: etiquetas buscables (no forman parte del nombre) */
+.sty-chips { margin-bottom: .4rem; }
+.sty-chips .chip { min-height: 40px; padding: .4rem .75rem; }
+.sty-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .1rem 0 .6rem; }
+.sty-tag { min-height: 32px; padding: .2rem .65rem; border-radius: 99px; border: var(--bw) solid var(--line); background: var(--surface2); color: var(--ink2); font-weight: 700; font-size: .78rem; cursor: pointer; }
+.sty-tag:hover { border-color: var(--acc); }
+.results li .sty-line { display: block; font-size: .75rem; margin-top: .1rem; }
+/* Hoja de intervalos de la escala */
+.iv-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin: .4rem 0 .6rem; }
+.iv-table th, .iv-table td { padding: .4rem .3rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.iv-table thead th { font-size: .72rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.iv-table td.num { text-align: center; font-variant-numeric: tabular-nums; }
+.iv-table tbody tr:first-child th, .iv-table tbody tr:first-child td { color: var(--acc); }

@@ -48,7 +48,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run smoke
       - name: Versión
-        run: echo "OBI_VER=$(node -p "require('./package.json').version")" >> $GITHUB_ENV
+        run: echo "OBI_VER=$(node -p "require('./package.json').obiVersion")" >> $GITHUB_ENV
       - name: Minificar JS y CSS para el APK (el repositorio queda legible)
         run: npm run minify
       - name: Crear proyecto Android
@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — sonido realista opcional (Ajustes → Sonido y sincronía): guitarra de nailon o eléctrica limpia y bajo eléctrico grabados (FluidR3), sin conexión, con barra de carga. Incluye todo lo de la 2.4.3 (compilación más liviana, respaldo de datos, tips nuevos). Si tienes una versión anterior a la 2.4.3, desinstálala una vez antes de instalar esta."
+          body: "OBI ${{ env.OBI_VER }} — 103 escalas con búsqueda por estilo (rock, blues, metal, jazz…), hoja de intervalos de la escala, sonido realista por defecto (modo básico para teléfonos antiguos), tema Celeste pastel y números de trastes más legibles. Si tu versión instalada se firmó con otra clave, desinstálala una vez antes de instalar esta."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

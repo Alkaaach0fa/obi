@@ -1,4 +1,4 @@
-/* OBI 2.4.6 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.7 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '2.4.6';
+  const VERSION = '0.2.4.7';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19,12 +19,12 @@
      Todas las preferencias (idioma, notación, enarmonía, formato de menores, tema, mano, afinación,
      A4, estabilidad del afinador…) y las métricas de práctica viven aquí. Versión del esquema: S.v.
      migrate() lleva cualquier versión anterior (2.0 → 2.3 = v3) a la actual (2.4 = v4) sin perder datos. */
-  const SCHEMA = 5;
+  const SCHEMA = 6;
   const DEF = {
     v: SCHEMA, onboarded: false, lang: 'es', notation: 'lat',
     enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
     theme: 'amp', wood: 'rosewood', textScale: 1, calm: false, frets: 15, inst: 'guitar', tuningId: 'std6', custom: null, favTunings: [],
-    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', realSound: false, realGuitar: 'nylon',
+    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', realSound: true, realGuitar: 'nylon',
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
@@ -60,6 +60,8 @@
       const old = (r.pr.rd && r.pr.rd.pos) || {};
       Object.entries(old).forEach(([k, v]) => { r.pr.stats.pos[`any:${k}`] = { n: v.n || 0, ok: v.ok || 0, t: (v.t || []).slice(-10), last: 0 }; });
     }
+    // v5 → v6 (0.2.4.7): sonido realista por defecto (el básico queda para equipos antiguos); Melocotón → Celeste pastel
+    if (from < 6) { r.realSound = true; if (r.theme === 'melocoton') r.theme = 'celeste'; }
     const out = deepMerge(DEF, r);
     out.v = SCHEMA;
     return out;
@@ -107,7 +109,7 @@
   };
 
   // color de la barra del sistema por tema (evita leer estilos calculados al cambiar de tema)
-  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8', 'rosa': '#ffd1dc', 'melocoton': '#ffdab9'};
+  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8', 'rosa': '#ffd1dc', 'celeste': '#d6ecfa'};
   function apply() {
     I.setLang(S.lang);
     M.setNotation(S.notation);

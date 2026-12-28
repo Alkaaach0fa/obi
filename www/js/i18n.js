@@ -56,7 +56,7 @@ window.OBI_I18N = (() => {
       reduceMotion: 'Reducir animaciones', frets: 'Trastes visibles', accessibility: 'Accesibilidad', appearance: 'Apariencia', about: 'Acerca de',
       a11yTxt: 'OBI sigue las pautas WCAG 2.2: contraste AA (AAA en los temas de alto contraste), formas además de colores, navegación con teclado y lectores de pantalla.',
       resetAll: 'Borrar ajustes', resetConfirm: '¿Borrar todos los ajustes?', yes: 'Sí, borrar', cancel: 'Cancelar', version: 'OBI {v}',
-      themes: { amp: 'Ampli (naranjo)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Papel (claro)', salvia: 'Salvia (menta suave)', lavanda: 'Lavanda (niebla fría)', rosa: 'Rosa pastel', melocoton: 'Melocotón', lakers: 'Amatista y oro', celtics: 'Verde bosque', bulls: 'Carbón y rojo', warriors: 'Índigo y latón', y2k: 'Y2K (años 2000)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'Alto contraste oscuro', hcLight: 'Alto contraste claro' },
+      themes: { amp: 'Ampli (naranjo)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Papel (claro)', salvia: 'Salvia (menta suave)', lavanda: 'Lavanda (niebla fría)', rosa: 'Rosa pastel', celeste: 'Celeste pastel', lakers: 'Amatista y oro', celtics: 'Verde bosque', bulls: 'Carbón y rojo', warriors: 'Índigo y latón', y2k: 'Y2K (años 2000)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'Alto contraste oscuro', hcLight: 'Alto contraste claro' },
       woods: { maple: 'Arce', roasted: 'Arce tostado', mahogany: 'Caoba', rosewood: 'Palo rosa (Brasil)', indian: 'Palosanto de la India', ebony: 'Ébano', pauferro: 'Pau ferro', wenge: 'Wengué' },
       tempo: { largo: 'Largo', adagio: 'Adagio', andante: 'Andante', moderato: 'Moderato', allegro: 'Allegro', presto: 'Presto' },
       updated: 'OBI se actualizó',
@@ -141,7 +141,7 @@ window.OBI_I18N = (() => {
       reduceMotion: 'Reduce motion', frets: 'Visible frets', accessibility: 'Accessibility', appearance: 'Appearance', about: 'About',
       a11yTxt: 'OBI follows WCAG 2.2: AA contrast (AAA in high-contrast themes), shapes as well as colors, keyboard and screen reader support.',
       resetAll: 'Reset settings', resetConfirm: 'Reset all settings?', yes: 'Yes, reset', cancel: 'Cancel', version: 'OBI {v}',
-      themes: { amp: 'Amp (orange)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Paper (light)', salvia: 'Sage (soft mint)', lavanda: 'Lavender (cool mist)', rosa: 'Pastel pink', melocoton: 'Peach', lakers: 'Amethyst & gold', celtics: 'Forest green', bulls: 'Charcoal & red', warriors: 'Indigo & brass', y2k: 'Y2K (2000s)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'High contrast dark', hcLight: 'High contrast light' },
+      themes: { amp: 'Amp (orange)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Paper (light)', salvia: 'Sage (soft mint)', lavanda: 'Lavender (cool mist)', rosa: 'Pastel pink', celeste: 'Pastel sky blue', lakers: 'Amethyst & gold', celtics: 'Forest green', bulls: 'Charcoal & red', warriors: 'Indigo & brass', y2k: 'Y2K (2000s)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'High contrast dark', hcLight: 'High contrast light' },
       woods: { maple: 'Maple', roasted: 'Roasted maple', mahogany: 'Mahogany', rosewood: 'Brazilian rosewood', indian: 'Indian rosewood', ebony: 'Ebony', pauferro: 'Pau ferro', wenge: 'Wenge' },
       tempo: { largo: 'Largo', adagio: 'Adagio', andante: 'Andante', moderato: 'Moderato', allegro: 'Allegro', presto: 'Presto' },
       updated: 'OBI was updated',
@@ -733,13 +733,21 @@ window.OBI_I18N = (() => {
   Object.assign(S.es, {
     real: { bassOnly: 'Con el bajo seleccionado suena el bajo eléctrico. Para elegir entre nailon y eléctrica limpia, cambia el instrumento a guitarra.', title: 'Sonido realista', switch: 'Usar sonido realista (guitarra y bajo grabados)', guitar: 'Sonido de guitarra', inst: { nylon: 'Nailon', clean: 'Eléctrica limpia', bass: 'Bajo eléctrico' },
       loading: 'Cargando {inst}… {p} %', ready: 'Sonido realista listo', error: 'No se pudo cargar el sonido realista: sigue el sintetizado',
-      help: 'Viene dentro de la app (≈ 1 MB), funciona sin conexión y se carga una vez por instrumento; después cada nota suena al instante. Con nailon, las notas más graves de 7 y 8 cuerdas suenan con la eléctrica limpia. Mientras carga, suena el sintetizado.',
+      intro: 'OBI suena con guitarra y bajo grabados: nailon o eléctrica limpia, y bajo eléctrico.',
+      basic: 'Modo de sonido básico',
+      basicHint: 'Cambia a un sonido sintetizado, más liviano. Úsalo en teléfonos antiguos o con limitaciones técnicas, si la app se pone lenta o el sonido se corta.',
+      basicShort: 'sonido básico',
+      help: 'El sonido grabado viene dentro de la app (≈ 1 MB), funciona sin conexión y se carga una vez por instrumento; después cada nota suena al instante. Con nailon, las notas más graves de 7 y 8 cuerdas suenan con la eléctrica limpia. Mientras carga, suena el sintetizado.',
       credits: 'Sonido realista: FluidR3 de Frank Wen (licencia MIT), renderizado por Benjamin Gleitzman (CC BY 3.0).' },
   });
   Object.assign(S.en, {
     real: { bassOnly: 'With the bass selected, the electric bass plays. To choose between nylon and clean electric, switch the instrument to guitar.', title: 'Realistic sound', switch: 'Use realistic sound (recorded guitar and bass)', guitar: 'Guitar sound', inst: { nylon: 'Nylon', clean: 'Clean electric', bass: 'Electric bass' },
       loading: 'Loading {inst}… {p}%', ready: 'Realistic sound ready', error: 'Couldn’t load the realistic sound: the synth keeps playing',
-      help: 'It ships inside the app (≈ 1 MB), works offline and loads once per instrument; after that every note plays instantly. With nylon, the lowest notes on 7- and 8-string guitars use the clean electric. The synth plays while it loads.',
+      intro: 'OBI plays recorded guitar and bass: nylon or clean electric, and electric bass.',
+      basic: 'Basic sound mode',
+      basicHint: 'Switches to a lighter synthesized sound. Use it on older phones or devices with technical limits, if the app gets slow or the sound cuts out.',
+      basicShort: 'basic sound',
+      help: 'The recorded sound ships inside the app (≈ 1 MB), works offline and loads once per instrument; after that every note plays instantly. With nylon, the lowest notes on 7- and 8-string guitars use the clean electric. The synth plays while it loads.',
       credits: 'Realistic sound: FluidR3 by Frank Wen (MIT license), rendered by Benjamin Gleitzman (CC BY 3.0).' },
   });
   Object.assign(S.es, { exitAgain: 'Vuelve a presionar Atrás para salir', exitTitle: '¿Cerrar OBI?', exitBody: 'Tus ajustes y tu progreso quedan guardados.', exitNo: 'Seguir en OBI', exitYes: 'Cerrar' });
@@ -1007,6 +1015,9 @@ window.OBI_I18N = (() => {
   };
   Object.assign(S.es, { maker: 'OBI es una app desarrollada por <b>OBIsoft Creations</b>.', makerAlt: 'Logo de OBIsoft Creations: un gato siamés de ojos azules sobre el nombre' });
   Object.assign(S.en, { maker: 'OBI is an app developed by <b>OBIsoft Creations</b>.', makerAlt: 'OBIsoft Creations logo: a blue-eyed Siamese cat resting on the name' });
+  // 0.2.4.7: estilos en el buscador de escalas y hoja de intervalos de la escala
+  Object.assign(S.es.ui2, { byStyle: 'Buscar por estilo', styles: 'Estilos', searchStyle: 'Buscar escalas de', scaleIvTitle: 'Intervalos de la escala', ivDeg: 'Grado', ivName: 'Intervalo', ivSemi: 'Semitonos', ivStep: 'Paso', ivRoot: 'Tónica', ivStepHint: 'Semitonos: distancia desde la tónica. Paso: distancia hasta la nota siguiente (S = semitono, T = tono).', practiceIvs: 'Practicar intervalos' });
+  Object.assign(S.en.ui2, { byStyle: 'Search by style', styles: 'Styles', searchStyle: 'Find scales for', scaleIvTitle: 'Scale intervals', ivDeg: 'Degree', ivName: 'Interval', ivSemi: 'Semitones', ivStep: 'Step', ivRoot: 'Root', ivStepHint: 'Semitones: distance from the root. Step: distance to the next note (H = half step, W = whole step).', practiceIvs: 'Practice intervals' });
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

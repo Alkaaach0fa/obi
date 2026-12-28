@@ -1,5 +1,19 @@
 # Registro de cambios de OBI
 
+Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
+
+## 0.2.4.7 — 28 dic 2026
+- Escalas: 103 en total (18 nuevas). Pentatónicas: menor ♭5, Hamsadhwani, Kalavati, Hindol y Okinawa. Hexatónicas: Istriana y Prometeo napolitana. Blues menor con 9.ª. Argelina (8 notas). Nuevos grupos completos "Napolitana mayor y sus modos" y "Napolitana menor y sus modos".
+- Nuevo grupo "Blues" (blues menor, mayor, menor con 9.ª y compuesta).
+- "Pelog (aprox.)" pasa a llamarse "Pentatónica frigia": la afinación del gamelán no existe en un mástil con trastes; las notas sí. "Menor melódica (jazz)" pasa a "Menor melódica".
+- Búsqueda por estilo: rock, blues, metal, jazz, funk, pop, country, fusión, neoclásico, flamenco, Medio Oriente, Asia oriental, India, folk, cine y ambiente, y clásica. Los estilos no forman parte del nombre: aparecen como botones en "Elegir escala", como etiquetas bajo cada escala y en cada resultado; primero salen las escalas de uso común.
+- Nombres alternativos en el buscador: Hijaz, Hijaz Kar, Nahawand, Kurd, Nikriz, Nawa Athar, Ajam, Yaman, Kalyan, Kirwani, Charukesi, Bhairavi, Malkauns, Shivranjani y Barry Harris (6.ª disminuida).
+- Botón "Intervalos" en Escalas: ahora abre los intervalos de la escala (nota, grado, nombre del intervalo, semitonos y paso a la nota siguiente), con "Tocar escala" y un acceso a "Practicar intervalos".
+- Mástil: los números de los trastes van más abajo y ya no quedan tapados por los rombos o círculos de la cuerda grave. Los 24 trastes funcionan en todas las pantallas (Ajustes → Mano y mástil).
+- Tema Melocotón eliminado (se parecía demasiado a Retro 70s); nuevo tema Celeste pastel con contraste ≥ 6:1 en textos. Quien tenía Melocotón pasa a Celeste pastel.
+- Sonido realista activado por defecto, también al actualizar. En Ajustes → Sonido y sincronía, "Modo de sonido básico" cambia al sintetizado para teléfonos antiguos o con limitaciones técnicas.
+- Android: versionCode 20407 (sigue a la 2.4.6), versionName 0.2.4.7.
+
 ## 2.4.6 — 28 dic 2026
 - Escalas: las notas se iluminan al mismo tiempo que suenan. Las luces se guían por el instante que realmente se oye (getOutputTimestamp), que en Android incluye la latencia real; además, cada muestra del sonido realista empieza en su ataque (se quitó hasta 55 ms de silencio inicial).
 - Teléfono en horizontal: la barra lateral muestra solo iconos (con el nombre al mantener presionado y para lectores de pantalla).

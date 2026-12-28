@@ -117,7 +117,7 @@ window.OBI_MUSIC = (() => {
       ['pmin', 'Pentatónica menor', 'Minor pentatonic', [0, 3, 5, 7, 10], 'rock blues solo caja'],
       ['pmaj', 'Pentatónica mayor', 'Major pentatonic', [0, 2, 4, 7, 9], 'country gong'],
       ['egypt', 'Egipcia (suspendida)', 'Egyptian (suspended)', [0, 2, 5, 7, 10], 'shang suspended pentatonic'],
-      ['manGong', 'Man gong (blues mayor penta)', 'Man gong', [0, 3, 5, 8, 10], 'yu'],
+      ['manGong', 'Man gong (blues mayor penta)', 'Man gong', [0, 3, 5, 8, 10], 'yu malkauns'],
       ['ritusen', 'Ritusen (Yo)', 'Ritusen (Yo)', [0, 2, 5, 7, 9], 'yo japonesa zhi'],
       ['domPent', 'Pentatónica dominante', 'Dominant pentatonic', [0, 2, 4, 7, 10], 'mixolidia penta'],
       ['m6Pent', 'Pentatónica menor 6', 'Minor 6 pentatonic', [0, 3, 5, 7, 9], 'dorica penta'],
@@ -125,44 +125,55 @@ window.OBI_MUSIC = (() => {
       ['hirajoshi', 'Hirajoshi', 'Hirajoshi', [0, 2, 3, 7, 8], 'japonesa japanese'],
       ['insen', 'In sen', 'In sen', [0, 1, 5, 7, 10], 'japonesa japanese'],
       ['iwato', 'Iwato', 'Iwato', [0, 1, 5, 6, 10], 'japonesa japanese'],
-      ['kumoi', 'Kumoi', 'Kumoi', [0, 2, 3, 7, 9], 'japonesa japanese akebono'],
-      ['pelog', 'Pelog (aprox.)', 'Pelog (approx.)', [0, 1, 3, 7, 8], 'balinesa gamelan'],
+      ['kumoi', 'Kumoi', 'Kumoi', [0, 2, 3, 7, 9], 'japonesa japanese akebono shivranjani'],
+      ['pelog', 'Pentatónica frigia', 'Phrygian pentatonic', [0, 1, 3, 7, 8], 'pelog frigio phrygian penta'],
       ['chinese', 'China', 'Chinese', [0, 4, 6, 7, 11], 'lidia penta'],
+      ['pminB5', 'Pentatónica menor ♭5', 'Minor ♭5 pentatonic', [0, 3, 5, 6, 10], 'locria penta locrian pentatonic b5'],
+      ['hamsadhwani', 'Hamsadhwani (raga)', 'Hamsadhwani (raga)', [0, 2, 4, 7, 11], 'india indian pentatonica mayor 7 major 7 pentatonic'],
+      ['kalavati', 'Kalavati (raga)', 'Kalavati (raga)', [0, 4, 7, 9, 10], 'india indian'],
+      ['hindol', 'Hindol (raga)', 'Hindol (raga)', [0, 4, 6, 9, 11], 'india indian lidia'],
+      ['okinawa', 'Okinawa (Ryūkyū)', 'Okinawa (Ryūkyū)', [0, 4, 5, 7, 11], 'ryukyu japonesa japanese'],
     ]),
     G('hexa', 'Hexatónicas', 'Hexatonic', [
-      ['blues', 'Blues menor', 'Minor blues', [0, 3, 5, 6, 7, 10], 'blue note b5'],
-      ['bluesM', 'Blues mayor', 'Major blues', [0, 2, 3, 4, 7, 9], ''],
       ['whole', 'Tonos enteros', 'Whole tone', [0, 2, 4, 6, 8, 10], 'simetrica symmetric'],
       ['augmented', 'Aumentada', 'Augmented', [0, 3, 4, 7, 8, 11], 'simetrica symmetric'],
       ['prometheus', 'Prometeo', 'Prometheus', [0, 2, 4, 6, 9, 10], 'scriabin mistica'],
       ['tritone', 'Tritono', 'Tritone', [0, 1, 4, 6, 7, 10], 'petrushka simetrica'],
       ['majHex', 'Hexatónica mayor', 'Major hexatonic', [0, 2, 4, 5, 7, 9], ''],
       ['minHex', 'Hexatónica menor', 'Minor hexatonic', [0, 2, 3, 5, 7, 10], ''],
+      ['istrian', 'Istriana', 'Istrian', [0, 1, 3, 4, 6, 7], 'istria croata croatian'],
+      ['prometheusNeap', 'Prometeo napolitana', 'Neapolitan Prometheus', [0, 1, 4, 6, 9, 10], 'scriabin mistica'],
+    ]),
+    G('blues', 'Blues', 'Blues', [
+      ['blues', 'Blues menor', 'Minor blues', [0, 3, 5, 6, 7, 10], 'blue note b5'],
+      ['bluesM', 'Blues mayor', 'Major blues', [0, 2, 3, 4, 7, 9], ''],
+      ['bluesMin9', 'Blues menor con 9.ª', 'Minor blues with 9th', [0, 2, 3, 5, 6, 7, 10], 'blues 7 notas heptatonica'],
+      ['compositeBlues', 'Blues compuesta', 'Composite blues', [0, 2, 3, 4, 5, 6, 7, 9, 10], 'blues nonatonica mayor menor'],
     ]),
     G('modes', 'Modos griegos (mayor)', 'Major modes', [
-      ['ionian', 'Jónico (mayor)', 'Ionian (major)', [0, 2, 4, 5, 7, 9, 11], 'mayor major diatonica'],
+      ['ionian', 'Jónico (mayor)', 'Ionian (major)', [0, 2, 4, 5, 7, 9, 11], 'mayor major diatonica ajam'],
       ['dorian', 'Dórico', 'Dorian', [0, 2, 3, 5, 7, 9, 10], 'santana funk kafi raga'],
-      ['phrygian', 'Frigio', 'Phrygian', [0, 1, 3, 5, 7, 8, 10], 'metal'],
-      ['lydian', 'Lidio', 'Lydian', [0, 2, 4, 6, 7, 9, 11], ''],
+      ['phrygian', 'Frigio', 'Phrygian', [0, 1, 3, 5, 7, 8, 10], 'metal kurd bhairavi'],
+      ['lydian', 'Lidio', 'Lydian', [0, 2, 4, 6, 7, 9, 11], 'yaman kalyan'],
       ['mixolydian', 'Mixolidio', 'Mixolydian', [0, 2, 4, 5, 7, 9, 10], 'dominante'],
       ['aeolian', 'Eólico (menor natural)', 'Aeolian (natural minor)', [0, 2, 3, 5, 7, 8, 10], 'menor minor'],
       ['locrian', 'Locrio', 'Locrian', [0, 1, 3, 5, 6, 8, 10], 'metal semidisminuido'],
     ]),
     G('harmMin', 'Menor armónica y sus modos', 'Harmonic minor modes', [
-      ['harmonicMinor', 'Menor armónica', 'Harmonic minor', [0, 2, 3, 5, 7, 8, 11], 'neoclasica'],
+      ['harmonicMinor', 'Menor armónica', 'Harmonic minor', [0, 2, 3, 5, 7, 8, 11], 'neoclasica nahawand kirwani'],
       ['locrianN6', 'Locrio ♮6', 'Locrian ♮6', [0, 1, 3, 5, 6, 9, 10], ''],
       ['ionianSharp5', 'Jónico ♯5', 'Ionian ♯5', [0, 2, 4, 5, 8, 9, 11], 'aumentado'],
-      ['dorianSharp4', 'Dórico ♯4 (rumana menor)', 'Dorian ♯4 (Ukrainian dorian)', [0, 2, 3, 6, 7, 9, 10], 'romanian ukrainian misheberak'],
-      ['phrygianDom', 'Frigio dominante', 'Phrygian dominant', [0, 1, 4, 5, 7, 8, 10], 'ahava raba freygish española spanish metal'],
+      ['dorianSharp4', 'Dórico ♯4 (rumana menor)', 'Dorian ♯4 (Ukrainian dorian)', [0, 2, 3, 6, 7, 9, 10], 'romanian ukrainian misheberak nikriz'],
+      ['phrygianDom', 'Frigio dominante', 'Phrygian dominant', [0, 1, 4, 5, 7, 8, 10], 'ahava raba freygish española spanish metal hijaz'],
       ['lydianSharp2', 'Lidio ♯2', 'Lydian ♯2', [0, 3, 4, 6, 7, 9, 11], ''],
       ['ultralocrian', 'Superlocrio 𝄫7', 'Ultralocrian', [0, 1, 3, 4, 6, 8, 9], 'super locrian bb7'],
     ]),
     G('melMin', 'Menor melódica y sus modos', 'Melodic minor modes', [
-      ['melodicMinor', 'Menor melódica (jazz)', 'Melodic minor (jazz)', [0, 2, 3, 5, 7, 9, 11], 'jazz minor'],
+      ['melodicMinor', 'Menor melódica', 'Melodic minor', [0, 2, 3, 5, 7, 9, 11], 'jazz minor menor jazz'],
       ['dorianB2', 'Dórico ♭2', 'Dorian ♭2', [0, 1, 3, 5, 7, 9, 10], 'frigio 6 phrygian 6'],
       ['lydianAug', 'Lidio aumentado', 'Lydian augmented', [0, 2, 4, 6, 8, 9, 11], ''],
       ['lydianDom', 'Lidio dominante', 'Lydian dominant', [0, 2, 4, 6, 7, 9, 10], 'acustica acoustic overtone bartok'],
-      ['mixolydianB6', 'Mixolidio ♭6', 'Mixolydian ♭6', [0, 2, 4, 5, 7, 8, 10], 'hindu aeolian dominant'],
+      ['mixolydianB6', 'Mixolidio ♭6', 'Mixolydian ♭6', [0, 2, 4, 5, 7, 8, 10], 'hindu aeolian dominant charukesi'],
       ['locrianN2', 'Locrio ♮2 (semidisminuida)', 'Locrian ♮2 (half-diminished)', [0, 2, 3, 5, 6, 8, 10], 'aeolian b5'],
       ['altered', 'Alterada (superlocria)', 'Altered (super locrian)', [0, 1, 3, 4, 6, 8, 10], 'super locrian alt'],
     ]),
@@ -176,10 +187,10 @@ window.OBI_MUSIC = (() => {
       ['locrianBB7', 'Locrio 𝄫7', 'Locrian 𝄫7', [0, 1, 3, 5, 6, 8, 9], ''],
     ]),
     G('dblHarm', 'Doble armónica y sus modos', 'Double harmonic modes', [
-      ['doubleHarmonic', 'Doble armónica (bizantina)', 'Double harmonic (Byzantine)', [0, 1, 4, 5, 7, 8, 11], 'arabe arabic bhairav gypsy major'],
+      ['doubleHarmonic', 'Doble armónica (bizantina)', 'Double harmonic (Byzantine)', [0, 1, 4, 5, 7, 8, 11], 'arabe arabic bhairav gypsy major hijaz kar'],
       ['lydianS2S6', 'Lidio ♯2 ♯6', 'Lydian ♯2 ♯6', [0, 3, 4, 6, 7, 10, 11], ''],
       ['ultraphrygian', 'Ultrafrigio', 'Ultraphrygian', [0, 1, 3, 4, 7, 8, 9], ''],
-      ['hungarianMinor', 'Húngara menor', 'Hungarian minor', [0, 2, 3, 6, 7, 8, 11], 'gitana gypsy minor'],
+      ['hungarianMinor', 'Húngara menor', 'Hungarian minor', [0, 2, 3, 6, 7, 8, 11], 'gitana gypsy minor nawa athar'],
       ['oriental', 'Oriental', 'Oriental', [0, 1, 4, 5, 6, 9, 10], ''],
       ['ionianS2S5', 'Jónico ♯2 ♯5', 'Ionian ♯2 ♯5', [0, 3, 4, 5, 8, 9, 11], ''],
       ['locrianBB3BB7', 'Locrio 𝄫3 𝄫7', 'Locrian 𝄫3 𝄫7', [0, 1, 2, 5, 6, 8, 9], ''],
@@ -197,30 +208,79 @@ window.OBI_MUSIC = (() => {
     ]),
     G('bebop', 'Bebop', 'Bebop', [
       ['bebopDom', 'Bebop dominante', 'Bebop dominant', [0, 2, 4, 5, 7, 9, 10, 11], 'jazz'],
-      ['bebopMaj', 'Bebop mayor', 'Bebop major', [0, 2, 4, 5, 7, 8, 9, 11], 'jazz'],
+      ['bebopMaj', 'Bebop mayor', 'Bebop major', [0, 2, 4, 5, 7, 8, 9, 11], 'jazz barry harris sexta disminuida diminished sixth'],
       ['bebopDor', 'Bebop dórica', 'Bebop dorian', [0, 2, 3, 4, 5, 7, 9, 10], 'jazz menor minor'],
-      ['bebopMelMin', 'Bebop menor melódica', 'Bebop melodic minor', [0, 2, 3, 5, 7, 8, 9, 11], 'jazz'],
+      ['bebopMelMin', 'Bebop menor melódica', 'Bebop melodic minor', [0, 2, 3, 5, 7, 8, 9, 11], 'jazz barry harris menor sexta disminuida minor sixth diminished'],
       ['bebopLoc', 'Bebop locria', 'Bebop locrian', [0, 1, 3, 5, 6, 7, 8, 10], 'jazz'],
     ]),
+    G('neapMaj', 'Napolitana mayor y sus modos', 'Neapolitan major modes', [
+      ['neapolitanMaj', 'Napolitana mayor', 'Neapolitan major', [0, 1, 3, 5, 7, 9, 11], 'frigio melodica'],
+      ['leadingWhole', 'Tonos enteros con sensible', 'Leading whole tone', [0, 2, 4, 6, 8, 10, 11], 'lidio aumentado 6 lydian augmented 6'],
+      ['lydDomAug', 'Lidio dominante aumentado', 'Lydian dominant augmented', [0, 2, 4, 6, 8, 9, 10], ''],
+      ['lydMinor', 'Lidio menor', 'Lydian minor', [0, 2, 4, 6, 7, 8, 10], ''],
+      ['arabian', 'Árabe (mayor locria)', 'Arabian (major locrian)', [0, 2, 4, 5, 6, 8, 10], 'major locrian'],
+      ['alteredN2', 'Alterada ♮2', 'Altered ♮2', [0, 2, 3, 4, 6, 8, 10], 'superlocria'],
+      ['alteredBB3', 'Alterada 𝄫3', 'Altered 𝄫3', [0, 1, 2, 4, 6, 8, 10], 'superlocria'],
+    ]),
+    G('neapMin', 'Napolitana menor y sus modos', 'Neapolitan minor modes', [
+      ['neapolitanMin', 'Napolitana menor', 'Neapolitan minor', [0, 1, 3, 5, 7, 8, 11], 'frigio armonica'],
+      ['lydianS6', 'Lidio ♯6', 'Lydian ♯6', [0, 2, 4, 6, 7, 10, 11], ''],
+      ['mixoAug', 'Mixolidio aumentado', 'Mixolydian augmented', [0, 2, 4, 5, 8, 9, 10], ''],
+      ['gypsy', 'Gitana', 'Gypsy', [0, 2, 3, 6, 7, 8, 10], 'romani'],
+      ['locrianDom', 'Locrio dominante', 'Locrian dominant', [0, 1, 4, 5, 6, 8, 10], ''],
+      ['ionianS2', 'Jónico ♯2', 'Ionian ♯2', [0, 3, 4, 5, 7, 9, 11], ''],
+      ['ultralocrianBB3', 'Ultralocrio 𝄫3', 'Ultralocrian 𝄫3', [0, 1, 2, 4, 6, 8, 9], ''],
+    ]),
     G('world', 'Exóticas y del mundo', 'Exotic & world', [
-      ['neapolitanMaj', 'Napolitana mayor', 'Neapolitan major', [0, 1, 3, 5, 7, 9, 11], ''],
-      ['neapolitanMin', 'Napolitana menor', 'Neapolitan minor', [0, 1, 3, 5, 7, 8, 11], ''],
       ['enigmatic', 'Enigmática', 'Enigmatic', [0, 1, 4, 6, 8, 10, 11], 'verdi'],
       ['persian', 'Persa', 'Persian', [0, 1, 4, 5, 6, 8, 11], ''],
-      ['arabian', 'Árabe (mayor locria)', 'Arabian (major locrian)', [0, 2, 4, 5, 6, 8, 10], 'major locrian'],
       ['hungarianMaj', 'Húngara mayor', 'Hungarian major', [0, 3, 4, 6, 7, 9, 10], ''],
-      ['gypsy', 'Gitana', 'Gypsy', [0, 2, 3, 6, 7, 8, 10], 'romani'],
       ['spanish8', 'Española de 8 notas', 'Spanish 8-tone', [0, 1, 3, 4, 5, 6, 8, 10], 'flamenco judia'],
       ['flamenco', 'Flamenca', 'Flamenco', [0, 1, 3, 4, 5, 7, 8, 10], 'andaluza'],
-      ['leadingWhole', 'Tonos enteros con sensible', 'Leading whole tone', [0, 2, 4, 6, 8, 10, 11], ''],
       ['todi', 'Todi (raga)', 'Todi (raga)', [0, 1, 3, 6, 7, 8, 11], 'india indian'],
       ['purvi', 'Purvi (raga)', 'Purvi (raga)', [0, 1, 4, 6, 7, 8, 11], 'india indian'],
       ['marwa', 'Marwa (raga)', 'Marwa (raga)', [0, 1, 4, 6, 7, 9, 11], 'india indian'],
-      ['compositeBlues', 'Blues compuesta', 'Composite blues', [0, 2, 3, 4, 5, 6, 7, 9, 10], 'blues nonatonica'],
+      ['algerian', 'Argelina', 'Algerian', [0, 2, 3, 5, 6, 7, 8, 11], 'argelia algeria'],
     ]),
   ];
+  // Estilos de uso: no forman parte del nombre; sirven para buscar ("metal", "jazz"…) y se muestran como etiqueta.
+  const STYLES = {
+    rock: ['Rock', 'Rock'], blues: ['Blues', 'Blues'], metal: ['Metal', 'Metal'], jazz: ['Jazz', 'Jazz'], funk: ['Funk', 'Funk'],
+    pop: ['Pop', 'Pop'], country: ['Country', 'Country'], fusion: ['Fusión', 'Fusion'], neo: ['Neoclásico', 'Neoclassical'],
+    flamenco: ['Flamenco', 'Flamenco'], mideast: ['Medio Oriente', 'Middle Eastern'], asia: ['Asia oriental', 'East Asian'],
+    india: ['India', 'Indian'], folk: ['Folk', 'Folk'], film: ['Cine y ambiente', 'Film & ambient'], classical: ['Clásica', 'Classical'],
+  };
+  const SCALE_STYLES = {
+    pmin: 'rock blues metal pop funk', pmaj: 'country rock pop blues', egypt: 'folk rock', manGong: 'blues india', ritusen: 'asia folk',
+    domPent: 'blues rock country', m6Pent: 'funk fusion jazz', majb6Pent: 'fusion film', hirajoshi: 'asia metal film', insen: 'asia film',
+    iwato: 'asia metal', kumoi: 'asia india', pelog: 'metal asia', chinese: 'asia film', pminB5: 'metal blues', hamsadhwani: 'india fusion',
+    kalavati: 'india', hindol: 'india film', okinawa: 'asia',
+    whole: 'jazz film classical', augmented: 'jazz fusion', prometheus: 'classical film', tritone: 'classical jazz', majHex: 'folk pop',
+    minHex: 'rock folk', istrian: 'folk film', prometheusNeap: 'classical film',
+    blues: 'blues rock jazz', bluesM: 'blues country rock', bluesMin9: 'blues jazz rock', compositeBlues: 'blues jazz',
+    ionian: 'pop rock folk country classical', dorian: 'funk jazz rock fusion', phrygian: 'metal flamenco', lydian: 'film fusion rock',
+    mixolydian: 'rock blues funk country', aeolian: 'rock metal pop', locrian: 'metal jazz',
+    harmonicMinor: 'neo metal classical', locrianN6: 'metal neo', ionianSharp5: 'jazz neo', dorianSharp4: 'folk mideast',
+    phrygianDom: 'metal flamenco mideast neo', lydianSharp2: 'jazz film', ultralocrian: 'metal neo',
+    melodicMinor: 'jazz fusion', dorianB2: 'jazz', lydianAug: 'jazz fusion', lydianDom: 'jazz fusion film', mixolydianB6: 'metal rock film',
+    locrianN2: 'jazz', altered: 'jazz fusion',
+    harmonicMajor: 'classical jazz film', dorianB5: 'jazz', phrygianB4: 'metal mideast', lydianB3: 'jazz', mixolydianB2: 'mideast metal',
+    lydianAugS2: 'jazz', locrianBB7: 'metal',
+    doubleHarmonic: 'mideast metal rock india', lydianS2S6: 'mideast', ultraphrygian: 'metal mideast', hungarianMinor: 'metal neo folk',
+    oriental: 'mideast', ionianS2S5: 'mideast', locrianBB3BB7: 'metal',
+    dimWH: 'jazz metal', dimHW: 'jazz fusion metal', chromatic: 'jazz metal classical', messiaen3: 'classical film', messiaen4: 'classical film',
+    messiaen5: 'classical film', messiaen6: 'classical film', messiaen7: 'classical film', twoSemiTritone: 'classical metal',
+    bebopDom: 'jazz', bebopMaj: 'jazz', bebopDor: 'jazz', bebopMelMin: 'jazz', bebopLoc: 'jazz',
+    neapolitanMaj: 'classical jazz', leadingWhole: 'jazz film', lydDomAug: 'jazz', lydMinor: 'jazz film', arabian: 'mideast metal',
+    alteredN2: 'jazz', alteredBB3: 'jazz metal',
+    neapolitanMin: 'classical metal neo', lydianS6: 'jazz film', mixoAug: 'jazz', gypsy: 'folk jazz mideast', locrianDom: 'metal mideast',
+    ionianS2: 'jazz', ultralocrianBB3: 'metal',
+    enigmatic: 'classical film', persian: 'mideast metal', hungarianMaj: 'folk jazz', spanish8: 'flamenco metal', flamenco: 'flamenco',
+    todi: 'india', purvi: 'india', marwa: 'india', algerian: 'mideast metal',
+  };
   const SCALES = {};
-  SCALE_GROUPS.forEach((g) => g.list.forEach(([id, es, en, iv, alias]) => { SCALES[id] = { id, es, en, iv, alias, group: g.key }; }));
+  SCALE_GROUPS.forEach((g) => g.list.forEach(([id, es, en, iv, alias]) => { SCALES[id] = { id, es, en, iv, alias, group: g.key, styles: (SCALE_STYLES[id] || '').split(' ').filter(Boolean) }; }));
+  const styleName = (k, lang) => (STYLES[k] ? STYLES[k][lang === 'en' ? 1 : 0] : k);
   const scaleName = (s, lang) => (lang === 'en' ? s.en : s.es);
   const groupName = (key, lang) => { const g = SCALE_GROUPS.find((x) => x.key === key); return g ? (lang === 'en' ? g.en : g.es) : ''; };
 
@@ -340,7 +400,7 @@ window.OBI_MUSIC = (() => {
     const id = `fb${++svgN}`;
     const padL = (from === 0 ? 46 : 24) + (opts.names ? 18 : 0);
     const padT = 16;
-    const padB = opts.numbers === false ? 10 : 26;
+    const padB = opts.numbers === false ? 12 : 40; // 0.2.4.7: números más abajo, sin que los tape la nota de la cuerda inferior
     const firstFret = from === 0 ? 1 : from;
     const nFrets = to - firstFret + 1;
     const W = padL + nFrets * fw + 12;
@@ -578,7 +638,7 @@ window.OBI_MUSIC = (() => {
   }
 
   return {
-    SHARP, FLAT, TUNINGS, SCALES, SCALE_GROUPS, INTERVALS, CHORD_TYPES, CHORD_GROUPS, WOODS, FIFTHS, FIFTHS_ALT, REL_MINOR, KEY_SIG, THIRDS,
+    SHARP, FLAT, TUNINGS, SCALES, SCALE_GROUPS, STYLES, styleName, INTERVALS, CHORD_TYPES, CHORD_GROUPS, WOODS, FIFTHS, FIFTHS_ALT, REL_MINOR, KEY_SIG, THIRDS,
     setNotation, get notation() { return notation; }, setA4, get a4() { return a4; }, show, pc, nameOf, freq, midiName, mod12, parseNote,
     setPrefs, get prefs() { return { ...prefs }; }, keyRoot, keyAlt, chordName, minorName,
     ivQuality, ivText, intervalBetween, ivEnharmonics, identifyChord, ID_TYPES,

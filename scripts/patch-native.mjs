@@ -47,9 +47,11 @@ if (existsSync(man)) {
 const gradle = 'android/app/build.gradle';
 if (existsSync(gradle)) {
   let g = readFileSync(gradle, 'utf8');
-  const ver = JSON.parse(readFileSync('package.json', 'utf8')).version;
-  const [a, b, c] = ver.split('.').map(Number);
-  g = g.replace(/versionCode \d+/, `versionCode ${a * 10000 + b * 100 + c}`).replace(/versionName "[^"]*"/, `versionName "${ver}"`);
+  // 0.2.4.7: versión de 4 partes (obiVersion). versionCode = a·10⁶ + b·10⁴ + c·10² + d → 0.2.4.7 = 20407 (> 20406 de la 2.4.6)
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  const ver = pkg.obiVersion || pkg.version;
+  const [a, b, c, d = 0] = ver.split('.').map(Number);
+  g = g.replace(/versionCode \d+/, `versionCode ${a * 1000000 + b * 10000 + c * 100 + d}`).replace(/versionName "[^"]*"/, `versionName "${ver}"`);
   if (!g.includes('signingConfigs')) {
     g = g.replace(/(\n\s*)buildTypes \{/, `$1signingConfigs {
         obi {

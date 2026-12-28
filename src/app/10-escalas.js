@@ -101,13 +101,17 @@
     }
     const ws = words.map(norm).filter((w) => !['escala', 'scale', 'de', 'en', 'in', 'modo', 'mode'].includes(w));
     all.forEach((sc) => {
-      const hay = norm(`${sc.es} ${sc.en} ${sc.alias} ${M.groupName(sc.group, 'es')} ${M.groupName(sc.group, 'en')}`);
+      const sty = sc.styles.map((k) => `${M.styleName(k, 'es')} ${M.styleName(k, 'en')}`).join(' ');
+      const hay = norm(`${sc.es} ${sc.en} ${sc.alias} ${sty} ${M.groupName(sc.group, 'es')} ${M.groupName(sc.group, 'en')}`);
       if (ws.length && !ws.every((w) => hay.includes(w))) return;
       const nm = norm(S.lang === 'en' ? sc.en : sc.es);
-      const score = ws.length ? (nm.startsWith(ws[0]) ? 0 : nm.includes(ws[0]) ? 1 : 2) : 3;
-      out.push({ root, id: sc.id, kind: 'name', score });
+      // un estilo ("metal", "jazz"): primero las escalas donde ese estilo es el uso principal
+      const si = ws.length ? sc.styles.findIndex((k) => norm(M.styleName(k, 'es')).startsWith(ws[0]) || norm(M.styleName(k, 'en')).startsWith(ws[0])) : -1;
+      const ci = COMMON_SCALES.indexOf(sc.id); // en un estilo, las escalas de uso común van primero
+      const score = ws.length ? (nm.startsWith(ws[0]) ? 0 : si >= 0 ? 1 + si * 0.3 + (ci >= 0 ? ci * 0.01 - 1 : 0) : nm.includes(ws[0]) ? 2 : 3) : 4;
+      out.push({ root, id: sc.id, kind: 'name', score, style: si >= 0 });
     });
-    return out.sort((a, b) => a.score - b.score).slice(0, 40);
+    return out.sort((a, b) => a.score - b.score).slice(0, 60);
   }
 
   // Detector: escalas que contienen todas las notas marcadas. Primero las de uso común, luego el resto.
@@ -159,6 +163,8 @@
           <span id="sc-q-help" class="sr-only">${esc(t('searchPh'))}</span>
           <ul id="sc-res" class="results" role="listbox" aria-label="${t('searchLabel')}" hidden></ul>
         </div>
+        <h3 class="lbl">${t('ui2.byStyle')}</h3>
+        <div class="chips sty-chips" role="group" aria-label="${t('ui2.byStyle')}">${Object.keys(M.STYLES).map((k) => `<button class="chip" data-sty="${k}">${esc(M.styleName(k, S.lang))}</button>`).join('')}</div>
         <h3 class="lbl">${t('root')}</h3><div id="sc-roots">${rootGrid(sc0.root, t('root'))}</div>
         <label class="field"><span>${t('scale')}</span><select id="sc-sel">${M.SCALE_GROUPS.map((g) => `<optgroup label="${esc(S.lang === 'en' ? g.en : g.es)}">${g.list.map(([id, es, en]) => `<option value="${id}" ${id === sc0.id ? 'selected' : ''}>${esc(S.lang === 'en' ? en : es)}</option>`).join('')}</optgroup>`).join('')}</select></label>
         <button class="btn primary big" data-close-sheet>${t('ui.listo')}</button>`)}
@@ -220,11 +226,14 @@
       $('#sc-pk-name').textContent = name;
       $('#sc-pk-notes').textContent = sp.notes.map((n) => M.show(n)).join(' · ');
       $('#sc-info').innerHTML = `<h2 class="with-star"><span>${esc(name)}</span>${starBtn(favHasSc(sc0.root, sc0.id), 'id="sc-star"')}</h2><p class="muted">${esc(M.groupName(sc.group, S.lang))} · ${sc.iv.length} ${S.lang === 'en' ? 'notes' : 'notas'}</p>
+        ${sc.styles.length ? `<div class="sty-tags" aria-label="${t('ui2.styles')}">${sc.styles.map((k) => `<button class="sty-tag" data-sty-open="${k}" aria-label="${esc(`${t('ui2.searchStyle')}: ${M.styleName(k, S.lang)}`)}">${esc(M.styleName(k, S.lang))}</button>`).join('')}</div>` : ''}
         <ul class="notes-line" aria-label="${t('notes')}">${sc.iv.map((v, k) => `<li class="note-pill ${v === 0 ? 'is-root' : ''}"><b>${esc(M.show(sp.notes[k]))}</b><small>${M.INTERVALS[v]}</small></li>`).join('')}</ul>
         <p class="small">${t('formula')}: <b>${M.formula(sc.iv, S.lang)}</b></p>
-        <div class="share-row"><button class="btn primary small" data-hf>🎼 ${t('ui.verCampoArmonico')}</button><button class="btn ghost small" data-go-int>🎯 ${t('ui.intervalos')}</button></div>
+        <div class="share-row"><button class="btn primary small" data-hf>🎼 ${t('ui.verCampoArmonico')}</button><button class="btn ghost small" id="sc-ivs">📐 ${t('ui.intervalos')}</button></div>
         ${use ? `<details class="use-d"><summary>💡 ${t('ui.dondeSeUsa')}</summary><p class="use small"><span>${esc(use)}</span></p></details>` : ''}`;
       $$('[data-hf]', view).forEach((b) => { b.onclick = () => harmonicField(sc0.root, sc, sp); });
+      $('#sc-ivs').onclick = () => scaleIntervals(sc, sp);
+      $$('[data-sty-open]', view).forEach((b) => { b.onclick = () => styleSearch(b.dataset.styOpen); });
       $('#sc-star').onclick = () => { favToggle('sc', { root: sc0.root, id: sc0.id, pos: sc0.pos, sys: sc0.sys, tun: tuningKey() }, (a, b) => a.root === b.root && a.id === b.id); setStar($('#sc-star'), favHasSc(sc0.root, sc0.id)); };
       $('#sc-hf').onclick = () => { closeSheet(); harmonicField(sc0.root, sc, sp); };
       const pg = $('#sc-pager');
@@ -318,7 +327,7 @@
         const rp = r.root == null ? sc0.root : r.root;
         const rn = M.spellBest(rp, sc.iv).root;
         const tag = r.kind === 'exact' ? t('resExact') : r.kind === 'contains' ? t('resContains') : esc(M.groupName(sc.group, S.lang));
-        return `<li role="option" id="opt-${i}" tabindex="-1" data-i="${i}" aria-selected="false"><b>${r.root == null && r.kind !== 'name' ? '' : esc(M.show(rn)) + ' '}${esc(M.scaleName(sc, S.lang))}</b><small>${tag} · ${M.formula(sc.iv, S.lang)}</small></li>`;
+        return `<li role="option" id="opt-${i}" tabindex="-1" data-i="${i}" aria-selected="false"><b>${r.root == null && r.kind !== 'name' ? '' : esc(M.show(rn)) + ' '}${esc(M.scaleName(sc, S.lang))}</b><small>${tag} · ${M.formula(sc.iv, S.lang)}</small><small class="sty-line">${esc(sc.styles.map((k) => M.styleName(k, S.lang)).join(' · '))}</small></li>`;
       }).join('') : `<li class="empty">${t('noResults')}</li>`;
     };
     const pickResult = (i) => {
@@ -328,6 +337,12 @@
       closeSheet(); stopPlay(); teardown(); VIEWS.scales();
       live(`${M.show(M.spellBest(sc0.root, M.SCALES[sc0.id].iv).root)} ${M.scaleName(M.SCALES[sc0.id], S.lang)}`);
     };
+    const styleSearch = (k) => {
+      if (!$('#sc-q').closest('.sheet')) openSheet('pick');
+      q.value = M.styleName(k, S.lang); active = -1; showResults();
+      setTimeout(() => q.focus({ preventScroll: true }), 0);
+    };
+    $$('[data-sty]', view).forEach((b) => { b.onclick = () => styleSearch(b.dataset.sty); });
     let active = -1;
     q.addEventListener('input', () => { active = -1; showResults(); });
     q.addEventListener('keydown', (e) => {
@@ -445,6 +460,22 @@
     const hit = M.CHORD_TYPES.find((ct) => ct[3].length === tones.length && setKey12(ct[3]) === k);
     return hit ? hit[0] : null;
   }
+  // Intervalos de la escala: cada nota con su intervalo desde la tónica, sus semitonos y los pasos entre notas.
+  // nombre del intervalo según cómo está escrita la nota (♯4 = 4.ª aumentada, ♭5 = 5.ª disminuida)
+  const scIvName = (semi, n1, n2) => { const iv = M.intervalBetween(n1, n2, semi, 'up'); return iv && iv.q ? M.ivText(iv.num, iv.q, S.lang) : M.INTERVALS[semi]; };
+  function scaleIntervals(sc, sp) {
+    const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
+    const steps = M.formula(sc.iv, S.lang).split(' – ');
+    const rows = sc.iv.map((v, k) => `<tr><th scope="row"><b>${esc(M.show(sp.notes[k]))}</b></th><td><b>${M.INTERVALS[v]}</b></td><td>${esc(v === 0 ? t('ui2.ivRoot') : scIvName(v, sp.notes[0], sp.notes[k]))}</td><td class="num">${v}</td><td class="num">${esc(steps[k])}</td></tr>`).join('');
+    const m = modal(`<h2 class="sheet-title">${t('ui2.scaleIvTitle')}</h2><p class="muted small">${esc(name)}</p>
+      <table class="iv-table"><thead><tr><th scope="col">${t('notes')}</th><th scope="col">${t('ui2.ivDeg')}</th><th scope="col">${t('ui2.ivName')}</th><th scope="col">${t('ui2.ivSemi')}</th><th scope="col">${t('ui2.ivStep')}</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="small">${t('formula')}: <b>${M.formula(sc.iv, S.lang)}</b></p>
+      <p class="muted small">${t('ui2.ivStepHint')}</p>
+      <div class="share-row"><button class="btn ghost small" id="iv-play">🔊 ${t('playScale')}</button><button class="btn primary small" data-go-int>🎯 ${t('ui2.practiceIvs')}</button></div>`, { label: t('ui2.scaleIvTitle'), cls: 'sheet' });
+    m.el.querySelector('#iv-play').onclick = () => { const base = 48 + M.pc(sp.root); A.Seq.play([...sc.iv, 12].map((v) => base + v), 100, { countIn: 0 }); };
+    m.el.querySelector('[data-go-int]').addEventListener('click', () => m.close());
+  }
+
   function harmonicField(rootPc, sc, sp) {
     const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
     const chords = TH.diatonicChords(sc.iv);

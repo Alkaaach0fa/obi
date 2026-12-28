@@ -341,6 +341,14 @@ window.OBI_THEORY = (() => {
     flamenco: ['Cadencia andaluza y flamenco.', 'Andalusian cadence and flamenco.'],
     persian: ['Muy exótica: música persa y metal oriental.', 'Very exotic: Persian music and Eastern metal.'],
     gypsy: ['Música romaní y jazz manouche.', 'Romani music and gypsy jazz.'],
+    pelog: ['Pentatónica oscura con ♭2 y ♭6: riffs de metal y sabor oriental.', 'Dark pentatonic with ♭2 and ♭6: metal riffs and an Eastern flavor.'],
+    pminB5: ['Pentatónica menor con ♭5 en vez de 5: riffs tensos de metal y blues oscuro.', 'Minor pentatonic with ♭5 instead of 5: tense metal riffs and dark blues.'],
+    hamsadhwani: ['Pentatónica mayor con 7.ª mayor: luminosa, muy usada en fusión.', 'Major pentatonic with a major 7th: bright, common in fusion.'],
+    okinawa: ['Música tradicional de Okinawa: mayor y serena, sin 2.ª ni 6.ª.', 'Traditional Okinawan music: calm major, no 2nd or 6th.'],
+    bluesMin9: ['Blues menor con 9.ª: líneas más cantables sobre acordes m7 y m9.', 'Minor blues with a 9th: more singable lines over m7 and m9 chords.'],
+    compositeBlues: ['Mezcla del blues mayor y menor: pasa de lo dulce a lo áspero en la misma frase.', 'Major and minor blues combined: sweet to gritty within one phrase.'],
+    algerian: ['Sonido árabe y del norte de África; también en metal oriental.', 'Arabic and North African sound; also in Eastern-flavored metal.'],
+    locrianDom: ['Dominante muy oscuro (♭2, ♭5, ♭6): metal y música de Medio Oriente.', 'Very dark dominant (♭2, ♭5, ♭6): metal and Middle Eastern music.'],
   };
   const GROUP_USE = {
     penta: ['Cinco notas: fácil de improvisar sin chocar.', 'Five notes: easy to improvise without clashes.'],
@@ -353,6 +361,9 @@ window.OBI_THEORY = (() => {
     symm: ['Escalas simétricas: tensión y jazz moderno.', 'Symmetric scales: tension and modern jazz.'],
     bebop: ['Escalas de 8 notas para líneas de jazz.', '8-note scales for jazz lines.'],
     world: ['Sonidos del mundo y colores exóticos.', 'World sounds and exotic colors.'],
+    blues: ['Escalas de blues: la base del rock y del jazz con sabor “sucio”.', 'Blues scales: the root of rock and of jazz with a gritty edge.'],
+    neapMaj: ['Modos de la napolitana mayor: colores de jazz moderno y música clásica.', 'Neapolitan major modes: modern jazz and classical colors.'],
+    neapMin: ['Modos de la napolitana menor: oscuros y dramáticos.', 'Neapolitan minor modes: dark and dramatic.'],
   };
   const CHORD_USE = {
     5: ['Power chord: riffs de rock y metal con distorsión.', 'Power chord: rock and metal riffs with distortion.'],
