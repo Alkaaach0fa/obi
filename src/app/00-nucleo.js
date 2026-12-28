@@ -1,0 +1,467 @@
+/* OBI 2.4.3 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+(() => {
+  const M = window.OBI_MUSIC;
+  const A = window.OBI_AUDIO;
+  const TU = window.OBI_TUNER;
+  const I = window.OBI_I18N;
+  const TH = window.OBI_THEORY;
+  const SH = window.OBI_SHARE;
+  const t = I.t;
+  const VERSION = '2.4.3';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  /* =========================== Estado =========================== */
+  const KEY = 'obi.v2';
+  /* =============== Estado único persistente (localStorage 'obi.v2') ===============
+     Todas las preferencias (idioma, notación, enarmonía, formato de menores, tema, mano, afinación,
+     A4, estabilidad del afinador…) y las métricas de práctica viven aquí. Versión del esquema: S.v.
+     migrate() lleva cualquier versión anterior (2.0 → 2.3 = v3) a la actual (2.4 = v4) sin perder datos. */
+  const SCHEMA = 5;
+  const DEF = {
+    v: SCHEMA, onboarded: false, lang: 'es', notation: 'lat',
+    enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
+    theme: 'amp', wood: 'rosewood', textScale: 1, calm: false, frets: 15, inst: 'guitar', tuningId: 'std6', custom: null, favTunings: [],
+    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable',
+    scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
+    chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
+    tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
+    circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain' },
+    metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [] },
+    click: 'click', tab: 'scales',
+    pr: {
+      tab: 'int', im: 'ref', ir: 0, is: 7, idir: 'up',
+      iq: { mode: 'both', set: 'simple', dir: 'up', streak: 0, best: 0, ok: 0, n: 0, weak: false },
+      ear: { diff: 'easy', ref: 'a4', sF: 1, sT: 6, fF: 0, fT: 5, nat: false, oct: 3, streak: 0, best: 0, ok: 0, n: 0, hist: [], errs: { 1: 0, 2: 0, 3: 0, o: 0 }, errsNat: { 1: 0, 2: 0, 3: 0, o: 0 }, weak: false },
+      rd: { hideStr: false, hideFret: false, zone: 'all', len: 20, pos: {}, weak: false },
+      // métricas de diagnóstico (sólo en este dispositivo). Claves canónicas:
+      //   note: clase de altura 0–11 · pos: "cuerda-traste" (por afinación: tid) · iv: semitonos · qt: tipo de pregunta
+      stats: { note: {}, pos: {}, iv: {}, qt: {}, ch: {} },
+    },
+  };
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const deepMerge = (base, over) => { const out = Array.isArray(base) ? base.slice() : { ...base }; if (!isObj(over)) return out; Object.keys(over).forEach((k) => { out[k] = isObj(base[k]) && isObj(over[k]) ? deepMerge(base[k], over[k]) : over[k]; }); return out; };
+  function migrate(raw) {
+    const r = isObj(raw) ? JSON.parse(JSON.stringify(raw)) : {};
+    const from = +r.v || (Object.keys(r).length ? 2 : SCHEMA);
+    // 2.0 → v3
+    if (r.metro && typeof r.metro.sub === 'number') r.metro.sub = { 1: 'q', 2: 'e', 3: 'tri', 4: 's' }[r.metro.sub] || 'q';
+    if (r.metro && r.metro.beats && !r.metro.sig) { const b = r.metro.beats; r.metro.sig = b === 9 ? '9/8:3+3+3' : b === 12 ? '12/8:3+3+3+3' : `${b}/4`; }
+    if (r.metro && (!r.metro.trainer || typeof r.metro.trainer !== 'object')) delete r.metro.trainer;
+    if (r.scale && r.scale.zone && r.scale.sys === 'all' && r.scale.zone !== 'all') r.scale.sys = 'all';
+    // v3 (2.1–2.3) → v4 (2.4): notación/enarmonía, estabilidad del afinador, favoritas y métricas por nota/posición/intervalo
+    if (from < 4) {
+      if (!r.lang) r.lang = 'es';
+      r.pr = r.pr || {};
+      r.pr.stats = r.pr.stats || { note: {}, pos: {}, iv: {}, qt: {} };
+      // los tiempos de lectura de 2.3 se conservan como métricas por posición (afinación desconocida → 'any')
+      const old = (r.pr.rd && r.pr.rd.pos) || {};
+      Object.entries(old).forEach(([k, v]) => { r.pr.stats.pos[`any:${k}`] = { n: v.n || 0, ok: v.ok || 0, t: (v.t || []).slice(-10), last: 0 }; });
+    }
+    const out = deepMerge(DEF, r);
+    out.v = SCHEMA;
+    return out;
+  }
+  let S;
+  try { S = migrate(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+  /* v5 (2.4.1): las métricas de práctica viven en su propia clave y se guardan en un momento libre,
+     así guardar una preferencia no vuelve a serializar todo el historial. */
+  const KEY_ST = `${KEY}.stats`; const STATS_CAP = 1500;
+  const emptyStats = () => ({ note: {}, pos: {}, iv: {}, qt: {}, ch: {} });
+  try { const st = JSON.parse(localStorage.getItem(KEY_ST) || 'null'); if (isObj(st)) S.pr.stats = deepMerge(emptyStats(), st); else S.pr.stats = deepMerge(emptyStats(), S.pr.stats || {}); } catch (e) { S.pr.stats = emptyStats(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S, function (k, v) { return k === 'stats' && v === S.pr.stats ? undefined : v; })); } catch (e) { /* almacenamiento bloqueado */ } };
+  const capStats = () => {
+    const all = [];
+    Object.entries(S.pr.stats).forEach(([kind, m]) => Object.entries(m).forEach(([k, e]) => all.push([kind, k, (e.last || 0) + Math.min(e.n, 20) * 864e5])));
+    if (all.length <= STATS_CAP) return;
+    all.sort((a, b) => a[2] - b[2]).slice(0, all.length - STATS_CAP).forEach(([kind, k]) => { delete S.pr.stats[kind][k]; });
+  };
+  let stTimer = 0;
+  const saveStatsNow = () => { clearTimeout(stTimer); stTimer = 0; capStats(); try { localStorage.setItem(KEY_ST, JSON.stringify(S.pr.stats)); } catch (e) { /* almacenamiento bloqueado */ } };
+  const saveStats = () => { if (stTimer) return; stTimer = setTimeout(() => { if (window.requestIdleCallback) requestIdleCallback(saveStatsNow, { timeout: 1500 }); else saveStatsNow(); }, 800); };
+  window.addEventListener('pagehide', () => { if (stTimer) saveStatsNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && stTimer) saveStatsNow(); });
+  if (!localStorage.getItem(KEY_ST)) { saveStatsNow(); save(); }
+  const preset = () => { const tt = M.tuningById(S.tuningId); return tt.inst === (S.inst || 'guitar') ? tt : M.TUNINGS.find((x) => x.inst === S.inst) || M.TUNINGS[0]; };
+  const tuning = () => (S.custom && S.custom.length ? S.custom : preset().notes);
+  const nStrings = () => tuning().length;
+  const isBass = () => S.inst === 'bass';
+  const flatTuning = () => !!M.tuningById(S.tuningId).flat;
+  // opciones comunes de todo mástil: afinación activa, mano, orden de cuerdas, madera y nombres
+  const neckOpts = (o = {}) => ({ tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, ...o });
+  const tn = (m) => M.show(M.nameOf(m, flatTuning() ? true : undefined));
+  const tuningText = () => tuning().slice().reverse().map(tn).join(' ');
+
+  /* ---------- Mantener pantalla encendida (opcional) ---------- */
+  const Wake = {
+    lock: null,
+    async update() {
+      const want = !document.hidden && (S.wake === 'always' || (S.wake === 'active' && (A.Metro.running || A.Seq.playing || TU.active)));
+      try {
+        if (want && !this.lock && 'wakeLock' in navigator) { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); }
+        if (!want && this.lock) { await this.lock.release(); this.lock = null; }
+      } catch (e) { /* sin wake lock */ }
+    },
+  };
+
+  // color de la barra del sistema por tema (evita leer estilos calculados al cambiar de tema)
+  const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8'};
+  function apply() {
+    I.setLang(S.lang);
+    M.setNotation(S.notation);
+    M.setPrefs({ enh: S.enh, minFmt: S.minFmt });
+    M.setA4(S.a4);
+    A.clickSound = S.click;
+    A.userLagMs = S.latency;
+    const root = document.documentElement;
+    root.dataset.theme = S.theme;
+    root.style.fontSize = `${Math.round(16 * S.textScale)}px`;
+    root.classList.toggle('calm', !!S.calm);
+    const meta = $('meta[name=theme-color]');
+    if (meta) meta.content = THEME_BG[S.theme] || '#14100d';
+  }
+
+  const live = (msg) => { const l = $('#live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); } };
+
+  /* =========================== Piezas de UI =========================== */
+  /* Logo OBI: uñeta con doble contorno y letras OBI. Vectorial y limpio (sin bordes de escaneo);
+     los colores salen del tema activo (--logo-edge, --logo-light, --logo-fill). */
+  const PICK_PATH = 'M31 15C36 7 46 7 55 12C72 22 88 38 91 50C93 58 89 63 82 68C66 79 40 88 22 89C12 90 9 84 11 76C14 58 22 30 31 15Z';
+  const OBI_LETTERS = 'M30.5 30C36.3 30 41 34.7 41 40.5V60.5C41 66.3 36.3 71 30.5 71S20 66.3 20 60.5V40.5C20 34.7 24.7 30 30.5 30ZM30.5 37C28.3 37 26.5 38.8 26.5 41V60C26.5 62.2 28.3 64 30.5 64S34.5 62.2 34.5 60V41C34.5 38.8 32.7 37 30.5 37Z'
+    + 'M45 30H58C64 30 67 34 67 40C67 44 65 47 62 49C66 51 68 55 68 60C68 67 64 71 57 71H45ZM51.5 36.5V46H56C59 46 60.5 44.2 60.5 41.2S59 36.5 56 36.5ZM51.5 52V64.5H57C60 64.5 61.5 62.3 61.5 58.3S60 52 57 52Z'
+    + 'M71 30H78V71H71Z';
+  function obi(size = 48) {
+    return `<svg class="obi" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path d="${PICK_PATH}" fill="none" stroke="var(--logo-edge)" stroke-width="10" stroke-linejoin="round"/>
+      <path d="${PICK_PATH}" fill="var(--logo-fill)"/>
+      <path d="${PICK_PATH}" fill="none" stroke="var(--logo-light)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="${OBI_LETTERS}" fill="var(--logo-light)" fill-rule="evenodd" stroke="var(--logo-edge)" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke"/>
+    </svg>`;
+  }
+  const ICON = {
+    scales: '<path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/><path d="M14 9.6l2.4 2.4-2.4 2.4-2.4-2.4z" fill="currentColor"/><circle cx="10" cy="17" r="2.2" fill="currentColor"/>',
+    chords: '<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 8h16M9 3v18M15 3v18" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="11" r="2" fill="currentColor"/><circle cx="15" cy="15" r="2" fill="currentColor"/>',
+    circles: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="3" r="2" fill="currentColor"/>',
+    tuner: '<path d="M4 16a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 16l4-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.8" fill="currentColor"/>',
+    metro: '<path d="M8 21h8l-3-18h-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15l5-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    gear: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    edit: '<path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    practice: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+    a11y: '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.6" r="1.7" fill="currentColor"/><path d="M6.8 9.6l5.2 1.2 5.2-1.2M12 10.8v3.6l-2.6 4.6M12 14.4l2.6 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  };
+  const icon = (n, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
+
+  function modal(html, { label = '', onClose, cls = '' } = {}) {
+    const prev = document.activeElement;
+    const w = document.createElement('div');
+    w.className = 'modal-wrap';
+    w.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true" aria-label="${esc(label)}"><button class="icon-btn modal-x" aria-label="${t('close')}">${icon('close')}</button>${html}</div>`;
+    document.body.appendChild(w);
+    requestAnimationFrame(() => w.classList.add('show'));
+    const close = () => { w.classList.remove('show'); setTimeout(() => w.remove(), 200); document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); if (onClose) onClose(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') { // mantener el foco dentro del diálogo
+        const f = $$('button, [href], input, select, [tabindex]:not([tabindex="-1"])', w).filter((x) => !x.disabled);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    w.addEventListener('click', (e) => { if (e.target === w || e.target.closest('.modal-x')) close(); });
+    setTimeout(() => { const f = w.querySelector('.modal [data-autofocus]') || w.querySelector('.modal button:not(.modal-x), .modal input, .modal select'); if (f) f.focus(); }, 60);
+    return { el: w.querySelector('.modal'), close };
+  }
+  function toast(msg) {
+    let el = $('#toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  window.OBI_TOAST = toast;
+  const seg = (items, active, name) => `<div class="seg" role="radiogroup" aria-label="${esc(name)}">${items.map(([v, l]) => `<button role="radio" aria-checked="${v === active}" data-v="${v}" class="${v === active ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const rootLabel = (p) => { const s = M.SHARP[p]; const f = M.FLAT[p]; return s === f ? M.show(s) : `${M.show(s)}/${M.show(f)}`; };
+  const rootGrid = (sel, name) => `<div class="roots" role="radiogroup" aria-label="${esc(name)}">${M.SHARP.map((_, p) => `<button role="radio" aria-checked="${p === sel}" class="root-btn ${p === sel ? 'on' : ''}" data-root="${p}">${rootLabel(p)}</button>`).join('')}</div>`;
+  function bindRadios(container, sel, fn) {
+    const btns = $$(sel, container);
+    btns.forEach((b, i) => {
+      b.addEventListener('click', () => fn(b));
+      b.addEventListener('keydown', (e) => {
+        const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!k) return;
+        e.preventDefault();
+        const n = btns[(i + k + btns.length) % btns.length];
+        n.focus(); fn(n);
+      });
+    });
+  }
+
+  /* ---------- Hojas inferiores (divulgación progresiva) ----------
+     Cada pantalla deja sus controles avanzados en <div class="sheet-src" data-sheet="…">.
+     Al abrir la hoja, esos nodos (ya enlazados) se mueven al panel y vuelven al cerrarla. */
+  let curSheet = null;
+  function openSheet(key) {
+    const src = document.querySelector(`.sheet-src[data-sheet="${key}"]`);
+    if (!src) return;
+    closeSheet();
+    const title = src.dataset.title || '';
+    let body = null;
+    const restore = () => { if (body) while (body.firstChild) src.appendChild(body.firstChild); if (curSheet && curSheet.key === key) curSheet = null; };
+    const m = modal(`<h2 class="sheet-title">${esc(title)}</h2><div class="sheet-body"></div>`, { label: title, cls: 'sheet', onClose: restore });
+    body = m.el.querySelector('.sheet-body');
+    while (src.firstChild) body.appendChild(src.firstChild);
+    curSheet = { key, close: m.close };
+    if (src._onOpen) src._onOpen();
+  }
+  function closeSheet() { if (!curSheet) return null; const k = curSheet.key; curSheet.close(); return k; }
+  // Re-dibuja la pantalla manteniendo abierta la hoja actual
+  function keepSheet(fn) { const k = closeSheet(); fn(); if (k) setTimeout(() => openSheet(k), 0); }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-open-sheet]');
+    if (b) { e.preventDefault(); openSheet(b.dataset.openSheet); return; }
+    if (e.target.closest('[data-close-sheet]')) { closeSheet(); return; }
+    if (e.target.closest('[data-go-int]')) { closeSheet(); S.pr.tab = 'int'; S.pr.im = 'ref'; save(); go('practice'); }
+  });
+  const sheetSrc = (key, title, html) => `<div class="sheet-src" data-sheet="${key}" data-title="${esc(title)}" hidden>${html}</div>`;
+  const tbBtn = (attrs, ic, label) => `<button class="tb" ${attrs}><span class="tb-ic" aria-hidden="true">${ic}</span><span>${label}</span></button>`;
+
+  /* ---------- Instrumento (guitarra/bajo + cuerdas + afinación) ---------- */
+  const STRING_OPTS = { guitar: [6, 7, 8], bass: [4, 5, 6] };
+  const tuningName = () => (S.custom ? t('custom') : (S.lang === 'en' ? preset().en : preset().es));
+  // catálogo agrupado: estándar y descensos · drop · abiertas · otras
+  const TUNING_GROUPS = [['std'], ['drop'], ['open'], ['other']];
+  const tuningGroup = (x) => (/^drop/.test(x.id) ? 'drop' : /^open/.test(x.id) ? 'open' : /dadgad|tenor|bead/.test(x.id) ? 'other' : 'std');
+  function instrumentBar() {
+    const n = nStrings();
+    const list = M.TUNINGS.filter((x) => x.strings === n && x.inst === S.inst);
+    const cur = S.custom ? 'custom' : preset().id;
+    const favs = S.favTunings.map((id) => M.TUNINGS.find((x) => x.id === id)).filter((x) => x && x.inst === S.inst);
+    const notes = tuningText();
+    const lbl = `${isBass() ? '🎵' : '🎸'} ${n} · ${tuningName()}`;
+    const extra = `${S.a4 !== 440 ? ` · A4 = ${S.a4} Hz` : ''}${S.lefty ? ` · ${t('leftyShort')}` : ''}`;
+    return `<button class="inst-chip" data-open-sheet="inst" aria-haspopup="dialog" aria-label="${esc(`${t('instrument')}: ${lbl}. ${t('tuning')}: ${notes}${extra}`)}"><span class="ic-main">${esc(lbl)}</span><small>${esc(notes + extra)}</small><span class="caret" aria-hidden="true">▾</span></button>
+      ${sheetSrc('inst', t('instrument'), `<div class="inst" role="group" aria-label="${t('instrument')}">
+        ${seg([['guitar', `🎸 ${t('guitar')}`], ['bass', `🎵 ${t('bass')}`]], S.inst, t('instrument'))}
+        <h3 class="lbl">${t('strings')}</h3>
+        ${seg(STRING_OPTS[S.inst].map((v) => [String(v), String(v)]), String(n), t('strings'))}
+        ${favs.length ? `<h3 class="lbl">★ ${t('ui.favoritas')}</h3><div class="chips fav-chips">${favs.map((x) => `<button class="chip ${x.id === cur ? 'on' : ''}" data-fav-pick="${x.id}" aria-pressed="${x.id === cur}">${esc(S.lang === 'en' ? x.en : x.es)}</button>`).join('')}</div>` : ''}
+        <div class="tun-row"><label class="field grow"><span>${t('tuning')}</span><select data-tuning>${TUNING_GROUPS.map(([g]) => { const items = list.filter((x) => tuningGroup(x) === g); return items.length ? `<optgroup label="${esc(t(`tunGroups.${g}`))}">${items.map((x) => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${S.favTunings.includes(x.id) ? '★ ' : ''}${esc(S.lang === 'en' ? x.en : x.es)}</option>`).join('')}</optgroup>` : ''; }).join('')}${S.custom ? `<option value="custom" selected>${t('custom')}</option>` : ''}</select></label>
+          ${S.custom ? '' : `<button class="icon-btn fav-btn" data-fav-toggle aria-pressed="${S.favTunings.includes(cur)}" aria-label="${S.favTunings.includes(cur) ? t('ui.quitarDeFavoritas') : t('ui.marcarComoFavorita')}">${S.favTunings.includes(cur) ? '★' : '☆'}</button>`}</div>
+        <p class="inst-notes">${esc(notes)}${esc(extra)}</p>
+        <button class="btn ghost small" data-edit-tuning>${icon('edit', 18)} ${t('editTuning')}</button>
+        <h3 class="lbl">${t('hand')}</h3>
+        ${seg([['right', `✋ ${t('rightHanded')}`], ['left', `🤚 ${t('leftHanded')}`]], S.lefty ? 'left' : 'right', t('hand'))}
+      </div>`)}`;
+  }
+  function bindInstrument(root, rerender) {
+    const box = $('.inst', root);
+    if (!box) return;
+    const rr = () => keepSheet(rerender);
+    const segs = $$('.seg', box);
+    bindRadios(segs[0], '[data-v]', (b) => {
+      if (b.dataset.v === S.inst) return;
+      S.inst = b.dataset.v; S.custom = null; S.tuningId = S.inst === 'bass' ? 'std4b' : 'std6'; save(); rr();
+    });
+    bindRadios(segs[1], '[data-v]', (b) => {
+      const n = +b.dataset.v;
+      if (n === nStrings()) return;
+      S.custom = null; S.tuningId = M.TUNINGS.find((x) => x.strings === n && x.inst === S.inst).id; save(); rr();
+    });
+    bindRadios(segs[2], '[data-v]', (b) => { const left = b.dataset.v === 'left'; if (left === S.lefty) return; S.lefty = left; save(); rr(); live(S.lefty ? t('leftHanded') : t('rightHanded')); });
+    $('[data-tuning]', box).addEventListener('change', (e) => { if (e.target.value === 'custom') return; S.custom = null; S.tuningId = e.target.value; save(); rr(); });
+    $$('[data-fav-pick]', box).forEach((b) => b.addEventListener('click', () => { S.custom = null; S.tuningId = b.dataset.favPick; save(); rr(); }));
+    const fv = $('[data-fav-toggle]', box);
+    if (fv) fv.addEventListener('click', () => { const id = preset().id; S.favTunings = S.favTunings.includes(id) ? S.favTunings.filter((x) => x !== id) : [...S.favTunings, id]; save(); rr(); live(S.favTunings.includes(id) ? t('ui.anadidaAFavoritas') : t('ui.quitadaDeFavoritas')); });
+    $('[data-edit-tuning]', box).addEventListener('click', () => editTuning(rr));
+  }
+  function editTuning(rerender) {
+    let notes = tuning().slice();
+    const draw = (m) => {
+      m.el.querySelector('.tune-list').innerHTML = notes.map((x, i) => `<div class="tune-row"><span>${t('stringN', { n: i + 1 })}</span>
+        <button class="icon-btn" data-d="-1" data-i="${i}" aria-label="${t('stringN', { n: i + 1 })}: ${t('semitoneDown')}">−</button>
+        <b aria-live="polite">${esc(tn(x))}<small>${Math.floor(x / 12) - 1}</small></b>
+        <button class="icon-btn" data-d="1" data-i="${i}" aria-label="${t('stringN', { n: i + 1 })}: ${t('semitoneUp')}">+</button>
+        <button class="icon-btn ghost" data-ref="${x}" aria-label="${t('play')} ${esc(tn(x))}">♪</button></div>`).join('');
+    };
+    const m = modal(`<h2>${t('editTuning')}</h2><div class="tune-list"></div><div class="row2"><button class="btn ghost" data-reset>${t('resetTuning')}</button><button class="btn primary" data-ok>OK</button></div>`, { label: t('editTuning') });
+    draw(m);
+    m.el.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-d]');
+      if (d) { const i = +d.dataset.i; notes[i] = Math.max(16, Math.min(76, notes[i] + +d.dataset.d)); draw(m); A.playMidi(notes[i], { dur: 1 }); }
+      const r = e.target.closest('[data-ref]');
+      if (r) A.playMidi(+r.dataset.ref, { dur: 1.2 });
+      if (e.target.closest('[data-reset]')) { notes = preset().notes.slice(); draw(m); }
+      if (e.target.closest('[data-ok]')) {
+        const pre = preset().notes;
+        S.custom = notes.join() === pre.join() ? null : notes; save(); m.close(); rerender();
+      }
+    });
+  }
+
+  /* ---------- Mástil reutilizable ---------- */
+  function board(marks, { from = 0, to = S.frets, dim, tappable = true, what = '' } = {}) {
+    return M.fretboard(neckOpts({ from, to, marks, tappable, dimOutside: dim, aria: t('fbAria', { n: nStrings(), what }) }));
+  }
+  // Selector rápido de trastes visibles
+  const FRET_OPTS = [12, 15, 19, 21, 22, 24];
+  const fretSelect = (id) => `<label class="field inline"><span>${t('frets')}</span><select id="${id}">${FRET_OPTS.map((n) => `<option value="${n}" ${n === S.frets ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  // Scroll del mástil hacia un traste (respeta el espejo de zurdo)
+  function scrollToFret(scr, f) {
+    const frac = f / (S.frets + 1);
+    const max = scr.scrollWidth - scr.clientWidth;
+    scr.scrollLeft = S.lefty ? Math.max(0, max - frac * scr.scrollWidth + 30) : Math.max(0, frac * scr.scrollWidth - 30);
+  }
+  function positionsList(marks) {
+    const tun = tuning();
+    const rows = tun.map((m, i) => {
+      const list = marks.filter((k) => k.s === i + 1).sort((a, b) => a.f - b.f).map((k) => `${t('fretAbbr')} ${k.f}: ${esc(k.name || k.label)}${k.kind === 'root' ? ' ◆' : ''}`).join(' · ');
+      return `<tr><th scope="row">${t('stringN', { n: i + 1 })} (${esc(tn(m))})</th><td>${list}</td></tr>`;
+    }).join('');
+    return `<details class="pos-list"><summary>${t('positionsList')}</summary><table>${rows}</table></details>`;
+  }
+  function bindBoardTaps(root) {
+    $$('.fb-hit', root).forEach((h) => h.addEventListener('pointerdown', () => {
+      const s = +h.dataset.s; const f = +h.dataset.f;
+      if (root.dataset.tapmode === 'pick') return; // el detector inverso maneja sus toques
+      A.playMidi(tuning()[s - 1] + f, { dur: 1.3 });
+      const svg = h.closest('svg');
+      const mk = svg && svg.querySelector(`#${svg.dataset.id}-${s}-${f}`);
+      if (mk) { mk.classList.remove('hit'); void mk.getBoundingClientRect(); mk.classList.add('hit'); }
+    }));
+  }
+
+  /* =========================== Navegación =========================== */
+  const view = $('#view');
+  let cleanup = [];
+  const TABS = ['scales', 'chords', 'practice', 'circles', 'tuner', 'metro'];
+  const TAB_LABEL = { scales: 'tabScales', chords: 'tabChords', circles: 'tabCircles', tuner: 'tabTuner', metro: 'tabMetro' };
+  const tabLabel = (id) => (id === 'practice' ? t('ui.practica') : id === 'metro' ? t('ui.metronomo') : t(TAB_LABEL[id]));
+  function teardown() { cleanup.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); cleanup = []; A.stopAll(); A.Metro.listeners.clear(); if (TU.active) TU.stop(); }
+  function go(tab, push = true) {
+    closeSheet();
+    teardown();
+    S.tab = TABS.includes(tab) || tab === 'settings' ? tab : 'scales';
+    save();
+    if (push) history.pushState({ tab: S.tab }, '', `#${S.tab}`);
+    render();
+  }
+  window.addEventListener('popstate', (e) => { closeSheet(); teardown(); S.tab = (e.state && e.state.tab) || 'scales'; render(); });
+  function renderChrome() {
+    $('#top').innerHTML = `<div class="brand" title="${esc(t('appTagline'))}">${obi(38)}<span class="sr-only">OBI</span></div><span class="sr-only">${t('appTagline')}</span><span class="top-spacer"></span>
+      <button class="icon-btn ghost" id="btn-settings" aria-label="${t('settings')}" title="${t('settings')}">${icon('gear', 24)}</button>`;
+    $('#btn-settings').onclick = () => go('settings');
+    const nav = $('#nav');
+    nav.setAttribute('aria-label', 'OBI');
+    nav.innerHTML = `<div role="tablist" aria-orientation="horizontal">${TABS.map((id) => `<button role="tab" id="tab-${id}" aria-controls="view" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-tab="${id}">${icon(id, 24)}<span>${tabLabel(id)}</span></button>`).join('')}</div>`;
+    const tabs = $$('[role=tab]', nav);
+    tabs.forEach((b, i) => {
+      b.onclick = () => { if (b.dataset.tab !== S.tab) go(b.dataset.tab); };
+      b.onkeydown = (e) => {
+        const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -99, End: 99 }[e.key];
+        if (!k) return;
+        e.preventDefault();
+        const n = k === -99 ? tabs[0] : k === 99 ? tabs[tabs.length - 1] : tabs[(i + k + tabs.length) % tabs.length];
+        n.focus(); go(n.dataset.tab);
+      };
+    });
+    $('#skip').textContent = t('skip');
+  }
+  function render() {
+    renderChrome();
+    view.setAttribute('aria-labelledby', S.tab === 'settings' ? '' : `tab-${S.tab}`);
+    window.scrollTo(0, 0);
+    (VIEWS[S.tab] || VIEWS.scales)();
+  }
+  const VIEWS = {};
+  // acceso único a Escalas: misma tónica y escala, con posición/sistema/superposición reiniciados; notación, afinación y mano se mantienen
+  const openScale = (root, id, keep) => { Object.assign(S.scale, { root: M.mod12(root), id, over: 'none', pos: -1, sys: 'all' }, keep || {}); save(); closeSheet(); go('scales'); };
+  const VC_EAGER = 4;
+
+  /* ---------- 2.4.2: tips con ampolleta (💡), una sola hoja con Básico / Avanzado ---------- */
+  const TIP_LIVE = {}; // línea con el dato vivo de la vista (la llena cada vista al dibujarse)
+  const isTetrad = () => { const ct = M.CHORD_TYPES.find((x) => x[0] === S.chord.type); return !!ct && ct[3].length === 4 && S.chord.mode !== 'det'; };
+  const tipKeyOf = (k) => (k === 'circles' ? (S.circle.tab === 'thirds' ? 'circles3' : 'circles5') : k === 'chords' ? (S.chord.mode === 'det' ? 'chdet' : isTetrad() ? 'tetrads' : 'chords') : k === 'practice' ? (S.pr.tab === 'int' ? (S.pr.im === 'det' ? 'ivdet' : 'intervals') : 'practice') : k);
+  const tipBtn = (k) => (S.tips === false ? '' : `<button class="tip-btn" data-tip="${k}" aria-haspopup="dialog" aria-label="${esc(t('tipsBtn'))}" title="${esc(t('tipsBtn'))}"><span aria-hidden="true">💡</span></button>`);
+  const tipText = (x) => x.replace(/\{n:([A-G][#b]?)\}/g, (_, n) => M.show(n)).replace(/\{m:([A-G][#b]?)\}/g, (_, n) => M.minorName(n));
+  function openTip(k) {
+    const key = tipKeyOf(k); const tip = t(`tips.${key}`);
+    if (!tip || typeof tip !== 'object') return;
+    closeSheet();
+    let lvl = 'b';
+    const liveTxt = TIP_LIVE[key] ? TIP_LIVE[key]() : '';
+    const hasAdv = Array.isArray(tip.a) && tip.a.length > 0; // sin matiz avanzado real → sin pestaña Avanzado
+    const m = modal(`<h2 class="sheet-title"><span aria-hidden="true">💡</span> ${esc(tip.t)}</h2>
+      ${liveTxt ? `<p class="tip-live">${esc(liveTxt)}</p>` : ''}
+      ${hasAdv ? `<div id="tip-lvl">${seg([['b', t('tipsBasic')], ['a', t('tipsAdv')]], 'b', t('tipsBtn'))}</div>` : ''}
+      <ul class="tip-list" id="tip-list" aria-live="polite"></ul>`, { label: tip.t, cls: 'sheet', onClose: () => { if (curSheet && curSheet.key === 'tip') curSheet = null; } });
+    curSheet = { key: 'tip', close: m.close }; // el gesto atrás la cierra como cualquier hoja
+    const draw = () => { m.el.querySelector('#tip-list').innerHTML = tip[lvl].map((x) => `<li>${esc(tipText(x))}</li>`).join(''); };
+    const lv = m.el.querySelector('#tip-lvl');
+    if (lv) bindRadios(lv, '[data-v]', (b) => { lvl = b.dataset.v; $$('[data-v]', lv).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); draw(); });
+    draw();
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-tip]'); if (b) { e.preventDefault(); openTip(b.dataset.tip); } });
+
+  /* ---------- 2.4.2: favoritos por sección (Escalas y Acordes) ----------
+     S.favs.sc = [{ root, id }] · S.favs.ch = [{ root, type, bass, frets|null, tun|null, inst }] */
+  const FAV_MAX = 60;
+  const favList = (k) => { if (!S.favs) S.favs = { sc: [], ch: [] }; if (!Array.isArray(S.favs[k])) S.favs[k] = []; return S.favs[k]; };
+  const sameCh = (a, b) => a.root === b.root && a.type === b.type && String(a.bass) === String(b.bass) && (a.frets || []).join(',') === (b.frets || []).join(',') && (a.tun || '') === (b.tun || '');
+  const favHasSc = (root, id) => favList('sc').some((f) => f.root === root && f.id === id);
+  const favHasCh = (f) => favList('ch').some((x) => sameCh(x, f));
+  const favToggle = (k, item, same) => {
+    const L0 = favList(k); const i = L0.findIndex((x) => same(x, item));
+    if (i >= 0) { L0.splice(i, 1); toast(t('favRemoved')); } else { if (L0.length >= FAV_MAX) { toast(t('favFull', { n: FAV_MAX })); return false; } L0.unshift(item); toast(t('favSaved')); }
+    save(); $$(`[data-favs="${k}"] small`).forEach((x) => { x.textContent = L0.length || ''; });
+    return i < 0;
+  };
+  const starBtn = (on, attrs) => `<button class="star-btn ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}" aria-label="${esc(on ? t('favRemove') : t('favAdd'))}" title="${esc(on ? t('favRemove') : t('favAdd'))}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button>`;
+  const setStar = (b, on) => { if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? t('favRemove') : t('favAdd')); b.title = b.getAttribute('aria-label'); const sp = b.querySelector('span'); if (sp) sp.textContent = on ? '★' : '☆'; };
+  const favChip = (k) => `<button class="chip fav-chip" data-favs="${k}" aria-haspopup="dialog" aria-label="${esc(t('fav'))}"><span aria-hidden="true">★</span> <span class="fc-txt">${t('fav')}</span> <small>${favList(k).length || ''}</small></button>`;
+  const headTools = (k, fav) => `<div class="head-tools">${fav ? favChip(fav) : ''}${tipBtn(k)}</div>`;
+  const moveBtns = (i, n) => `<span class="mv-btns"><button class="mv-btn" data-mv="${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t('fav2.up'))}">▲</button><button class="mv-btn" data-mv="${i}:1" ${i === n - 1 ? 'disabled' : ''} aria-label="${esc(t('fav2.down'))}">▼</button></span>`;
+  let favPending = null; // posición guardada que hay que marcar al abrir Acordes
+  function openFavs(k) {
+    closeSheet();
+    const draw = () => {
+      const L0 = favList(k);
+      let body = '';
+      if (k === 'sc') {
+        body = L0.length ? `<ul class="fav-list">${L0.map((f, i) => { const sc = M.SCALES[f.id]; if (!sc) return ''; const sp = M.spellBest(f.root, sc.iv); return `<li><button class="fav-item" data-open="${i}"><b>${esc(M.show(sp.root))} ${esc(M.scaleName(sc, S.lang))}</b><small>${esc(sp.notes.map((n) => M.show(n)).join(' · '))}${f.pos != null && f.pos >= 0 ? ` · ${esc(t('fav2.posN', { n: f.pos + 1 }))}` : ''}</small></button>${moveBtns(i, L0.length)}${starBtn(true, `data-del="${i}"`)}</li>`; }).join('')}</ul>`
+          : `<p class="muted">${t('favEmptySc')}</p><button class="btn primary" data-pick>${t('favPickSc')}</button>`;
+      } else {
+        const groups = [];
+        L0.forEach((f, i) => { const name = `${M.chordName(M.nameOf(f.root), f.type)}${f.bass !== 'root' && typeof f.bass === 'number' ? `/${M.show(M.nameOf(f.bass))}` : ''}`; let g = groups.find((x) => x.name === name); if (!g) groups.push(g = { name, items: [] }); g.items.push({ f, i }); });
+        body = L0.length ? groups.map((g) => `<h3 class="lbl">${esc(g.name)}</h3><ul class="fav-list">${g.items.map(({ f, i }) => `<li><button class="fav-item" data-open="${i}"><b>${f.frets ? esc(f.frets.slice().reverse().map((x) => (x < 0 ? 'x' : x)).join('-')) : esc(t('favChordOnly'))}</b>${f.frets && f.tun !== tuningKey() ? `<small>⚠ ${esc(t('favOtherTag'))}</small>` : f.bass && String(f.bass).startsWith('i') ? `<small>${esc(['', t('ui.n1AInversion'), t('ui.n2AInversion'), t('ui.n3AInversion')][+String(f.bass).slice(1)] || '')}</small>` : ''}</button>${moveBtns(i, L0.length)}${starBtn(true, `data-del="${i}"`)}</li>`).join('')}</ul>`).join('')
+          : `<p class="muted">${t('favEmptyCh')}</p><button class="btn primary" data-pick>${t('favPickCh')}</button>`;
+      }
+      return body;
+    };
+    const title = k === 'sc' ? t('favScales') : t('favChords');
+    const m = modal(`<h2 class="sheet-title"><span aria-hidden="true">★</span> ${esc(title)}</h2><div class="fav-body"></div>`, { label: title, cls: 'sheet', onClose: () => { if (curSheet && curSheet.key === 'favs') curSheet = null; } });
+    curSheet = { key: 'favs', close: m.close };
+    const box = m.el.querySelector('.fav-body');
+    const bind = () => {
+      box.innerHTML = draw();
+      $$('[data-mv]', box).forEach((b) => b.onclick = () => { const L0 = favList(k); const [i, d] = b.dataset.mv.split(':').map(Number); const j = i + d; if (j < 0 || j >= L0.length) return; [L0[i], L0[j]] = [L0[j], L0[i]]; save(); bind(); const nb = $(`[data-mv="${j}:${d}"]`, box) || $(`[data-mv="${j}:${-d}"]`, box); if (nb) nb.focus(); });
+      $$('[data-del]', box).forEach((b) => b.onclick = () => { favList(k).splice(+b.dataset.del, 1); save(); toast(t('favRemoved')); $$(`[data-favs="${k}"] small`).forEach((x) => { x.textContent = favList(k).length || ''; }); bind(); });
+      $$('[data-open]', box).forEach((b) => b.onclick = () => {
+        const f = favList(k)[+b.dataset.open]; m.close();
+        if (k === 'sc') { openScale(f.root, f.id, f.tun && f.tun === tuningKey() && f.pos != null ? { pos: f.pos, sys: f.sys || 'all' } : null); return; }
+        Object.assign(S.chord, { root: f.root, type: f.type, bass: f.bass, mode: 'ref', cat: 'all' });
+        if (f.frets) { if (f.tun === tuningKey()) favPending = f.frets.join(','); else setTimeout(() => toast(t('favOtherTuning')), 300); }
+        save(); teardown(); if (S.tab === 'chords') VIEWS.chords(); else go('chords');
+      });
+      const pk = $('[data-pick]', box); if (pk) pk.onclick = () => { m.close(); setTimeout(() => openSheet('pick'), 220); };
+    };
+    bind();
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-favs]'); if (b) { e.preventDefault(); openFavs(b.dataset.favs); } });
+
+

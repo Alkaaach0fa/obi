@@ -39,6 +39,49 @@ if (existsSync(man)) {
   console.log('Android: micrófono + widget de metrónomo listos');
 }
 
+
+// 2.4.3: compilación de publicación (R8 reduce el código).
+// Con los secretos OBI_KEYSTORE_B64 / OBI_KEYSTORE_PASS de GitHub se firma SIEMPRE con la misma clave privada
+// (así cada versión se instala encima de la anterior y sirve para Play Store). Sin esos secretos se firma con la
+// clave de depuración que GitHub crea en cada compilación (como hasta la 2.4.2: hay que desinstalar para actualizar).
+const gradle = 'android/app/build.gradle';
+if (existsSync(gradle)) {
+  let g = readFileSync(gradle, 'utf8');
+  const ver = JSON.parse(readFileSync('package.json', 'utf8')).version;
+  const [a, b, c] = ver.split('.').map(Number);
+  g = g.replace(/versionCode \d+/, `versionCode ${a * 10000 + b * 100 + c}`).replace(/versionName "[^"]*"/, `versionName "${ver}"`);
+  if (!g.includes('signingConfigs')) {
+    g = g.replace(/(\n\s*)buildTypes \{/, `$1signingConfigs {
+        obi {
+            if (System.getenv("OBI_KEYSTORE")) {
+                storeFile file(System.getenv("OBI_KEYSTORE"))
+                storePassword System.getenv("OBI_KEYSTORE_PASS")
+                keyAlias System.getenv("OBI_KEY_ALIAS") ?: "obi"
+                keyPassword System.getenv("OBI_KEY_PASS") ?: System.getenv("OBI_KEYSTORE_PASS")
+            }
+        }
+    }$1buildTypes {`);
+  }
+  g = g.replace(/release \{\s*minifyEnabled false/, `release {
+            minifyEnabled true
+            shrinkResources true
+            signingConfig System.getenv("OBI_KEYSTORE") ? signingConfigs.obi : signingConfigs.debug`).replace("getDefaultProguardFile('proguard-android.txt')", "getDefaultProguardFile('proguard-android-optimize.txt')");
+  writeFileSync(gradle, g);
+  const rules = 'android/app/proguard-rules.pro';
+  const keep = `
+# OBI: Capacitor usa reflexión y el puente JavaScript; el widget y el servicio del metrónomo se declaran en el manifiesto
+-keep class com.getcapacitor.** { *; }
+-keep class cl.obi.guitarra.** { *; }
+-keepattributes *Annotation*,JavascriptInterface,Signature,InnerClasses
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepclassmembers class * { @com.getcapacitor.annotation.* <methods>; @com.getcapacitor.PluginMethod <methods>; }
+-dontwarn org.apache.cordova.**
+`;
+  const cur = existsSync(rules) ? readFileSync(rules, 'utf8') : '';
+  if (!cur.includes('OBI: Capacitor')) writeFileSync(rules, cur + keep);
+  console.log(`Android: publicación ${ver} (código ${a * 10000 + b * 100 + c}) con R8${process.env.OBI_KEYSTORE ? ' (clave privada fija)' : ' (clave de depuración: sin secretos de firma)'}`);
+}
+
 const plist = 'ios/App/App/Info.plist';
 if (existsSync(plist)) {
   let s = readFileSync(plist, 'utf8');

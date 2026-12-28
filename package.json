@@ -1,25 +1,31 @@
 {
   "name": "obi-guitarra",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "private": true,
-  "description": "OBI 2.1: escalas, acordes, círculos, afinador para guitarra y bajo, y metrónomo (web app + Android + iOS con Capacitor)",
+  "description": "OBI: escalas, acordes, círculos, afinador para guitarra y bajo, metrónomo y práctica (web app + Android + iOS con Capacitor)",
   "scripts": {
     "serve": "npx http-server www -p 8080 -c-1",
     "sync": "cap sync",
     "android": "cap open android",
     "ios": "cap open ios",
     "icons": "capacitor-assets generate --android --ios --iconBackgroundColor '#14100d' --iconBackgroundColorDark '#14100d' --splashBackgroundColor '#14100d' --splashBackgroundColorDark '#14100d'",
-    "test": "node tests/voicings.test.mjs && node tests/pitch-notation.test.mjs && node tests/detectors.test.mjs && node tests/i18n.test.mjs"
+    "test": "node scripts/build-app.mjs --check && node tests/voicings.test.mjs && node tests/pitch-notation.test.mjs && node tests/detectors.test.mjs && node tests/i18n.test.mjs",
+    "build": "node scripts/build-app.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "minify": "node scripts/minify.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
     "@capacitor/ios": "^8.0.0",
-    "@capacitor/share": "^8.0.0",
-    "@capacitor/filesystem": "^8.0.0"
+    "@capacitor/share": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^8.0.0"
+    "@capacitor/cli": "^8.0.0",
+    "csso-cli": "^4.0.2",
+    "playwright": "^1.66.1",
+    "terser": "^5.51.4"
   }
 }

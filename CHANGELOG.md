@@ -1,5 +1,16 @@
 # Registro de cambios de OBI
 
+## 2.4.3 — 28 dic 2026 (plan de mejoras)
+1. Inglés: refuerzo positivo unificado en "Excellent / Good" en toda la app.
+2. Todos los textos de la interfaz pasan a `i18n.js` (quedaban 357 escritos dentro de `app.js`); la prueba de idioma verifica que ES y EN tengan las mismas claves.
+3. GitHub abre cada pantalla en ES y EN en un navegador antes de compilar y detiene la compilación ante cualquier error (`tests/smoke.mjs`).
+4. Ajustes → Práctica y datos → Respaldo de datos: exportar (compartir archivo .json y copiar al portapapeles) e importar (pegar texto o elegir archivo). "Borrar ajustes" ahora también borra las estadísticas.
+5. Tips propios para Metrónomo, Detector de intervalos y Detector de acordes.
+6. Práctica: en pantallas de hasta 480 px las 4 pestañas van en 2 × 2 y se lee "Cuestionario Blitz" completo.
+7. Favoritos de escalas recuerdan la posición (si la afinación coincide) y ambas listas se pueden reordenar con ▲ ▼.
+8. `app.js` se edita en 8 módulos (`src/app/`) y se une con `node scripts/build-app.mjs`; el APK lleva JS y CSS minificados.
+9. El APK es una compilación de publicación (R8). Queda listo para firmarse siempre con la misma clave en cuanto se agreguen los secretos OBI_KEYSTORE_B64 y OBI_KEYSTORE_PASS en GitHub. Cada versión queda respaldada en GitHub como publicación vX.Y.Z.
+
 ## 2.4.2 — 27 dic 2026
 - "Bolsillo" pasa a llamarse **Cuestionario Blitz** (EN: *Blitz Quiz*). La clave interna `pocket`, el almacenamiento y los accesos se mantienen.
 - **Tips con ampolleta (💡)** en Escalas, Acordes (con tip propio para acordes con séptima), Círculos (quintas y terceras), Afinador y Práctica (Intervalos). Se abren en una sola hoja con Básico y Avanzado. Se ocultan con "Mostrar tips" en Ajustes.
