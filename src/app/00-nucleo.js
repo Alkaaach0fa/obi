@@ -1,4 +1,4 @@
-/* OBI 0.2.4.14 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.5 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.14';
+  const VERSION = '0.2.5';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,7 +28,8 @@
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
-    circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain' },
+    circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain', rot: 0 },
+    prog: { mode: 'maj', beats: 4, bars: [], bpm: 90, pat: 'bar', loop: true, click: false, view: 'names', len: 4, saved: [], tpl: 'pop', end: 16 },
     metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [] },
     click: 'click', tab: 'scales',
     pr: {
@@ -102,7 +103,7 @@
   // 0.2.4.14: "Qué mostrar" (números, marcas, nombres de las cuerdas) y la cejilla dibujada en el mástil (vista sonido real)
   const neckOpts = (o = {}) => {
     const sh = S.show || {}; const base = o.tuning ? 0 : (S.capoView === 'real' ? capoN() : 0);
-    const r = { tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, capo: base, ...o };
+    const r = { tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, capo: base, capoMark: !o.tuning && S.capoView !== 'real' && capoN() ? capoN() : 0, ...o };
     if (sh.names === false) r.names = false;
     if (sh.numbers === false) r.numbers = false;
     if (sh.inlays === false) r.inlays = false;
@@ -264,7 +265,7 @@
   // catálogo agrupado: estándar y descensos · drop · abiertas · otras
   const TUNING_GROUPS = [['std'], ['drop'], ['open'], ['other']];
   const tuningGroup = (x) => (/^drop/.test(x.id) ? 'drop' : /^open/.test(x.id) ? 'open' : /dadgad|tenor|bead/.test(x.id) ? 'other' : 'std');
-  function instrumentBar() {
+  function instrumentBar(opts = {}) {
     const n = nStrings();
     const list = M.TUNINGS.filter((x) => x.strings === n && x.inst === S.inst);
     const cur = S.custom ? 'custom' : preset().id;
@@ -272,7 +273,8 @@
     const notes = tuningText();
     const lbl = `${isBass() ? '🎵' : '🎸'} ${n} · ${tuningName()}`;
     const extra = `${capoN() ? ` · ${t('capo.short', { n: capoN() })}` : ''}${S.a4 !== 440 ? ` · A4 = ${S.a4} Hz` : ''}${S.lefty ? ` · ${t('leftyShort')}` : ''}`;
-    return `<button class="inst-chip" data-open-sheet="inst" aria-haspopup="dialog" aria-label="${esc(`${t('instrument')}: ${lbl}. ${t('tuning')}: ${notes}${extra}`)}"><span class="ic-main">${esc(lbl)}</span><small>${esc(notes + extra)}</small><span class="caret" aria-hidden="true">▾</span></button>
+    const capoChip = !opts.noCapo && capoN() ? `<button class="capo-chip" data-capo-flip aria-label="${esc(`${t('capo.short', { n: capoN() })}. ${t('capo.flipTo', { v: S.capoView === 'real' ? t('capo.viewShape') : t('capo.viewReal') })}`)}"><span class="capo-ic" aria-hidden="true"></span>${esc(t('capo.short', { n: capoN() }))} · ${esc(S.capoView === 'real' ? t('capo.viewReal') : t('capo.viewShape'))} <span aria-hidden="true">⇄</span></button>` : '';
+    return `${capoChip}<button class="inst-chip" data-open-sheet="inst" aria-haspopup="dialog" aria-label="${esc(`${t('instrument')}: ${lbl}. ${t('tuning')}: ${notes}${extra}`)}"><span class="ic-main">${esc(lbl)}</span><small>${esc(notes + extra)}</small><span class="caret" aria-hidden="true">▾</span></button>
       ${sheetSrc('inst', t('instrument'), `<div class="inst" role="group" aria-label="${t('instrument')}">
         ${seg([['guitar', `🎸 ${t('guitar')}`], ['bass', `🎵 ${t('bass')}`]], S.inst, t('instrument'))}
         <h3 class="lbl">${t('strings')}</h3>
@@ -309,6 +311,8 @@
     const fv = $('[data-fav-toggle]', box);
     if (fv) fv.addEventListener('click', () => { const id = preset().id; S.favTunings = S.favTunings.includes(id) ? S.favTunings.filter((x) => x !== id) : [...S.favTunings, id]; save(); rr(); live(S.favTunings.includes(id) ? t('ui.anadidaAFavoritas') : t('ui.quitadaDeFavoritas')); });
     $('[data-edit-tuning]', box).addEventListener('click', () => editTuning(rr));
+    // capotraste: el chip junto a la barra cambia de vista con un toque (0.2.5)
+    $$('[data-capo-flip]', root).forEach((b) => b.addEventListener('click', () => { S.capoView = S.capoView === 'real' ? 'shape' : 'real'; save(); apply(); live(S.capoView === 'real' ? t('capo.viewReal') : t('capo.viewShape')); rerender(); }));
     // cejilla (0.2.4.14)
     $$('[data-capo]', box).forEach((b) => b.addEventListener('click', () => {
       const d = +b.dataset.capo; S.capo = d === 0 ? 0 : Math.max(0, Math.min(12, capoN() + d)); save(); apply();
@@ -470,7 +474,8 @@
   document.body.appendChild(stopAllBtn);
   const syncStopAll = (st = A.playState()) => {
     stopAllBtn.textContent = `■ ${t('ui2.stopSound')}`;
-    stopAllBtn.hidden = !(st.any && S.tab !== 'metro' && !(S.show && S.show.stopBtn === false));
+    // en Metrónomo y en Progresiones ya hay un botón grande de detener
+    stopAllBtn.hidden = !(st.any && S.tab !== 'metro' && !(S.tab === 'circles' && S.circle.tab === 'prog') && !(S.show && S.show.stopBtn === false));
   };
   stopAllBtn.onclick = () => { A.stopAll(); Wake.update(); live(t('ui2.soundStopped')); };
   A.onState((st) => { syncStopAll(st); Wake.update(); });

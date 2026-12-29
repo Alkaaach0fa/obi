@@ -52,7 +52,7 @@
     const P = S.pr;
     view.innerHTML = `<header class="page-head compact row"><h1>${t('ui.practica')}</h1><span class="top-spacer"></span>${headTools('practice')}</header>
       <div id="pr-tabs" class="tabs4">${seg([['int', t('ui.intervalos')], ['ear', t('ui.oido')], ['read', t('ui.lectura')], ['pocket', `⚡ ${t('blitz')}`]], P.tab, t('ui.practica'))}</div>
-      <div class="ctx-row">${instrumentBar()}</div>
+      <div class="ctx-row">${instrumentBar({ noCapo: true })}</div>
       <div id="pr-box"></div>`;
     bindRadios($('#pr-tabs'), '[data-v]', (b) => { P.tab = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#pr-tabs [data-v="${P.tab}"]`).focus(); });
     bindInstrument(view, () => { teardown(); VIEWS.practice(); });

@@ -2,6 +2,14 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.5 — 29 dic 2026
+- Círculos → Progresiones (nuevo): se elige tonalidad (mayor o menor) y se arma una progresión en una grilla (cada fila es un compás, cada casilla un tiempo). Los acordes de la tonalidad aparecen como fichas coloreadas por función: reposo (verde), alejamiento (azul) y tensión (rojo). Tocar una ficha la hace sonar y la agrega al final con la duración elegida (1 tiempo, 2 tiempos o un compás); tocar una casilla permite cambiar el acorde, dejar que siga el anterior o abrirlo en Acordes.
+- 10 plantillas: Pop, Balada, Canon, Rock (I–♭VII–IV), Blues de 12, Jazz ii–V–I, Bolero, Cumbia, Cadencia andaluza y Metal (i–♭VI–♭VII).
+- Reproducción con rasgueo por compás, en cada tiempo o arpegio; tempo de 40 a 220 BPM, repetir, pulso opcional y la casilla que suena marcada. Vista de nombres o grados. Progresiones guardadas (hasta 20) con su tonalidad, tempo y rasgueo.
+- Círculo de quintas: ahora gira (arrastrando o con ↺ ↻) para dejar la tonalidad arriba, con giro suave por el camino más corto. Una ventana fija marca los 6 acordes del tono (IV · I · V afuera, ii · vi · iii adentro) coloreados por función, y el vii° aparece en el centro. Los acordes de la tonalidad también se colorean por función.
+- Capotraste más visible: chip "Capotraste en el N · Ver formas ⇄" junto a la barra del instrumento en Acordes y Escalas, que cambia de vista con un toque; en "Ver formas" la cejuela del mástil se dibuja como capotraste; los diagramas de posiciones llevan la etiqueta "Capo N".
+- El botón flotante "Detener sonido" no aparece en Progresiones (ya tiene su botón de detener). Pruebas automáticas nuevas para el círculo (12 tonalidades) y Progresiones (plantillas, tocar, detener, agregar y guardar).
+
 ## 0.2.4.14 — 29 dic 2026
 - Arreglo: el botón Tap del Metrónomo mostraba "[object Object]" (los textos de Toca la nota pisaban la clave "tap"); también se corrigió la etiqueta "Ver" de Escalas, que la nueva sección iba a pisar. Nueva prueba automática: ninguna pantalla puede mostrar "[object Object]", "undefined" o "NaN" (ES, EN, con y sin capotraste).
 - Capotraste, en la hoja Instrumento (desde cualquier pantalla o Ajustes → Instrumento). Traste del 1 al 12 con − / +. Dos vistas: "Ver formas" (lo que digitas, como si el capotraste fuera la cejuela; el sonido se transpone) y "Ver sonido real" (nombres reales, trastes contados desde el capotraste, dibujado en el mástil, con los números de traste reales). Bajo el nombre del acorde o la escala aparece "Capotraste en el 2 · suena como Re" o "· se digita como Si♭". El afinador y Práctica no cambian. En español se llama capotraste para no confundirlo con los acordes con cejilla.

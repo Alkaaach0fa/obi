@@ -41,6 +41,33 @@ for (const st of [{ lang: 'es' }, { lang: 'en' }, { lang: 'es', capo: 3, capoVie
   await p.close();
 }
 console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin capotraste)');
+// 0.2.5: Progresiones y círculo que gira
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  p.on('pageerror', (e) => errs.push(`progresiones: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false }))); await p.reload(); await p.waitForTimeout(500);
+  await p.evaluate(() => OBI.go('circles')); await p.waitForTimeout(300);
+  for (let k = 0; k < 12; k++) { await p.click(`.cseg[data-k="${k}"]`); await p.waitForTimeout(60); const ok = await p.evaluate((kk) => OBI.S.circle.key === kk && document.querySelectorAll('.cseg.fn-rest').length === 3 && document.querySelectorAll('.cseg.fn-away').length === 2 && document.querySelectorAll('.cseg.fn-tense').length === 1, k); if (!ok) bad(`círculo: la ventana no marca bien la tonalidad ${k}`); }
+  await p.click('[data-rot="1"]'); await p.waitForTimeout(100);
+  if (await p.evaluate(() => OBI.S.circle.key) !== 0) bad('círculo: ↻ no gira a la tonalidad siguiente');
+  await p.evaluate(() => { OBI.S.circle.tab = 'prog'; OBI.go('circles'); }); await p.waitForTimeout(300);
+  for (const tp of ['pop', 'blues', 'canon', 'andaluza', 'metal']) {
+    await p.click(`[data-tpl="${tp}"]`); await p.waitForTimeout(120);
+    const n = await p.$$eval('.pg-cell:not(.hold)', (x) => x.length); if (!n) bad(`progresiones: la plantilla ${tp} no cargó acordes`);
+  }
+  await p.click('#pg-go'); await p.waitForTimeout(1500);
+  if (!(await p.evaluate(() => OBI_AUDIO.Prog.playing))) bad('progresiones: no empezó a sonar');
+  if (!(await p.$('.pg-cell.now'))) bad('progresiones: no marca la casilla que suena');
+  await p.click('#pg-go'); await p.waitForTimeout(200);
+  if (await p.evaluate(() => OBI_AUDIO.Prog.playing)) bad('progresiones: no se detuvo');
+  await p.click('#pg-clear'); await p.click('.pg-chip[data-d="i"]'); await p.click('.pg-chip[data-d="V7"]');
+  const bars = await p.evaluate(() => OBI.S.prog.bars.flat().filter(Boolean));
+  if (bars.join(',') !== 'i,V7') bad(`progresiones: agregar acordes dio ${bars}`);
+  await p.click('#pg-save'); await p.waitForTimeout(100);
+  if (!(await p.evaluate(() => OBI.S.prog.saved.length))) bad('progresiones: no se guardó');
+  await p.close();
+  console.log('  ✓ círculo que gira (12 tonalidades) y progresiones (plantillas, tocar, detener, agregar, guardar)');
+}
 
 const SETS = [];
 const tunings = [['std6', 6], ['std7', 7], ['std8', 8], ['std4b', 4], ['std5b', 5]];

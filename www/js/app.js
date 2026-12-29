@@ -1,4 +1,4 @@
-/* OBI 0.2.4.14 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.5 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.14';
+  const VERSION = '0.2.5';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,7 +28,8 @@
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
-    circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain' },
+    circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain', rot: 0 },
+    prog: { mode: 'maj', beats: 4, bars: [], bpm: 90, pat: 'bar', loop: true, click: false, view: 'names', len: 4, saved: [], tpl: 'pop', end: 16 },
     metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [] },
     click: 'click', tab: 'scales',
     pr: {
@@ -102,7 +103,7 @@
   // 0.2.4.14: "Qué mostrar" (números, marcas, nombres de las cuerdas) y la cejilla dibujada en el mástil (vista sonido real)
   const neckOpts = (o = {}) => {
     const sh = S.show || {}; const base = o.tuning ? 0 : (S.capoView === 'real' ? capoN() : 0);
-    const r = { tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, capo: base, ...o };
+    const r = { tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, capo: base, capoMark: !o.tuning && S.capoView !== 'real' && capoN() ? capoN() : 0, ...o };
     if (sh.names === false) r.names = false;
     if (sh.numbers === false) r.numbers = false;
     if (sh.inlays === false) r.inlays = false;
@@ -264,7 +265,7 @@
   // catálogo agrupado: estándar y descensos · drop · abiertas · otras
   const TUNING_GROUPS = [['std'], ['drop'], ['open'], ['other']];
   const tuningGroup = (x) => (/^drop/.test(x.id) ? 'drop' : /^open/.test(x.id) ? 'open' : /dadgad|tenor|bead/.test(x.id) ? 'other' : 'std');
-  function instrumentBar() {
+  function instrumentBar(opts = {}) {
     const n = nStrings();
     const list = M.TUNINGS.filter((x) => x.strings === n && x.inst === S.inst);
     const cur = S.custom ? 'custom' : preset().id;
@@ -272,7 +273,8 @@
     const notes = tuningText();
     const lbl = `${isBass() ? '🎵' : '🎸'} ${n} · ${tuningName()}`;
     const extra = `${capoN() ? ` · ${t('capo.short', { n: capoN() })}` : ''}${S.a4 !== 440 ? ` · A4 = ${S.a4} Hz` : ''}${S.lefty ? ` · ${t('leftyShort')}` : ''}`;
-    return `<button class="inst-chip" data-open-sheet="inst" aria-haspopup="dialog" aria-label="${esc(`${t('instrument')}: ${lbl}. ${t('tuning')}: ${notes}${extra}`)}"><span class="ic-main">${esc(lbl)}</span><small>${esc(notes + extra)}</small><span class="caret" aria-hidden="true">▾</span></button>
+    const capoChip = !opts.noCapo && capoN() ? `<button class="capo-chip" data-capo-flip aria-label="${esc(`${t('capo.short', { n: capoN() })}. ${t('capo.flipTo', { v: S.capoView === 'real' ? t('capo.viewShape') : t('capo.viewReal') })}`)}"><span class="capo-ic" aria-hidden="true"></span>${esc(t('capo.short', { n: capoN() }))} · ${esc(S.capoView === 'real' ? t('capo.viewReal') : t('capo.viewShape'))} <span aria-hidden="true">⇄</span></button>` : '';
+    return `${capoChip}<button class="inst-chip" data-open-sheet="inst" aria-haspopup="dialog" aria-label="${esc(`${t('instrument')}: ${lbl}. ${t('tuning')}: ${notes}${extra}`)}"><span class="ic-main">${esc(lbl)}</span><small>${esc(notes + extra)}</small><span class="caret" aria-hidden="true">▾</span></button>
       ${sheetSrc('inst', t('instrument'), `<div class="inst" role="group" aria-label="${t('instrument')}">
         ${seg([['guitar', `🎸 ${t('guitar')}`], ['bass', `🎵 ${t('bass')}`]], S.inst, t('instrument'))}
         <h3 class="lbl">${t('strings')}</h3>
@@ -309,6 +311,8 @@
     const fv = $('[data-fav-toggle]', box);
     if (fv) fv.addEventListener('click', () => { const id = preset().id; S.favTunings = S.favTunings.includes(id) ? S.favTunings.filter((x) => x !== id) : [...S.favTunings, id]; save(); rr(); live(S.favTunings.includes(id) ? t('ui.anadidaAFavoritas') : t('ui.quitadaDeFavoritas')); });
     $('[data-edit-tuning]', box).addEventListener('click', () => editTuning(rr));
+    // capotraste: el chip junto a la barra cambia de vista con un toque (0.2.5)
+    $$('[data-capo-flip]', root).forEach((b) => b.addEventListener('click', () => { S.capoView = S.capoView === 'real' ? 'shape' : 'real'; save(); apply(); live(S.capoView === 'real' ? t('capo.viewReal') : t('capo.viewShape')); rerender(); }));
     // cejilla (0.2.4.14)
     $$('[data-capo]', box).forEach((b) => b.addEventListener('click', () => {
       const d = +b.dataset.capo; S.capo = d === 0 ? 0 : Math.max(0, Math.min(12, capoN() + d)); save(); apply();
@@ -470,7 +474,8 @@
   document.body.appendChild(stopAllBtn);
   const syncStopAll = (st = A.playState()) => {
     stopAllBtn.textContent = `■ ${t('ui2.stopSound')}`;
-    stopAllBtn.hidden = !(st.any && S.tab !== 'metro' && !(S.show && S.show.stopBtn === false));
+    // en Metrónomo y en Progresiones ya hay un botón grande de detener
+    stopAllBtn.hidden = !(st.any && S.tab !== 'metro' && !(S.tab === 'circles' && S.circle.tab === 'prog') && !(S.show && S.show.stopBtn === false));
   };
   stopAllBtn.onclick = () => { A.stopAll(); Wake.update(); live(t('ui2.soundStopped')); };
   A.onState((st) => { syncStopAll(st); Wake.update(); });
@@ -1340,7 +1345,7 @@
           const invTxt = v.inv >= 0 ? INV[v.inv] : `/${M.show(M.nameOf(v.bassPc))}`;
           const extra = `${invTxt}${v.barre ? ` · ${t('ui.cejilla')} ${v.barre.fret}` : ''}`;
           // 2.4.1: solo se dibujan de inmediato los primeros diagramas; el resto al acercarse al deslizar
-          const dia = i < VC_EAGER ? M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre }) : '<span class="cd-ph" aria-hidden="true"></span>';
+          const dia = i < VC_EAGER ? M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre, capo: capoN(), capoLbl: t('capo.diag', { n: capoN() }) }) : '<span class="cd-ph" aria-hidden="true"></span>';
           const fv = favHasCh(chFav(v));
           return `<button class="vcard ${i === selV ? 'on' : ''}" role="listitem" data-vi="${i}" aria-pressed="${i === selV}" aria-label="${esc(title)}: ${desc}, ${esc(extra)}, ${i + 1} ${t('ui.de')} ${voicingList.length}${fv ? `, ${esc(t('fav'))}` : ''}">${fv ? '<span class="v-star" aria-hidden="true">★</span>' : ''}${dia}<small>${desc}</small><small class="v-extra">${esc(extra)}</small></button>`;
         }).join('');
@@ -1365,7 +1370,7 @@
             const b = ph.parentElement; if (b.offsetLeft > lim) return;
             const v = voicingList[+b.dataset.vi]; const desc = v.frets.slice().reverse().map((f) => (f < 0 ? 'x' : f)).join('-');
             const roots = v.frets.map((f, j) => (f >= 0 && M.mod12(tun[j] + f) === M.mod12(c0.root) ? j + 1 : 0)).filter(Boolean);
-            ph.outerHTML = M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre });
+            ph.outerHTML = M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre, capo: capoN(), capoLbl: t('capo.diag', { n: capoN() }) });
           });
         };
         grid.onscroll = () => requestAnimationFrame(() => { updCount(); fillLazy(); });
@@ -1429,10 +1434,10 @@
   VIEWS.circles = () => {
     const c = S.circle;
     view.innerHTML = `<header class="page-head row"><h1>${t('circlesTitle')}</h1><span class="top-spacer"></span>${headTools('circles')}</header>
-      <div id="circ-tab">${seg([['fifths', t('fifths')], ['thirds', t('thirds')]], c.tab, t('circlesTitle'))}</div>
+      <div id="circ-tab">${seg([['fifths', t('fifths')], ['thirds', t('thirds')], ['prog', t('prog.title')]], c.tab, t('circlesTitle'))}</div>
       <div id="circ"></div>`;
-    bindRadios($('#circ-tab'), '[data-v]', (b) => { c.tab = b.dataset.v; save(); VIEWS.circles(); });
-    if (c.tab === 'fifths') fifthsView($('#circ')); else thirdsView($('#circ'));
+    bindRadios($('#circ-tab'), '[data-v]', (b) => { c.tab = b.dataset.v; save(); teardown(); VIEWS.circles(); });
+    if (c.tab === 'fifths') fifthsView($('#circ')); else if (c.tab === 'prog') progView($('#circ')); else thirdsView($('#circ'));
   };
   // índice del círculo (0 = Do, 1 = Sol…) → clase de altura → grafía de tonalidad según la enarmonía global
   const keyPc = (i) => (i * 7) % 12;
@@ -1460,20 +1465,63 @@
     const inner = ringSegments(12, 112, 66, 180, 180);
     const iv = (k + 11) % 12; const v = (k + 1) % 12;
     const sig = keySig(k);
+    // 0.2.5: ventana de la tonalidad. El círculo gira para dejar la tonalidad arriba; en la ventana quedan los 6 acordes
+    // del tono (IV · I · V afuera, ii · vi · iii adentro) coloreados por función. El vii° se indica bajo la ventana.
+    const FNL = { rest: t('prog.fnRest'), away: t('prog.fnAway'), tense: t('prog.fnTense') };
+    const fnOf = (i, minor) => { const rel = (i - k + 12) % 12; if (!minor) return rel === 0 ? ['I', 'rest'] : rel === 11 ? ['IV', 'away'] : rel === 1 ? ['V', 'tense'] : null; return rel === 0 ? ['vi', 'rest'] : rel === 11 ? ['ii', 'away'] : rel === 1 ? ['iii', 'rest'] : null; };
+    if (c.rot == null || !Number.isFinite(c.rot)) c.rot = -k * 30;
+    const prevRot = c.rot;
+    // ángulo acumulado: el giro va siempre por el camino más corto
+    const want = -k * 30; const dRot = ((want - c.rot) % 360 + 540) % 360 - 180; c.rot += dRot;
+    const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return `${(180 + r * Math.cos(a)).toFixed(1)} ${(180 + r * Math.sin(a)).toFixed(1)}`; };
+    const winPath = `M${pt(64, -135)} L${pt(172, -135)} A172 172 0 0 1 ${pt(172, -45)} L${pt(64, -45)} A64 64 0 0 0 ${pt(64, -135)}Z`;
+    const notes7 = majorNotes(k);
+    const winLbls = '';
     // empates enarmónicos (Fa♯/Sol♭, Re♯m/Mi♭m): en tonalidades con bemoles se escriben con bemoles y viceversa
     const ctxName = (pc, minor) => { const base = M.keyRoot(pc, minor); const alt = M.keyAlt(pc, minor); if (!alt) return base; if (sig < 0 && base.includes('#')) return alt; if (sig > 0 && base.includes('b')) return alt; return base; };
     const keyName = (i) => M.show(ctxName(keyPc(i), false));
     const minLbl = (i) => M.minorName(ctxName((keyPc(i) + 9) % 12, true));
     const altOf = (i, minor) => { const a = M.keyAlt(minor ? (keyPc(i) + 9) % 12 : keyPc(i), minor); return a ? (minor ? M.minorName(a) : M.show(a)) : null; };
     box.innerHTML = `<p class="muted">${t('fifthsSub')}</p>
-      <div class="circle-wrap"><svg viewBox="0 0 360 360" class="circle" role="group" aria-label="${t('fifths')}">
-        ${outer.map((s, i) => `<g class="cseg ${i === k ? 'sel' : ''} ${i === iv || i === v ? 'nb' : ''}" role="button" tabindex="0" data-k="${i}" aria-pressed="${i === k}" aria-label="${esc(keyName(i))} ${t('major')}${i === iv ? ' (IV)' : i === v ? ' (V)' : ''}"><path d="${s.d}"/><text x="${s.lx}" y="${s.ly + 6}" class="cmaj">${esc(keyName(i))}</text></g>`).join('')}
-        ${inner.map((s, i) => `<g class="cseg inner ${i === k ? 'sel' : ''} ${i === iv || i === v ? 'nb' : ''}" role="button" tabindex="0" data-k="${i}" aria-label="${esc(minLbl(i))}"><path d="${s.d}"/><text x="${s.lx}" y="${s.ly + 5}" class="cmin">${esc(minLbl(i))}</text></g>`).join('')}
+      <div class="circle-wrap"><svg viewBox="0 0 360 360" class="circle wheel-svg" role="group" aria-label="${t('fifths')}">
+        <g class="wheel" style="--rot:${prevRot}deg">
+        ${outer.map((s, i) => { const f = fnOf(i, false); return `<g class="cseg ${i === k ? 'sel' : ''} ${f ? `fn-${f[1]}` : 'out'}" role="button" tabindex="0" data-k="${i}" aria-pressed="${i === k}" aria-label="${esc(keyName(i))} ${t('major')}${f ? ` (${f[0]}, ${FNL[f[1]]})` : ''}"><path d="${s.d}"/><text x="${s.lx}" y="${s.ly + 6}" class="cmaj">${esc(keyName(i))}</text></g>`; }).join('')}
+        ${inner.map((s, i) => { const f = fnOf(i, true); return `<g class="cseg inner ${f ? `fn-${f[1]}` : 'out'}" role="button" tabindex="0" data-k="${i}" aria-label="${esc(minLbl(i))}${f ? ` (${f[0]}, ${FNL[f[1]]})` : ''}"><path d="${s.d}"/><text x="${s.lx}" y="${s.ly + 5}" class="cmin">${esc(minLbl(i))}</text></g>`; }).join('')}
+        </g>
+        <path d="${winPath}" class="cwindow" aria-hidden="true"/>
+        ${winLbls}
         <circle cx="180" cy="180" r="62" class="ccenter"/>
         <text x="180" y="176" class="cbig">${esc(keyName(k))}</text>
         <text x="180" y="200" class="csmall">${sig === 0 ? t('noAcc') : sig > 0 ? t('sharps', { n: sig }) : t('flats', { n: -sig })}</text>
+        <text x="180" y="220" class="csmall cvii">vii° ${esc(M.chordName(notes7[6], 'dim'))}</text>
       </svg></div>
+      <div class="wheel-ctl"><button class="icon-btn" data-rot="-1" aria-label="${t('prog.rotLeft')}">↺</button><p class="pg-legend small"><span class="fn-dot fn-rest"></span>${FNL.rest} · <span class="fn-dot fn-away"></span>${FNL.away} · <span class="fn-dot fn-tense"></span>${FNL.tense}</p><button class="icon-btn" data-rot="1" aria-label="${t('prog.rotRight')}">↻</button></div>
+      <p class="muted small center">${t('prog.wheelHint')}</p>
       <section class="card info" aria-live="polite"></section>`;
+    // giro suave: se dibuja en el ángulo anterior y en el cuadro siguiente pasa al nuevo (camino más corto)
+    const wheel = $('.wheel', box);
+    requestAnimationFrame(() => requestAnimationFrame(() => { wheel.style.setProperty('--rot', `${c.rot}deg`); }));
+    // arrastrar para girar: al soltar se fija en la tonalidad más cercana
+    const svgEl = $('.wheel-svg', box); let drag = null; let dragged = false;
+    const angAt = (e) => { const r = svgEl.getBoundingClientRect(); return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI; };
+    svgEl.addEventListener('pointerdown', (e) => { drag = { a0: angAt(e), r0: c.rot }; dragged = false; });
+    svgEl.addEventListener('pointermove', (e) => {
+      if (!drag) return; let d = angAt(e) - drag.a0; if (d > 180) d -= 360; if (d < -180) d += 360;
+      if (!dragged && Math.abs(d) > 8) { dragged = true; wheel.classList.add('dragging'); try { svgEl.setPointerCapture(e.pointerId); } catch (er) { /* nada */ } }
+      if (dragged) wheel.style.setProperty('--rot', `${drag.r0 + d}deg`);
+    });
+    const endDrag = (e) => {
+      if (!drag) return; const d0 = drag; drag = null;
+      if (!dragged) return;
+      wheel.classList.remove('dragging');
+      let d = angAt(e) - d0.a0; if (d > 180) d -= 360; if (d < -180) d += 360;
+      const steps = Math.round(d / 30); const nk = (k - steps + 1200) % 12;
+      setTimeout(() => { dragged = false; }, 0);
+      setKey(nk, d0.r0 + d);
+    };
+    svgEl.addEventListener('pointerup', endDrag); svgEl.addEventListener('pointercancel', endDrag);
+    $$('[data-rot]', box).forEach((b) => b.onclick = () => setKey((k + +b.dataset.rot + 12) % 12));
+    function setKey(nk, fromRot) { if (fromRot != null) c.rot = fromRot; c.key = nk; save(); fifthsView(box); live(`${keyName(nk)} ${t('major')}`); }
     const notes = majorNotes(k);
     const QUAL = ['maj', 'm', 'm', 'maj', 'maj', 'm', 'dim'];
     const ROM = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
@@ -1484,7 +1532,7 @@
       <p>${t('relMinor')}: <b>${esc(M.minorName(minName(k)))}</b>${altMin ? ` <small class="muted">(= ${esc(altMin)})</small>` : ''} · ${t('keySig')}: <b>${sig === 0 ? t('noAcc') : sig > 0 ? t('sharps', { n: sig }) : t('flats', { n: -sig })}</b></p>
       <ul class="notes-line">${notes.map((n, i) => `<li class="note-pill ${i === 0 ? 'is-root' : ''}"><b>${esc(M.show(n))}</b><small>${i + 1}</small></li>`).join('')}</ul>
       <h3>${t('diatonic')}</h3>
-      <div class="chord-row">${notes.map((n, i) => `<button class="chord-chip" data-deg="${i}"><small>${ROM[i]}</small><b>${esc(M.chordName(n, QUAL[i]))}</b></button>`).join('')}</div>
+      <div class="chord-row">${notes.map((n, i) => `<button class="chord-chip fn-${['rest', 'away', 'rest', 'away', 'tense', 'rest', 'tense'][i]}" data-deg="${i}"><small>${ROM[i]}</small><b>${esc(M.chordName(n, QUAL[i]))}</b></button>`).join('')}</div>
       <p class="small">${t('neighbors')}: <b>${esc(M.show(notes[3]))}</b> (IV) · <b>${esc(M.show(notes[4]))}</b> (V)</p>
       <button class="btn primary" id="c-prog">▶ ${t('playProg')}</button>
       <div class="row2"><button class="btn ghost" id="c-open">${t('openInScales')}: ${esc(keyName(k))} ${t('major')}</button><button class="btn ghost" id="c-open-m">${t('openInScales')}: ${esc(M.minorName(minName(k)))}</button></div>`;
@@ -1494,12 +1542,12 @@
     $('#c-open').onclick = () => { openScale(keyPc(k), 'ionian'); };
     $('#c-open-m').onclick = () => { openScale((keyPc(k) + 9) % 12, 'aeolian'); };
     $$('.cseg', box).forEach((g) => {
-      const pick = () => { c.key = +g.dataset.k; save(); fifthsView(box); $(`.cseg[data-k="${c.key}"]`, box).focus(); live(`${keyName(c.key)} ${t('major')}`); };
+      const pick = () => { if (dragged) return; setKey(+g.dataset.k); $(`.cseg[data-k="${c.key}"]`, box).focus(); };
       g.addEventListener('click', pick);
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
         const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        if (d) { e.preventDefault(); c.key = (c.key + d + 12) % 12; save(); fifthsView(box); $(`.cseg[data-k="${c.key}"]`, box).focus(); }
+        if (d) { e.preventDefault(); setKey((c.key + d + 12) % 12); $(`.cseg[data-k="${c.key}"]`, box).focus(); }
       });
     });
   }
@@ -1560,6 +1608,154 @@
     });
   }
 
+
+  /* ---------- 0.2.5: Progresiones (Círculos → Progresiones) ----------
+     Se arma una progresión en una grilla: cada fila es un compás y cada casilla un tiempo. Los acordes salen de la
+     tonalidad elegida (mayor o menor) y se colorean por función: reposo, alejamiento y tensión. Plantillas propias de
+     OBI, reproducción con rasgueo (por compás, por tiempo o arpegio), repetición, nombres o grados, y progresiones guardadas. */
+  const FN_LBL = () => ({ rest: t('prog.fnRest'), away: t('prog.fnAway'), tense: t('prog.fnTense') });
+  // fichas: o = semitonos desde la tónica, q = tipo de acorde (CHORD_TYPES), d = grado, f = función
+  const PROG_PAL = {
+    maj: [
+      { o: 0, q: 'maj', d: 'I', f: 'rest' }, { o: 2, q: 'm', d: 'ii', f: 'away' }, { o: 4, q: 'm', d: 'iii', f: 'rest' }, { o: 5, q: 'maj', d: 'IV', f: 'away' },
+      { o: 7, q: 'maj', d: 'V', f: 'tense' }, { o: 9, q: 'm', d: 'vi', f: 'rest' }, { o: 11, q: 'dim', d: 'vii°', f: 'tense' },
+      { o: 7, q: '7', d: 'V7', f: 'tense' }, { o: 0, q: 'maj7', d: 'Imaj7', f: 'rest' }, { o: 2, q: 'm7', d: 'ii7', f: 'away' }, { o: 9, q: 'm7', d: 'vi7', f: 'rest' },
+      { o: 0, q: '7', d: 'I7', f: 'rest' }, { o: 5, q: '7', d: 'IV7', f: 'away' }, { o: 10, q: 'maj', d: '♭VII', f: 'away' }, { o: 5, q: 'm', d: 'iv', f: 'away' },
+    ],
+    min: [
+      { o: 0, q: 'm', d: 'i', f: 'rest' }, { o: 2, q: 'dim', d: 'ii°', f: 'away' }, { o: 3, q: 'maj', d: '♭III', f: 'rest' }, { o: 5, q: 'm', d: 'iv', f: 'away' },
+      { o: 7, q: 'm', d: 'v', f: 'away' }, { o: 8, q: 'maj', d: '♭VI', f: 'away' }, { o: 10, q: 'maj', d: '♭VII', f: 'tense' },
+      { o: 7, q: 'maj', d: 'V', f: 'tense' }, { o: 7, q: '7', d: 'V7', f: 'tense' }, { o: 0, q: 'm7', d: 'i7', f: 'rest' }, { o: 5, q: 'm7', d: 'iv7', f: 'away' },
+    ],
+  };
+  const tok = (mode, d) => PROG_PAL[mode].find((x) => x.d === d);
+  // plantillas: cada compás es una lista de grados que se reparten los tiempos
+  const PROG_TPL = [
+    { id: 'pop', mode: 'maj', bars: [['I'], ['V'], ['vi'], ['IV']] },
+    { id: 'ballad', mode: 'maj', bars: [['I'], ['vi'], ['IV'], ['V']] },
+    { id: 'canon', mode: 'maj', bars: [['I', 'V'], ['vi', 'iii'], ['IV', 'I'], ['IV', 'V']] },
+    { id: 'rock', mode: 'maj', bars: [['I'], ['♭VII'], ['IV'], ['I']] },
+    { id: 'blues', mode: 'maj', bars: [['I7'], ['I7'], ['I7'], ['I7'], ['IV7'], ['IV7'], ['I7'], ['I7'], ['V7'], ['IV7'], ['I7'], ['V7']] },
+    { id: 'jazz', mode: 'maj', bars: [['ii7'], ['V7'], ['Imaj7'], ['Imaj7']] },
+    { id: 'bolero', mode: 'maj', bars: [['Imaj7'], ['vi7'], ['ii7'], ['V7']] },
+    { id: 'cumbia', mode: 'min', bars: [['i'], ['iv'], ['V'], ['i']] },
+    { id: 'andaluza', mode: 'min', bars: [['i'], ['♭VII'], ['♭VI'], ['V']] },
+    { id: 'metal', mode: 'min', bars: [['i'], ['♭VI'], ['♭VII'], ['i']] },
+  ];
+  const progState = () => {
+    const P = S.prog;
+    if (!P.bars || !P.bars.length) { P.bars = []; tplApply(PROG_TPL[0], P); }
+    return P;
+  };
+  function tplApply(tp, P = S.prog) {
+    P.mode = tp.mode; const b = P.beats;
+    P.bars = tp.bars.map((bar) => { const cells = Array(b).fill(null); bar.forEach((d, i) => { cells[Math.floor((i * b) / bar.length)] = d; }); return cells; });
+    P.tpl = tp.id; P.end = P.bars.length * b;
+  }
+  const progKeyPc = () => M.mod12(S.circle.key * 7 + (S.prog.mode === 'min' ? 9 : 0));
+  const progFlat = () => { const pc = progKeyPc(); const nm = M.keyRoot(pc, S.prog.mode === 'min'); return nm.includes('b') || nm === 'F' || nm === 'd' || nm === 'g' || nm === 'c' || nm === 'f'; };
+  const progChordName = (tk) => M.chordName(M.nameOf(M.mod12(progKeyPc() + tk.o), progFlat()), tk.q);
+  const progMidis = (tk) => {
+    const ty = M.CHORD_TYPES.find((c) => c[0] === tk.q); const root = 48 + M.mod12(progKeyPc() + tk.o);
+    return (ty ? ty[3] : [0, 4, 7]).map((v) => root + v);
+  };
+  const progKeyName = () => { const pc = progKeyPc(); const nm = M.keyRoot(pc, S.prog.mode === 'min'); return S.prog.mode === 'min' ? M.minorName(nm) : `${M.show(nm)} ${t('major')}`; };
+
+  function progView(box) {
+    const P = progState(); const pal = PROG_PAL[P.mode];
+    const lbl = (tk) => (P.view === 'deg' ? tk.d : progChordName(tk));
+    const FN = FN_LBL();
+    const cells = P.bars.map((bar, r) => `<div class="pg-bar"><span class="pg-n">${r + 1}</span>${bar.map((d, i) => {
+      const tk = d && tok(P.mode, d);
+      const hold = !tk && (i > 0 ? true : r > 0);
+      return `<button class="pg-cell ${tk ? `fn-${tk.f}` : 'hold'}" data-r="${r}" data-i="${i}" aria-label="${esc(tk ? `${t('prog.bar')} ${r + 1}, ${t('prog.beat')} ${i + 1}: ${progChordName(tk)} (${tk.d}, ${FN[tk.f]})` : `${t('prog.bar')} ${r + 1}, ${t('prog.beat')} ${i + 1}: ${t('prog.hold')}`)}">${tk ? `<b>${esc(lbl(tk))}</b><small>${esc(P.view === 'deg' ? progChordName(tk) : tk.d)}</small>` : `<span aria-hidden="true">${hold ? '·' : ''}</span>`}</button>`;
+    }).join('')}</div>`).join('');
+    box.innerHTML = `<section class="card pg-key">
+        <div class="pg-keyrow"><label class="field grow"><span>${t('prog.key')}</span><select id="pg-key">${Array.from({ length: 12 }, (_, i) => { const pc = M.mod12(i * 7 + (P.mode === 'min' ? 9 : 0)); const nm = M.keyRoot(pc, P.mode === 'min'); return `<option value="${i}" ${i === S.circle.key ? 'selected' : ''}>${esc(P.mode === 'min' ? M.minorName(nm) : M.show(nm))}</option>`; }).join('')}</select></label>
+        <div id="pg-mode">${seg([['maj', t('major')], ['min', t('minor')]], P.mode, t('prog.key'))}</div></div>
+        <p class="muted small">${t('prog.palHint')}</p>
+        <div class="pg-pal" role="group" aria-label="${t('prog.chords')}">${pal.map((tk) => `<button class="pg-chip fn-${tk.f}" data-d="${esc(tk.d)}"><b>${esc(progChordName(tk))}</b><small>${esc(tk.d)}</small></button>`).join('')}</div>
+        <p class="pg-legend small"><span class="fn-dot fn-rest"></span>${FN.rest} · <span class="fn-dot fn-away"></span>${FN.away} · <span class="fn-dot fn-tense"></span>${FN.tense}</p>
+      </section>
+      <section class="card">
+        <h3 class="lbl">${t('prog.templates')}</h3>
+        <div class="chips pg-tpls">${PROG_TPL.map((tp) => `<button class="chip ${P.tpl === tp.id ? 'on' : ''}" data-tpl="${tp.id}">${esc(t(`prog.tpl.${tp.id}`))}</button>`).join('')}</div>
+        <div class="pg-head"><h3 class="lbl">${t('prog.yours', { n: P.bars.length })}</h3><span class="top-spacer"></span>
+          <button class="icon-btn small" id="pg-less" aria-label="${t('prog.lessBar')}">−</button><button class="icon-btn small" id="pg-more" aria-label="${t('prog.moreBar')}">+</button></div>
+        <div class="pg-grid" style="--beats:${P.beats}">${cells}</div>
+        <div class="pg-opts">
+          <div id="pg-view">${seg([['names', t('prog.names')], ['deg', t('prog.degrees')]], P.view, t('prog.show'))}</div>
+          <label class="field"><span>${t('prog.newLen')}</span><select id="pg-len">${[[1, t('prog.len1')], [2, t('prog.len2')], [P.beats, t('prog.lenBar')]].map(([v, l]) => `<option value="${v}" ${+P.len === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        </div>
+        <p class="muted small">${t('prog.gridHint')}</p>
+      </section>
+      <section class="card pg-play">
+        <div class="metro-bpm"><button class="icon-btn" data-pb="-5">−5</button><div class="bpm-big"><b id="pg-bpm">${P.bpm}</b><span>BPM</span></div><button class="icon-btn" data-pb="5">+5</button></div>
+        <div id="pg-pat">${seg([['bar', t('prog.patBar')], ['beat', t('prog.patBeat')], ['arp', t('prog.patArp')]], P.pat, t('prog.pattern'))}</div>
+        <div class="chip-row center"><button class="chip ${P.loop ? 'on' : ''}" id="pg-loop" aria-pressed="${!!P.loop}">🔁 ${t('prog.loop')}</button><button class="chip ${P.click ? 'on' : ''}" id="pg-click" aria-pressed="${!!P.click}">🥁 ${t('prog.click')}</button></div>
+        <div class="metro-act"><button class="btn ghost" id="pg-save">💾 ${t('prog.save')}</button><button class="play-btn big" id="pg-go" aria-pressed="false" aria-label="${t('play')}"><span aria-hidden="true">▶</span></button><button class="btn ghost" id="pg-clear">${t('prog.clear')}</button></div>
+        ${(P.saved || []).length ? `<h3 class="lbl">${t('prog.saved')}</h3><ul class="pg-saved">${P.saved.map((sv, i) => `<li><button class="pg-load" data-load="${i}"><b>${esc(sv.name)}</b><small>${esc(sv.sub || '')}</small></button><button class="icon-btn small" data-del="${i}" aria-label="${t('prog.delete')}: ${esc(sv.name)}">✕</button></li>`).join('')}</ul>` : ''}
+      </section>`;
+    const re = () => { save(); progView(box); };
+    $('#pg-key').onchange = (e) => { S.circle.key = +e.target.value; re(); };
+    bindRadios($('#pg-mode'), '[data-v]', (b) => { if (P.mode === b.dataset.v) return; P.mode = b.dataset.v; const keep = new Set(PROG_PAL[P.mode].map((x) => x.d)); P.bars = P.bars.map((bar) => bar.map((d) => (d && keep.has(d) ? d : null))); P.tpl = null; re(); });
+    // tocar una ficha: suena y se agrega al final (con la duración elegida) o en la casilla marcada
+    $$('.pg-chip', box).forEach((b) => b.onclick = () => {
+      const tk = tok(P.mode, b.dataset.d); A.strum(progMidis(tk));
+      const len = Math.max(1, Math.min(P.beats, +P.len || P.beats));
+      // P.end: casillas ya usadas; el acorde nuevo entra ahí y dura "len" tiempos (crece la grilla si hace falta)
+      let flat = P.bars.flat(); const end = Math.min(flat.length, Math.max(0, P.end ?? flat.length));
+      while (end + len > flat.length) { P.bars.push(Array(P.beats).fill(null)); flat = P.bars.flat(); }
+      flat[end] = tk.d; for (let k = 1; k < len; k++) flat[end + k] = null;
+      P.end = end + len;
+      P.bars = []; for (let k = 0; k < flat.length; k += P.beats) P.bars.push(flat.slice(k, k + P.beats));
+      P.tpl = null; live(`${progChordName(tk)} (${tk.d})`); re();
+    });
+    $$('[data-tpl]', box).forEach((b) => b.onclick = () => { const tp = PROG_TPL.find((x) => x.id === b.dataset.tpl); tplApply(tp, P); re(); live(t(`prog.tpl.${tp.id}`)); });
+    $('#pg-less').onclick = () => { if (P.bars.length > 1) { P.bars.pop(); P.end = Math.min(P.end ?? 0, P.bars.length * P.beats); re(); } };
+    $('#pg-more').onclick = () => { if (P.bars.length < 32) { P.bars.push(Array(P.beats).fill(null)); re(); } };
+    bindRadios($('#pg-view'), '[data-v]', (b) => { P.view = b.dataset.v; re(); });
+    $('#pg-len').onchange = (e) => { P.len = +e.target.value; save(); };
+    // casilla: elegir acorde, dejar que siga el anterior o quitar
+    $$('.pg-cell', box).forEach((cell) => cell.onclick = () => {
+      const r = +cell.dataset.r; const i = +cell.dataset.i; const cur = P.bars[r][i];
+      const m = modal(`<h2 class="sheet-title">${t('prog.bar')} ${r + 1} · ${t('prog.beat')} ${i + 1}</h2>
+        <div class="pg-pal">${PROG_PAL[P.mode].map((tk) => `<button class="pg-chip fn-${tk.f} ${tk.d === cur ? 'on' : ''}" data-pick="${esc(tk.d)}"><b>${esc(progChordName(tk))}</b><small>${esc(tk.d)}</small></button>`).join('')}</div>
+        <div class="row2"><button class="btn ghost" data-hold>${t('prog.holdBtn')}</button>${cur ? `<button class="btn ghost" data-open-ch>${t('prog.openChord')}</button>` : ''}</div>`, { label: t('prog.pick'), cls: 'sheet' });
+      $$('[data-pick]', m.el).forEach((b) => b.onclick = () => { const tk = tok(P.mode, b.dataset.pick); A.strum(progMidis(tk)); P.bars[r][i] = tk.d; P.end = Math.max(P.end ?? 0, r * P.beats + i + 1); P.tpl = null; m.close(); re(); });
+      m.el.querySelector('[data-hold]').onclick = () => { P.bars[r][i] = null; P.tpl = null; m.close(); re(); };
+      const oc = m.el.querySelector('[data-open-ch]');
+      if (oc) oc.onclick = () => { const tk = tok(P.mode, cur); m.close(); S.chord.root = M.mod12(progKeyPc() + tk.o); S.chord.type = tk.q; S.chord.bass = 'root'; save(); go('chords'); };
+    });
+    $$('[data-pb]', box).forEach((b) => b.onclick = () => { P.bpm = Math.max(40, Math.min(220, P.bpm + +b.dataset.pb)); $('#pg-bpm').textContent = P.bpm; save(); if (A.Prog.playing) startPlay(); });
+    bindRadios($('#pg-pat'), '[data-v]', (b) => { P.pat = b.dataset.v; save(); $$('#pg-pat [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); if (A.Prog.playing) startPlay(); });
+    $('#pg-loop').onclick = (e) => { P.loop = !P.loop; save(); e.currentTarget.classList.toggle('on', P.loop); e.currentTarget.setAttribute('aria-pressed', P.loop); };
+    $('#pg-click').onclick = (e) => { P.click = !P.click; save(); e.currentTarget.classList.toggle('on', P.click); e.currentTarget.setAttribute('aria-pressed', P.click); if (A.Prog.playing) startPlay(); };
+    $('#pg-clear').onclick = () => { P.bars = [Array(P.beats).fill(null), Array(P.beats).fill(null), Array(P.beats).fill(null), Array(P.beats).fill(null)]; P.tpl = null; P.end = 0; re(); };
+    $('#pg-save').onclick = () => {
+      if (!P.bars.flat().some(Boolean)) { toast(t('prog.empty')); return; }
+      P.saved = P.saved || [];
+      const name = `${progKeyName()} · ${P.bars.flat().filter(Boolean).slice(0, 4).map((d) => d).join('–')}`;
+      P.saved.unshift({ name, sub: `${P.bars.length} ${t('prog.barsShort')} · ${P.bpm} BPM`, key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat });
+      P.saved = P.saved.slice(0, 20); re(); toast(t('prog.savedOk'));
+    };
+    $$('[data-load]', box).forEach((b) => b.onclick = () => { const sv = P.saved[+b.dataset.load]; S.circle.key = sv.key; Object.assign(P, { mode: sv.mode, bars: sv.bars.map((x) => x.slice()), bpm: sv.bpm, pat: sv.pat, tpl: null, end: sv.bars.length * P.beats }); re(); });
+    $$('[data-del]', box).forEach((b) => b.onclick = () => { P.saved.splice(+b.dataset.del, 1); re(); });
+    // reproducción: la casilla que suena se marca; el botón sigue al estado real del sonido
+    const go2 = $('#pg-go');
+    const setBtn = (on) => { go2.classList.toggle('on', on); go2.setAttribute('aria-pressed', on); go2.firstElementChild.textContent = on ? '■' : '▶'; if (!on) $$('.pg-cell.now', box).forEach((x) => x.classList.remove('now')); };
+    const allCells = $$('.pg-cell', box);
+    function startPlay() {
+      const flat = P.bars.flat(); if (!flat.some(Boolean)) { toast(t('prog.empty')); return; }
+      const steps = flat.map((d) => (d ? { midis: progMidis(tok(P.mode, d)) } : null));
+      A.Prog.play(steps, P.bpm, { beats: P.beats, pat: P.pat, loop: P.loop, click: P.click, onStep: (k) => { allCells.forEach((x, j) => x.classList.toggle('now', j === k)); }, onEnd: () => setBtn(false) });
+      setBtn(true); Wake.update();
+    }
+    go2.onclick = tapGuard(() => { if (A.Prog.playing) { A.Prog.stop(); setBtn(false); } else startPlay(); Wake.update(); });
+    setBtn(A.Prog.playing);
+    cleanup.push(A.onState((st) => { if (go2.isConnected && !st.prog) setBtn(false); }));
+    cleanup.push(() => A.Prog.stop());
+  }
   /* =========================== Afinador =========================== */
   const A4_OPTS = [415, 430, 432, 435, 438, 440, 441, 442, 443, 444, 445, 446];
   VIEWS.tuner = () => {
@@ -1568,7 +1764,7 @@
     const strOrder = tun.map((m, i) => ({ m, i })).reverse(); // grave → aguda (diestro)
     if (S.lefty) strOrder.reverse(); // zurdo: aguda → grave, como se ve la guitarra desde el músico
     view.innerHTML = `<header class="page-head compact row"><h1>${t('tunerTitle')}</h1><span class="top-spacer"></span>${tipBtn('tuner')}<button class="btn ghost small tn-opt" data-open-sheet="tset" aria-haspopup="dialog" aria-label="${t('ui.opcionesDelAfinador')}">${icon('sliders', 20)} ${t('ui.opciones')}</button></header>
-      <div class="ctx-row">${instrumentBar()}</div>
+      <div class="ctx-row">${instrumentBar({ noCapo: true })}</div>
       <p class="muted small tn-mode-line" id="tn-modeline">A4 = ${S.a4} Hz · ${S.tunerMode === 'chrom' ? t('modeCents') : t('modeTemper')}${S.tunerMute ? ` · ${t('muteMode')}` : ''}${S.refHold ? ` · ${t('holdMode')}` : ''}${S.tunerSens ? ` · ${t('ui2.unpluggedShort')}` : ''}</p>
       ${sheetSrc('tset', t('ui.ajustesDelAfinador'), `
         <label class="field"><span>${t('refFreq')}</span><select id="tn-a4">${A4_OPTS.map((hz) => `<option value="${hz}" ${hz === S.a4 ? 'selected' : ''}>A4 = ${hz} Hz${hz === 440 ? ` (${t('def')})` : ''}</option>`).join('')}</select></label>
@@ -2048,7 +2244,7 @@
     const P = S.pr;
     view.innerHTML = `<header class="page-head compact row"><h1>${t('ui.practica')}</h1><span class="top-spacer"></span>${headTools('practice')}</header>
       <div id="pr-tabs" class="tabs4">${seg([['int', t('ui.intervalos')], ['ear', t('ui.oido')], ['read', t('ui.lectura')], ['pocket', `⚡ ${t('blitz')}`]], P.tab, t('ui.practica'))}</div>
-      <div class="ctx-row">${instrumentBar()}</div>
+      <div class="ctx-row">${instrumentBar({ noCapo: true })}</div>
       <div id="pr-box"></div>`;
     bindRadios($('#pr-tabs'), '[data-v]', (b) => { P.tab = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#pr-tabs [data-v="${P.tab}"]`).focus(); });
     bindInstrument(view, () => { teardown(); VIEWS.practice(); });

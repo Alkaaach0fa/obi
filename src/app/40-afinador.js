@@ -6,7 +6,7 @@
     const strOrder = tun.map((m, i) => ({ m, i })).reverse(); // grave → aguda (diestro)
     if (S.lefty) strOrder.reverse(); // zurdo: aguda → grave, como se ve la guitarra desde el músico
     view.innerHTML = `<header class="page-head compact row"><h1>${t('tunerTitle')}</h1><span class="top-spacer"></span>${tipBtn('tuner')}<button class="btn ghost small tn-opt" data-open-sheet="tset" aria-haspopup="dialog" aria-label="${t('ui.opcionesDelAfinador')}">${icon('sliders', 20)} ${t('ui.opciones')}</button></header>
-      <div class="ctx-row">${instrumentBar()}</div>
+      <div class="ctx-row">${instrumentBar({ noCapo: true })}</div>
       <p class="muted small tn-mode-line" id="tn-modeline">A4 = ${S.a4} Hz · ${S.tunerMode === 'chrom' ? t('modeCents') : t('modeTemper')}${S.tunerMute ? ` · ${t('muteMode')}` : ''}${S.refHold ? ` · ${t('holdMode')}` : ''}${S.tunerSens ? ` · ${t('ui2.unpluggedShort')}` : ''}</p>
       ${sheetSrc('tset', t('ui.ajustesDelAfinador'), `
         <label class="field"><span>${t('refFreq')}</span><select id="tn-a4">${A4_OPTS.map((hz) => `<option value="${hz}" ${hz === S.a4 ? 'selected' : ''}>A4 = ${hz} Hz${hz === 440 ? ` (${t('def')})` : ''}</option>`).join('')}</select></label>

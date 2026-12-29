@@ -446,7 +446,7 @@ window.OBI_MUSIC = (() => {
       const y = yOf(s);
       g += `<line x1="${X(from === 0 ? padL - 36 : padL)}" y1="${y}" x2="${X(padL + nFrets * fw + 6)}" y2="${y}" stroke="${strCol}" stroke-width="${(0.8 + (s / N) * 2.4).toFixed(2)}" opacity=".9"/>`;
     }
-    if (cap && from === 0) {
+    if ((cap || opts.capoMark) && from === 0) {
       // la cejilla, sobre las cuerdas, en el lugar de la cejuela
       const x = X(padL); const y1 = padT - 12; const hh = sh * (N - 1) + 24;
       g += `<rect x="${x - 6}" y="${y1}" width="12" height="${hh}" rx="6" fill="#1b1714" stroke="#e9e1d3" stroke-width="1.6"/><rect x="${x - 2}" y="${y1 + 4}" width="4" height="${hh - 8}" rx="2" fill="#3a332d"/>`;
@@ -502,7 +502,7 @@ window.OBI_MUSIC = (() => {
 
   /* ---------- Diagrama vertical de acorde (voicings) ---------- */
   // frets: lista por cuerda (cuerda 1 primero), -1 = apagada. labels: grado por cuerda.
-  function chordDiagram(frets, labels, { lefty = false, title = '', rootStrings = [], fingers = null, barre = null } = {}) {
+  function chordDiagram(frets, labels, { lefty = false, title = '', rootStrings = [], fingers = null, barre = null, capo = 0, capoLbl = '' } = {}) {
     const N = frets.length;
     const played = frets.filter((f) => f > 0);
     const minF = played.length ? Math.min(...played) : 1;
@@ -516,6 +516,9 @@ window.OBI_MUSIC = (() => {
     const topY = padT - 13; // misma línea para ○ (al aire) y × (apagada)
     let g = '';
     g += base === 1 ? `<rect x="${padL - 1}" y="${padT - 4}" width="${cw * (N - 1) + 2}" height="5" class="cd-nut"/>` : `<text x="${lefty ? W - 4 : 4}" y="${padT + rh * 0.65}" class="cd-base" text-anchor="${lefty ? 'end' : 'start'}">${base}</text>`;
+    // 0.2.5: con capotraste, la cejuela del diagrama se dibuja como capotraste y se rotula
+    if (capo && base === 1) g += `<rect x="${padL - 4}" y="${padT - 6}" width="${cw * (N - 1) + 8}" height="8" rx="4" class="cd-capo-bar"/>`;
+    if (capo) g += `<text x="${W - 2}" y="9" class="cd-capo" text-anchor="end">${capoLbl || `C${capo}`}</text>`;
     for (let r = 0; r <= rows; r++) g += `<line x1="${padL}" y1="${padT + r * rh}" x2="${padL + cw * (N - 1)}" y2="${padT + r * rh}" class="cd-fret"/>`;
     for (let s = 1; s <= N; s++) g += `<line x1="${col(s)}" y1="${padT}" x2="${col(s)}" y2="${padT + rows * rh}" class="cd-str"/>`;
     if (barre) {

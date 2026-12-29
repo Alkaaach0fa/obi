@@ -71,7 +71,7 @@ window.OBI_AUDIO = (() => {
   const stateSubs = new Set();
   let stateTimer = 0;
   function emitState() { clearTimeout(stateTimer); stateTimer = setTimeout(() => { const st = playState(); stateSubs.forEach((f) => { try { f(st); } catch (e) { /* nada */ } }); }, 0); }
-  function playState() { return { metro: Metro.running, seq: Seq.playing, drone: !!drone, any: Metro.running || Seq.playing || !!drone }; }
+  function playState() { return { metro: Metro.running, seq: Seq.playing || Prog.playing, prog: Prog.playing, drone: !!drone, any: Metro.running || Seq.playing || Prog.playing || !!drone }; }
   function onState(fn) { stateSubs.add(fn); return () => stateSubs.delete(fn); }
 
   /* ---------- Cola visual sincronizada con el reloj de audio ---------- */
@@ -489,11 +489,55 @@ window.OBI_AUDIO = (() => {
     emitState();
   }
 
-  function stopAll() { Metro.stop(); Seq.stop(); droneStop(); stopVoices(); refStop(); }
+  /* ---------- 0.2.5: reproductor de progresiones ----------
+     steps: [{ midis | null, accent }] uno por tiempo (null = sigue sonando el acorde anterior / silencio).
+     pat: 'bar' (un rasgueo por compás o al cambiar de acorde), 'beat' (rasgueo en cada tiempo), 'arp' (arpegio en corcheas).
+     Planifica con anticipación sobre el reloj de audio; con loop vuelve a empezar sin cortes. */
+  const Prog = {
+    playing: false, _timer: 0,
+    play(steps, bpm, { beats = 4, pat = 'beat', loop = true, click = false, onStep, onEnd } = {}) {
+      ensure(); this.stop();
+      if (!steps.length) return;
+      this.playing = true; emitState();
+      const spb = 60 / bpm; let i = 0; let t = ctx.currentTime + 0.12; let last = null; let lastChord = null;
+      const tick = () => {
+        if (!this.playing) return;
+        while (t < ctx.currentTime + 0.35) {
+          const k = i % steps.length; const st = steps[k];
+          if (k === 0 && i > 0 && !loop) { const endT = t; at(endT, () => { if (this.playing) { this.stop(); if (onEnd) onEnd(); } }, 'prog'); clearInterval(this._timer); return; }
+          const ch = st && st.midis ? st.midis : null;
+          const changed = ch && ch !== lastChord;
+          if (ch) lastChord = ch;
+          const cur = lastChord;
+          if (cur) {
+            const downBeat = k % beats === 0;
+            if (pat === 'beat' || changed || (pat === 'bar' && downBeat)) {
+              cur.forEach((m, j) => pluck(m, t + j * 0.022, { dur: Math.max(0.5, spb * (pat === 'beat' ? 1.05 : beats * 0.95)), vel: downBeat ? 0.62 : 0.48 }));
+            } else if (pat === 'arp') {
+              const seq = [cur[0], cur[1] ?? cur[0], cur[2] ?? cur[1], cur[1] ?? cur[0]];
+              pluck(seq[0], t, { dur: spb, vel: 0.5 }); pluck(seq[2], t + spb / 2, { dur: spb * 0.6, vel: 0.42 });
+            }
+          }
+          if (click) scheduleClick(masterClickBus(), [], t, k % beats === 0 ? 'accent' : 'beat', spb);
+          if (onStep) { const kk = k; at(t, () => onStep(kk), 'prog'); }
+          last = t; t += spb; i++;
+        }
+      };
+      tick(); this._timer = setInterval(tick, 40);
+    },
+    stop() {
+      const was = this.playing;
+      this.playing = false; clearInterval(this._timer); clearQueue('prog');
+      if (was) { stopVoices(); emitState(); }
+    },
+  };
+  let clickBus = null;
+  const masterClickBus = () => { if (!clickBus) { clickBus = ctx.createGain(); clickBus.gain.value = 0.55; clickBus.connect(master); } return clickBus; };
+  function stopAll() { Metro.stop(); Seq.stop(); Prog.stop(); droneStop(); stopVoices(); refStop(); }
 
   return {
     Real, set route(fn) { route = fn; },
-    ensure, setSession, at, clearQueue, onState, playState, sfx, setTranspose: (n) => { transpose = n | 0; }, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
+    ensure, setSession, at, clearQueue, onState, playState, sfx, setTranspose: (n) => { transpose = n | 0; }, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, Prog, SUBS, subOffs, droneStart, droneStop, stopAll,
     get ctx() { return ctx; }, get droneOn() { return !!drone; }, get held() { return held ? held.midi : null; },
     outLatency, set userLagMs(v) { userLagMs = +v || 0; }, get userLagMs() { return userLagMs; },
     set clickSound(v) { clickSound = v; }, get clickSound() { return clickSound; },

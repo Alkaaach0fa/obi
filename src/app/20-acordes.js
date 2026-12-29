@@ -238,7 +238,7 @@
           const invTxt = v.inv >= 0 ? INV[v.inv] : `/${M.show(M.nameOf(v.bassPc))}`;
           const extra = `${invTxt}${v.barre ? ` · ${t('ui.cejilla')} ${v.barre.fret}` : ''}`;
           // 2.4.1: solo se dibujan de inmediato los primeros diagramas; el resto al acercarse al deslizar
-          const dia = i < VC_EAGER ? M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre }) : '<span class="cd-ph" aria-hidden="true"></span>';
+          const dia = i < VC_EAGER ? M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre, capo: capoN(), capoLbl: t('capo.diag', { n: capoN() }) }) : '<span class="cd-ph" aria-hidden="true"></span>';
           const fv = favHasCh(chFav(v));
           return `<button class="vcard ${i === selV ? 'on' : ''}" role="listitem" data-vi="${i}" aria-pressed="${i === selV}" aria-label="${esc(title)}: ${desc}, ${esc(extra)}, ${i + 1} ${t('ui.de')} ${voicingList.length}${fv ? `, ${esc(t('fav'))}` : ''}">${fv ? '<span class="v-star" aria-hidden="true">★</span>' : ''}${dia}<small>${desc}</small><small class="v-extra">${esc(extra)}</small></button>`;
         }).join('');
@@ -263,7 +263,7 @@
             const b = ph.parentElement; if (b.offsetLeft > lim) return;
             const v = voicingList[+b.dataset.vi]; const desc = v.frets.slice().reverse().map((f) => (f < 0 ? 'x' : f)).join('-');
             const roots = v.frets.map((f, j) => (f >= 0 && M.mod12(tun[j] + f) === M.mod12(c0.root) ? j + 1 : 0)).filter(Boolean);
-            ph.outerHTML = M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre });
+            ph.outerHTML = M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre, capo: capoN(), capoLbl: t('capo.diag', { n: capoN() }) });
           });
         };
         grid.onscroll = () => requestAnimationFrame(() => { updCount(); fillLazy(); });

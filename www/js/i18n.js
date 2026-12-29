@@ -1083,6 +1083,29 @@ window.OBI_I18N = (() => {
   S.en.showset = { title: 'What to show', sub: 'Tabs and on-screen elements', hiddenN: '{n} hidden tab(s)', intro: 'Hide what you do not use so OBI gets even more direct. Everything can be turned back on.',
     tabs: 'Tabs', tabsHint: 'At least one tab always stays. Settings is always available from the gear.', keepOne: 'At least one tab must stay.',
     screen: 'On screen', numbers: 'Fret numbers', inlays: 'Neck markers (dots)', names: 'Open-string names', styles: 'Style tags in Scales', use: '“Where it is used” in Scales', stopBtn: 'Floating “Stop sound” button' };
+  // 0.2.5: progresiones, círculo que gira e indicador del capotraste
+  Object.assign(S.es.capo, { diag: 'Capo {n}', flipTo: 'Cambiar a {v}' });
+  Object.assign(S.en.capo, { diag: 'Capo {n}', flipTo: 'Switch to {v}' });
+  S.es.prog = {
+    title: 'Progresiones', key: 'Tonalidad', chords: 'Acordes de la tonalidad', palHint: 'Toca un acorde para oírlo y agregarlo al final. Los colores indican su función en la tonalidad.',
+    fnRest: 'reposo', fnAway: 'alejamiento', fnTense: 'tensión', templates: 'Plantillas', yours: 'Tu progresión · {n} compases', bar: 'Compás', beat: 'tiempo', hold: 'sigue el acorde anterior',
+    lessBar: 'Quitar un compás', moreBar: 'Agregar un compás', names: 'Nombres', degrees: 'Grados', show: 'Mostrar', newLen: 'Cada acorde nuevo dura', len1: '1 tiempo', len2: '2 tiempos', lenBar: 'Un compás',
+    gridHint: 'Cada fila es un compás y cada casilla un tiempo. Toca una casilla para cambiar el acorde o dejar que siga el anterior (·).',
+    pattern: 'Rasgueo', patBar: 'Por compás', patBeat: 'Cada tiempo', patArp: 'Arpegio', loop: 'Repetir', click: 'Pulso', save: 'Guardar', clear: 'Vaciar', saved: 'Guardadas', delete: 'Borrar', barsShort: 'compases',
+    empty: 'La progresión está vacía: agrega un acorde.', savedOk: 'Progresión guardada', pick: 'Elegir acorde', holdBtn: '· Sigue el anterior', openChord: 'Ver en Acordes',
+    rotLeft: 'Girar a la izquierda', rotRight: 'Girar a la derecha', wheelHint: 'Gira el círculo (arrastra o usa ↺ ↻): la ventana muestra los acordes de la tonalidad que queda arriba.',
+    tpl: { pop: 'Pop · I–V–vi–IV', ballad: 'Balada · I–vi–IV–V', canon: 'Canon', rock: 'Rock · I–♭VII–IV', blues: 'Blues de 12', jazz: 'Jazz · ii–V–I', bolero: 'Bolero', cumbia: 'Cumbia · i–iv–V', andaluza: 'Cadencia andaluza', metal: 'Metal · i–♭VI–♭VII' },
+  };
+  S.en.prog = {
+    title: 'Progressions', key: 'Key', chords: 'Chords in the key', palHint: 'Tap a chord to hear it and add it at the end. Colors show its function in the key.',
+    fnRest: 'rest', fnAway: 'movement', fnTense: 'tension', templates: 'Templates', yours: 'Your progression · {n} bars', bar: 'Bar', beat: 'beat', hold: 'previous chord keeps ringing',
+    lessBar: 'Remove a bar', moreBar: 'Add a bar', names: 'Names', degrees: 'Degrees', show: 'Show', newLen: 'Each new chord lasts', len1: '1 beat', len2: '2 beats', lenBar: 'One bar',
+    gridHint: 'Each row is a bar and each cell a beat. Tap a cell to change the chord or let the previous one ring (·).',
+    pattern: 'Strum', patBar: 'Per bar', patBeat: 'Every beat', patArp: 'Arpeggio', loop: 'Loop', click: 'Pulse', save: 'Save', clear: 'Clear', saved: 'Saved', delete: 'Delete', barsShort: 'bars',
+    empty: 'The progression is empty: add a chord.', savedOk: 'Progression saved', pick: 'Pick a chord', holdBtn: '· Let the previous ring', openChord: 'Open in Chords',
+    rotLeft: 'Rotate left', rotRight: 'Rotate right', wheelHint: 'Turn the circle (drag or use ↺ ↻): the window shows the chords of the key at the top.',
+    tpl: { pop: 'Pop · I–V–vi–IV', ballad: 'Ballad · I–vi–IV–V', canon: 'Canon', rock: 'Rock · I–♭VII–IV', blues: '12-bar blues', jazz: 'Jazz · ii–V–I', bolero: 'Bolero', cumbia: 'Cumbia · i–iv–V', andaluza: 'Andalusian cadence', metal: 'Metal · i–♭VI–♭VII' },
+  };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

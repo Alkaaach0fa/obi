@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — capotraste (ver formas o sonido real), Qué mostrar (ocultar pestañas y elementos) y arreglo del botón Tap del metrónomo."
+          body: "OBI ${{ env.OBI_VER }} — Progresiones en Círculos (plantillas, grilla de compases, colores por función, tocar y repetir), círculo de quintas que gira con la ventana de la tonalidad, e indicador del capotraste en Acordes y Escalas."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

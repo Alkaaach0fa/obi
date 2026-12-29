@@ -873,3 +873,54 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .capo-row .chip { margin-left: auto; }
 .capo-line { margin: .1rem 0 .5rem; font-size: .88rem; font-weight: 700; color: var(--ink2); }
 .capo-ic { display: inline-block; width: .55rem; height: .95rem; border-radius: 3px; background: var(--ink); vertical-align: -2px; margin-right: .15rem; }
+/* =================== OBI 0.2.5: círculo que gira, ventana de la tonalidad y progresiones =================== */
+:root { --fn-rest: var(--ok); --fn-away: #3d7cc9; --fn-tense: var(--bad); }
+.wheel { transform: rotate(var(--rot, 0deg)); transform-box: view-box; transform-origin: 180px 180px; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.wheel text { transform-box: fill-box; transform-origin: center; transform: rotate(calc(-1 * var(--rot, 0deg))); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.wheel.dragging, .wheel.dragging text { transition: none; }
+.wheel-svg { touch-action: none; cursor: grab; }
+.cseg.out path { opacity: .55; }
+.cseg.out text { opacity: .7; }
+.cseg.fn-rest path { fill: color-mix(in srgb, var(--fn-rest) 42%, var(--surface)); }
+.cseg.fn-away path { fill: color-mix(in srgb, var(--fn-away) 42%, var(--surface)); }
+.cseg.fn-tense path { fill: color-mix(in srgb, var(--fn-tense) 42%, var(--surface)); }
+.cseg.sel path { fill: color-mix(in srgb, var(--fn-rest) 70%, var(--surface)); }
+.cseg.sel text { fill: var(--ink); }
+.cwindow { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.cvii { fill: var(--fn-tense); font-weight: 900; }
+.wheel-ctl { display: flex; align-items: center; justify-content: center; gap: .6rem; margin-top: .2rem; }
+.wheel-ctl .pg-legend { margin: 0; text-align: center; }
+.pg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-weight: 700; }
+.fn-dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; vertical-align: -1px; }
+.fn-dot.fn-rest { background: var(--fn-rest); } .fn-dot.fn-away { background: var(--fn-away); } .fn-dot.fn-tense { background: var(--fn-tense); }
+.chord-chip.fn-rest, .pg-chip.fn-rest, .pg-cell.fn-rest { border-color: var(--fn-rest); background: color-mix(in srgb, var(--fn-rest) 16%, var(--surface)); }
+.chord-chip.fn-away, .pg-chip.fn-away, .pg-cell.fn-away { border-color: var(--fn-away); background: color-mix(in srgb, var(--fn-away) 16%, var(--surface)); }
+.chord-chip.fn-tense, .pg-chip.fn-tense, .pg-cell.fn-tense { border-color: var(--fn-tense); background: color-mix(in srgb, var(--fn-tense) 16%, var(--surface)); }
+.pg-keyrow { display: flex; gap: .6rem; align-items: flex-end; flex-wrap: wrap; }
+.pg-keyrow #pg-mode { flex: 1 1 10rem; }
+.pg-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .35rem; margin: .4rem 0; }
+.pg-chip, .pg-cell { border: 2px solid var(--line); border-radius: 10px; min-height: 48px; padding: .2rem .15rem; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; cursor: pointer; font: inherit; }
+.pg-chip b, .pg-cell b { font-size: .92rem; font-weight: 900; } .pg-chip small, .pg-cell small { font-size: .7rem; opacity: .8; font-weight: 700; }
+.pg-chip.on { outline: 3px solid var(--ink); }
+.pg-head { display: flex; align-items: center; gap: .4rem; }
+.pg-grid { display: grid; gap: .3rem; margin: .3rem 0 .5rem; }
+.pg-bar { display: grid; grid-template-columns: 1.3rem repeat(var(--beats), 1fr); gap: .3rem; align-items: stretch; }
+.pg-n { align-self: center; font-size: .75rem; font-weight: 800; color: var(--muted); }
+.pg-cell.hold { background: var(--surface2); border-style: dashed; color: var(--muted); }
+.pg-cell.now { outline: 3px solid var(--acc); outline-offset: 1px; transform: translateY(-1px); }
+.pg-opts { display: flex; gap: .6rem; align-items: flex-end; flex-wrap: wrap; } .pg-opts #pg-view { flex: 1 1 12rem; }
+.pg-saved { list-style: none; padding: 0; margin: .2rem 0; display: grid; gap: .35rem; }
+.pg-saved li { display: flex; gap: .4rem; align-items: center; }
+.pg-load { flex: 1; text-align: left; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); border-radius: 10px; padding: .45rem .6rem; font: inherit; cursor: pointer; display: flex; flex-direction: column; }
+.pg-load small { color: var(--muted); }
+/* indicador del capotraste en Acordes y Escalas */
+.capo-chip { display: inline-flex; align-items: center; gap: .4rem; margin: .1rem 0 .5rem; min-height: 40px; padding: .35rem .8rem; border-radius: 99px; border: 2px solid var(--ink); background: var(--surface2); color: var(--ink); font-weight: 800; font-size: .88rem; cursor: pointer; }
+.capo-chip .capo-ic { background: var(--ink); }
+.ctx-row:has(.capo-chip) { flex-wrap: wrap; }
+.ctx-row .capo-chip { order: 3; margin: 0; }
+.cd-capo-bar { fill: var(--ink); }
+.cd-capo { font-size: 8.5px; font-weight: 900; fill: var(--acc); }
+.ctx-row .capo-chip { flex: 1 1 100%; justify-content: center; }
+.wheel-ctl { display: grid; grid-template-columns: auto 1fr auto; }
+.wheel-ctl .pg-legend { justify-content: center; }
+#pg-key { min-width: 7.5rem; }
