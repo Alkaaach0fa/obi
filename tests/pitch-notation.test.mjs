@@ -86,5 +86,15 @@ test('cada clase de altura tiene nombre canónico y vuelve a su pc', () => {
   for (const enh of ['auto', 'sharp', 'flat']) { M.setPrefs({ enh }); for (let p = 0; p < 12; p++) assert.equal(M.pc(M.nameOf(p)), p); }
   M.setPrefs({ enh: 'auto' });
 });
+test('modo sensible (guitarra sin amplificar): lee una señal débil que el modo normal ignora, y no lee el ruido', () => {
+  const run = (sensitive, rms, clarity) => { const st = P.createStabilizer('stable', { sensitive }); let t = 0; let out;
+    for (let i = 0; i < 40; i++) out = st.push({ midiF: null, rms: 0.0001, clarity: 0.1, t: t += 33 }); // silencio previo: aprende el ruido
+    for (let i = 0; i < 12; i++) out = st.push({ midiF: 40.02, rms, clarity, t: t += 33 });
+    return out.state; };
+  assert.equal(run(false, 0.0007, 0.8), 'idle');
+  assert.equal(run(true, 0.0007, 0.8), 'live');
+  assert.equal(run(true, 0.0002, 0.8), 'idle');
+  assert.equal(run(true, 0.0007, 0.2), 'idle');
+});
 console.log(`\n${pass} correctas, ${fail} fallidas`);
 if (fail) process.exit(1);

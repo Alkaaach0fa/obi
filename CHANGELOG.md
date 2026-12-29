@@ -2,6 +2,12 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.4.13 — 29 dic 2026
+- Afinador: nuevo interruptor "Guitarra sin amplificar" (para una eléctrica desenchufada o una acústica muy suave). Activa la ganancia automática del micrófono (sube el nivel; no cambia la afinación), baja 4 veces los umbrales y retiene la nota 1,6 veces más mientras se apaga. Junto al interruptor aparece la recomendación de acercar el teléfono a las pastillas o apoyarlo en el cuerpo. En pruebas, lee señales entre 2,5 y 5 veces más débiles que el modo normal, sin activarse con el ruido del lugar.
+- Afinador: medidor de señal bajo la nota, con una marca en el umbral de lectura (la nota se lee cuando la barra pasa la marca). Si en modo normal llega un sonido claro pero demasiado débil durante unos segundos, aparece el aviso "¿Guitarra sin amplificar?" con un botón para activar el modo sensible.
+- Toca la nota: trastes de bronce, con borde oscuro y brillo claro para que se vean en las 8 maderas (de arce a ébano).
+- "Cuestionario Blitz" pasa a llamarse "Reto" (en inglés, "Challenge").
+
 ## 0.2.4.12 — 29 dic 2026
 - Toca la nota y la vista horizontal de Escalas y Acordes ya no quedan bajo la barra de estado (reloj, señal, notificaciones) ni bajo la cámara. En Android la pantalla gira de verdad a horizontal con el giro nativo (plugin ScreenOrientation de Capacitor), en vez de girar el contenido con CSS. Se respetan los márgenes seguros de los cuatro lados.
 - Si el giro no es posible (por ejemplo, en la web del iPhone), la capa girada deja margen en el borde que queda junto a la barra de estado y la cámara, y en el de la barra de gestos.

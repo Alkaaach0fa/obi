@@ -183,7 +183,7 @@ window.OBI_I18N = (() => {
   /* ---------- 2.4.2: Cuestionario Blitz, tips con ampolleta, favoritos ----------
      En los tips, {n:G} se reemplaza por la nota en la notación activa (Sol / G) y {m:F} por el acorde menor (Fam / Fm). */
   Object.assign(S.es, {
-    blitz: 'Cuestionario Blitz', blitzShort: 'Blitz', blitzCount: 'Número de preguntas',
+    blitz: 'Reto', blitzShort: 'Reto', blitzCount: 'Número de preguntas',
     blitzIntro: 'Ronda rápida de {n} preguntas: escucha y elige entre 4 opciones. Lo que falles queda en tu registro de debilidades.',
     blitzStart: 'Empezar', blitzAgain: 'Otra ronda', blitzDone: 'Listo', blitzRepeat: 'Repetir sonido', blitzKeepOne: 'Selecciona al menos un tipo',
     blitzWhat: 'Qué practicar', blitzQ: 'Pregunta {i} de {n}', blitzOf: '{ok} de {n}',
@@ -203,7 +203,7 @@ window.OBI_I18N = (() => {
     circlesLive: '{key} mayor · {sig} · relativa: {rel}',
   });
   Object.assign(S.en, {
-    blitz: 'Blitz Quiz', blitzShort: 'Blitz', blitzCount: 'Number of questions',
+    blitz: 'Challenge', blitzShort: 'Challenge', blitzCount: 'Number of questions',
     blitzIntro: 'Quick {n}-question round: listen and pick one of 4 options. Whatever you miss goes into your weak-spot log.',
     blitzStart: 'Start', blitzAgain: 'Another round', blitzDone: 'Done', blitzRepeat: 'Play it again', blitzKeepOne: 'Keep at least one type',
     blitzWhat: 'What to practise', blitzQ: 'Question {i} of {n}', blitzOf: '{ok} of {n}',
@@ -1020,6 +1020,9 @@ window.OBI_I18N = (() => {
   Object.assign(S.en.ui2, { byStyle: 'Search by style', styles: 'Styles', searchStyle: 'Find scales for', scaleIvTitle: 'Scale intervals', ivDeg: 'Degree', ivName: 'Interval', ivSemi: 'Semitones', ivStep: 'Step', ivRoot: 'Root', ivStepHint: 'Semitones: distance from the root. Step: distance to the next note (H = half step, W = whole step).', practiceIvs: 'Practice intervals' });
   // 0.2.4.9: protección del sonido y minijuego "Toca la nota"
   Object.assign(S.es.ui2, { stopSound: 'Detener sonido', soundStopped: 'Sonido detenido' });
+  // 0.2.4.13: afinador para guitarra sin amplificar
+  Object.assign(S.es.ui2, { unplugged: 'Guitarra sin amplificar', unpluggedShort: 'sin amplificar', unpluggedHint: 'Modo sensible: acerca el teléfono a las pastillas (10 a 20 cm) o apóyalo en el cuerpo de la guitarra. Funciona mejor en silencio.', sensSuggest: '¿Guitarra sin amplificar? Llega un sonido claro pero muy débil. Activa el modo sensible.', activate: 'Activar', sensOn: 'Modo sensible activado', sensOff: 'Modo normal', micLevel: 'Señal del micrófono', micLevelHint: 'Señal del micrófono: la nota se lee cuando la barra pasa la marca.' });
+  Object.assign(S.en.ui2, { unplugged: 'Unplugged guitar', unpluggedShort: 'unplugged', unpluggedHint: 'Sensitive mode: hold the phone close to the pickups (10 to 20 cm) or rest it on the guitar body. Works best in a quiet room.', sensSuggest: 'Unplugged guitar? A clear but very weak sound is coming in. Turn on sensitive mode.', activate: 'Turn on', sensOn: 'Sensitive mode on', sensOff: 'Normal mode', micLevel: 'Microphone signal', micLevelHint: 'Microphone signal: the note is read once the bar passes the mark.' });
   Object.assign(S.en.ui2, { stopSound: 'Stop sound', soundStopped: 'Sound stopped' });
   S.es.tap = {
     title: 'Toca la nota', rdName: 'Nombra la nota', exit: 'Salir del juego',

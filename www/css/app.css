@@ -856,3 +856,12 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 /* Girada con CSS (el teléfono sigue en vertical): el borde izquierdo de la capa queda físicamente arriba (barra de estado
    y cámara) y el derecho abajo (barra de gestos). Se les da ese margen a esos bordes. */
 .land.rot .land-in, .tap-game.rot .land-in { padding: .4rem calc(.5rem + var(--sb)) .4rem calc(.6rem + max(var(--st), 1.75rem)); }
+/* =================== OBI 0.2.4.13: afinador sin amplificar =================== */
+.tn-level { position: relative; height: 8px; margin: .3rem auto .15rem; width: min(320px, 90%); border-radius: 99px; background: var(--surface2); border: 1px solid var(--line); overflow: visible; }
+.tn-lvl { position: absolute; inset: 0; border-radius: 99px; background: var(--acc); transform-origin: left center; transform: scaleX(0); transition: transform .08s linear; }
+.tn-gate { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); left: 33%; }
+.tn-level-lbl { margin: 0 0 .5rem; font-size: .75rem; }
+.tn-sens { justify-content: center; }
+.tn-suggest { display: flex; align-items: center; gap: .6rem; justify-content: space-between; padding: .55rem .7rem; margin: .4rem 0; border-radius: 12px; background: var(--surface2); border: 1px solid var(--acc); font-weight: 700; font-size: .88rem; }
+.tn-suggest[hidden] { display: none; }
+.tn-suggest .btn { flex: 0 0 auto; padding-left: .9rem; padding-right: .9rem; }

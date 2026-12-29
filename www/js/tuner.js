@@ -7,6 +7,7 @@ window.OBI_TUNER = (() => {
   let stream = null; let source = null; let analyser = null; let hp = null; let raf = 0;
   let cfg = { minHz: 60, maxHz: 1100, decim: 2 };
   const hist = [];
+  let gateLevel = 0.0005; // puerta mínima del detector (más baja en modo sensible)
 
   const supported = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
   async function permissionState() {
@@ -33,7 +34,7 @@ window.OBI_TUNER = (() => {
     let e0 = 0;
     for (let i = 0; i < n0; i++) e0 += b[i] * b[i];
     const rms = Math.sqrt(e0 / n0);
-    if (rms < 0.0005) return { f: -1, rms, clarity: 0 };
+    if (rms < gateLevel) return { f: -1, rms, clarity: 0 };
     const minLag = Math.max(2, Math.floor(sr / cfg.maxHz));
     const maxLag = Math.min(n0 >> 1, Math.ceil(sr / cfg.minHz) + 2);
     const nsdf = new Float32Array(maxLag + 2);
@@ -65,11 +66,14 @@ window.OBI_TUNER = (() => {
     return { f: sr / T, rms, clarity: Math.min(1, a ? x2 - (bb * bb) / (4 * a) : x2) };
   }
 
-  async function start(onData, lowestMidi = 40) {
+  // opts.sensitive (0.2.4.13, "guitarra sin amplificar"): se pide al micrófono la ganancia automática del sistema
+  // (en Android sube mucho el nivel; no cambia la afinación) y la puerta mínima del detector baja 4 veces.
+  async function start(onData, lowestMidi = 40, opts = {}) {
+    gateLevel = opts.sensitive ? 0.00012 : 0.0005;
     if (!supported()) { const e = new Error('mic'); e.name = window.isSecureContext === false ? 'InsecureContext' : 'NotSupported'; throw e; }
     A.setSession('play-and-record');
     const ctx = A.ensure();
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: !!opts.sensitive } });
     if (ctx.state !== 'running') await ctx.resume();
     source = ctx.createMediaStreamSource(stream);
     analyser = ctx.createAnalyser();
@@ -101,5 +105,6 @@ window.OBI_TUNER = (() => {
     stream = null; source = null; analyser = null; hp = null;
     A.setSession('playback');
   }
-  return { start, stop, configure, supported, permissionState, detect, _cfg: () => cfg, get active() { return !!stream; } };
+  const setSensitive = (v) => { gateLevel = v ? 0.00012 : 0.0005; };
+  return { start, stop, configure, supported, permissionState, detect, setSensitive, _cfg: () => cfg, get active() { return !!stream; } };
 })();

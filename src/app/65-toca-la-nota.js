@@ -102,7 +102,7 @@
     let sh = tun.length > 6 ? 22 : 25;
     const draw = (marks = []) => {
       const bd = $w('.tg-board');
-      const opts = neckOpts({ from: c.from, to: c.to, marks, tappable: true, names: !c.hideOpen, numbers: 'guide', stringH: sh, aria: t('tap.title') });
+      const opts = neckOpts({ from: c.from, to: c.to, marks, tappable: true, names: !c.hideOpen, numbers: 'guide', fretStyle: 'bronze', stringH: sh, aria: t('tap.title') });
       let fb = M.fretboard(opts);
       const r = bd.getBoundingClientRect(); const rot = w.classList.contains('rot');
       const aw = rot ? r.height : r.width; const ah = rot ? r.width : r.height;

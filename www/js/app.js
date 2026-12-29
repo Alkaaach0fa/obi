@@ -1,4 +1,4 @@
-/* OBI 0.2.4.12 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.13 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.12';
+  const VERSION = '0.2.4.13';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +24,7 @@
     v: SCHEMA, onboarded: false, lang: 'es', notation: 'lat',
     enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
     theme: 'amp', wood: 'rosewood', textScale: 1, calm: false, frets: 15, inst: 'guitar', tuningId: 'std6', custom: null, favTunings: [],
-    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', realSound: true, realGuitar: 'nylon',
+    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', tunerSens: false, realSound: true, realGuitar: 'nylon',
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
@@ -1532,7 +1532,7 @@
     if (S.lefty) strOrder.reverse(); // zurdo: aguda → grave, como se ve la guitarra desde el músico
     view.innerHTML = `<header class="page-head compact row"><h1>${t('tunerTitle')}</h1><span class="top-spacer"></span>${tipBtn('tuner')}<button class="btn ghost small tn-opt" data-open-sheet="tset" aria-haspopup="dialog" aria-label="${t('ui.opcionesDelAfinador')}">${icon('sliders', 20)} ${t('ui.opciones')}</button></header>
       <div class="ctx-row">${instrumentBar()}</div>
-      <p class="muted small tn-mode-line" id="tn-modeline">A4 = ${S.a4} Hz · ${S.tunerMode === 'chrom' ? t('modeCents') : t('modeTemper')}${S.tunerMute ? ` · ${t('muteMode')}` : ''}${S.refHold ? ` · ${t('holdMode')}` : ''}</p>
+      <p class="muted small tn-mode-line" id="tn-modeline">A4 = ${S.a4} Hz · ${S.tunerMode === 'chrom' ? t('modeCents') : t('modeTemper')}${S.tunerMute ? ` · ${t('muteMode')}` : ''}${S.refHold ? ` · ${t('holdMode')}` : ''}${S.tunerSens ? ` · ${t('ui2.unpluggedShort')}` : ''}</p>
       ${sheetSrc('tset', t('ui.ajustesDelAfinador'), `
         <label class="field"><span>${t('refFreq')}</span><select id="tn-a4">${A4_OPTS.map((hz) => `<option value="${hz}" ${hz === S.a4 ? 'selected' : ''}>A4 = ${hz} Hz${hz === 440 ? ` (${t('def')})` : ''}</option>`).join('')}</select></label>
         <h3 class="lbl">${t('tunerMode')}</h3>
@@ -1555,13 +1555,18 @@
         </div>
         <div class="g-note"><span class="g-icon" aria-hidden="true"></span><b id="tn-note">—</b><span id="tn-sub">${t('pluck')}</span></div>
         <p class="tn-status" id="tn-status">${t('micOn')}</p>
+        <div class="tn-level" title="${t('ui2.micLevel')}"><i class="tn-lvl"></i><b class="tn-gate"></b></div>
+        <p class="muted small center tn-level-lbl">${t('ui2.micLevelHint')}</p>
+        <label class="field check switch tn-sens"><input type="checkbox" role="switch" id="tn-sens" ${S.tunerSens ? 'checked' : ''} aria-describedby="tn-sens-h"><span>${t('ui2.unplugged')}</span></label>
+        <p class="muted small" id="tn-sens-h" ${S.tunerSens ? '' : 'hidden'}>${t('ui2.unpluggedHint')}</p>
+        <div class="tn-suggest" id="tn-suggest" role="status" hidden><span>${t('ui2.sensSuggest')}</span><button class="btn small primary" id="tn-suggest-on">${t('ui2.activate')}</button></div>
         <div class="strings" style="--n:${tun.length}" role="group" aria-label="${t('refTone')}">${strOrder.map(({ m, i }) => `<button class="str-btn" data-m="${m}" data-i="${i}" aria-pressed="false" aria-label="${t('stringN', { n: i + 1 })}: ${esc(tn(m))}"><small>${i + 1}</small>${esc(tn(m))}</button>`).join('')}</div>
         <p class="muted small center" id="tn-strhelp">${S.tunerMute ? t('muteHelp') : S.refHold ? t('holdHelp') : t('refTone')}</p>
         <button class="btn primary big" id="tn-go">🎤 ${t('ui.escuchar')}</button>
       </section>`;
     bindInstrument(view, () => { teardown(); VIEWS.tuner(); });
     const SMOOTH_LBL = { agile: t('ui.agil'), stable: t('ui.estable'), smooth: t('ui.suave') };
-    const modeLine = () => { $('#tn-modeline').textContent = `A4 = ${S.a4} Hz · ${S.tunerMode === 'chrom' ? t('modeCents') : t('modeTemper')} · ${SMOOTH_LBL[S.tunerSmooth] || ''}${S.tunerMute ? ` · ${t('muteMode')}` : ''}${S.refHold ? ` · ${t('holdMode')}` : ''}`; };
+    const modeLine = () => { $('#tn-modeline').textContent = `A4 = ${S.a4} Hz · ${S.tunerMode === 'chrom' ? t('modeCents') : t('modeTemper')} · ${SMOOTH_LBL[S.tunerSmooth] || ''}${S.tunerMute ? ` · ${t('muteMode')}` : ''}${S.refHold ? ` · ${t('holdMode')}` : ''}${S.tunerSens ? ` · ${t('ui2.unpluggedShort')}` : ''}`; };
     $('#tn-a4').onchange = (e) => { S.a4 = +e.target.value; save(); apply(); keepSheet(() => { teardown(); VIEWS.tuner(); }); live(`A4 = ${S.a4} Hz`); };
     bindRadios($('#tn-mode'), '[data-v]', (b) => { S.tunerMode = b.dataset.v; save(); $$('#tn-mode [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); locked = null; modeLine(); });
     let locked = null; // cuerda fijada a mano (modo mute)
@@ -1584,7 +1589,22 @@
     // la aguja se suaviza (media exponencial) y "afinada" entra a ±5 cents y sale recién a ±9.
     // 2.4: aguja estable con identidad propia. OBI_PITCH filtra (puerta RMS/claridad, armónicos, atípicos,
     // mediana corta, EMA por tiempo y retención). Aquí: histéresis de cuerda, zona muerta central e histéresis de "afinada".
-    const ST = window.OBI_PITCH.createStabilizer(S.tunerSmooth);
+    const ST = window.OBI_PITCH.createStabilizer(S.tunerSmooth, { sensitive: S.tunerSens });
+    // 0.2.4.13: medidor de señal (cuánto escucha el micrófono) con una marca en el umbral para empezar a leer,
+    // y sugerencia del modo sensible cuando llega un tono claro pero demasiado débil
+    const lvl = $('.tn-lvl', view); const gateMk = $('.tn-gate', view);
+    const toX = (rms) => Math.max(0, Math.min(1, (20 * Math.log10(Math.max(rms, 1e-6)) + 80) / 60));
+    let quiet = []; let lastValid = 0; let suggested = false;
+    const meter = (d, out) => {
+      lvl.style.transform = `scaleX(${toX(d.rms).toFixed(3)})`;
+      gateMk.style.left = `${(toX(ST.openLevel) * 100).toFixed(1)}%`;
+      const now = d.t || performance.now();
+      if (out.state !== 'idle') lastValid = now;
+      if (S.tunerSens || suggested) return;
+      if (d.freq > 0 && d.clarity >= 0.6 && d.rms >= 0.00012 && d.rms < ST.openLevel) quiet.push(now);
+      quiet = quiet.filter((x) => now - x < 4000);
+      if (quiet.length >= 15 && now - lastValid > 4000) { suggested = true; $('#tn-suggest').hidden = false; }
+    };
     let target = null; let pending = null; let pendN = 0; let okState = false;
     const setIdle = () => {
       target = null; pending = null; pendN = 0; okState = false;
@@ -1596,6 +1616,7 @@
     };
     const onData = (d) => {
       const out = ST.push({ midiF: d.freq > 0 ? d.midiF : null, rms: d.rms, clarity: d.clarity, t: d.t || performance.now() });
+      meter(d, out);
       if (out.state === 'idle') { if (!box.classList.contains('idle')) setIdle(); return; }
       box.classList.remove('idle');
       const mf = out.midiF;
@@ -1632,11 +1653,20 @@
     };
     setIdle();
     bindRadios($('#tn-smooth'), '[data-v]', (b) => { S.tunerSmooth = b.dataset.v; save(); ST.setMode(S.tunerSmooth); $$('#tn-smooth [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); modeLine(); });
+    const setSens = async (on) => {
+      S.tunerSens = on; save(); ST.setSensitive(on);
+      $('#tn-sens').checked = on; $('#tn-sens-h').hidden = !on; $('#tn-suggest').hidden = true; modeLine();
+      live(on ? t('ui2.sensOn') : t('ui2.sensOff'));
+      // la ganancia automática del micrófono se pide al abrirlo: si está escuchando, se reabre
+      if (TU.active) { TU.stop(); try { await TU.start(onData, low, { sensitive: on }); } catch (e) { VIEWS.tuner(); } }
+    };
+    $('#tn-sens').onchange = (e) => setSens(e.target.checked);
+    $('#tn-suggest-on').onclick = () => setSens(true);
     const startMic = async () => {
       btn.disabled = true; status.textContent = t('askingMic');
       A.refStop();
       try {
-        await TU.start(onData, low);
+        await TU.start(onData, low, { sensitive: S.tunerSens });
         btn.disabled = false; btn.textContent = `⏹ ${t('micOff')}`; btn.classList.replace('primary', 'ghost');
         status.textContent = t('listening');
         btn.onclick = () => { TU.stop(); Wake.update(); VIEWS.tuner(); };
@@ -2621,7 +2651,7 @@
     let sh = tun.length > 6 ? 22 : 25;
     const draw = (marks = []) => {
       const bd = $w('.tg-board');
-      const opts = neckOpts({ from: c.from, to: c.to, marks, tappable: true, names: !c.hideOpen, numbers: 'guide', stringH: sh, aria: t('tap.title') });
+      const opts = neckOpts({ from: c.from, to: c.to, marks, tappable: true, names: !c.hideOpen, numbers: 'guide', fretStyle: 'bronze', stringH: sh, aria: t('tap.title') });
       let fb = M.fretboard(opts);
       const r = bd.getBoundingClientRect(); const rot = w.classList.contains('rot');
       const aw = rot ? r.height : r.width; const ah = rot ? r.width : r.height;

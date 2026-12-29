@@ -32,8 +32,15 @@
   const CONFIRM = 3;
   const HARMONICS = [12, -12, 19, -19, 24, -24];
 
-  function createStabilizer(modeName = 'stable') {
+  // 0.2.4.13: modo sensible ("guitarra sin amplificar"): umbrales 4 veces más bajos, menos margen sobre el ruido,
+  // claridad de entrada algo menor y retención 1,6 veces más larga (la eléctrica sin amplificar se apaga rápido).
+  const SENS = { k: 0.25, open: 2.0, keep: 1.2, clarity: 0.5, hold: 1.6, floorMin: 0.00008 };
+  function createStabilizer(modeName = 'stable', opts = {}) {
     let mode = MODES[modeName] || MODES.stable;
+    let sens = !!opts.sensitive;
+    const gate = () => (sens
+      ? { min: RMS_MIN * SENS.k, keep: RMS_KEEP * SENS.k, open: SENS.open, keepF: SENS.keep, cmin: SENS.clarity, hold: mode.hold * SENS.hold, floorMin: SENS.floorMin }
+      : { min: RMS_MIN, keep: RMS_KEEP, open: 2.5, keepF: 1.4, cmin: CLARITY_MIN, hold: mode.hold, floorMin: 0.0003 });
     let win = []; // últimas alturas aceptadas (en semitonos MIDI, fraccionarios)
     let ema = null; let lastT = null; let lastValidT = null;
     let cand = null; let candN = 0;
@@ -41,16 +48,17 @@
     const med = () => { const b = win.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
     const reset = () => { win = []; ema = null; lastT = null; lastValidT = null; cand = null; candN = 0; };
     function push({ midiF = null, rms = 0, clarity = 1, t = 0 }) {
+      const G = gate();
       const tracking = ema != null;
       const okPitch = midiF != null && Number.isFinite(midiF);
       const valid = okPitch && (tracking
-        ? rms >= Math.max(RMS_KEEP, floor * 1.4) && clarity >= CLARITY_KEEP
-        : rms >= Math.max(RMS_MIN, floor * 2.5) && clarity >= CLARITY_MIN);
+        ? rms >= Math.max(G.keep, floor * G.keepF) && clarity >= CLARITY_KEEP - (sens ? 0.1 : 0)
+        : rms >= Math.max(G.min, floor * G.open) && clarity >= G.cmin);
       // el piso de ruido sólo aprende del silencio (sin nota en curso ni tono claro)
-      if (!tracking && !valid && rms > 0 && (!okPitch || clarity < CLARITY_KEEP)) floor = Math.min(0.02, Math.max(0.0003, floor * 0.95 + rms * 0.05));
+      if (!tracking && !valid && rms > 0 && (!okPitch || clarity < CLARITY_KEEP)) floor = Math.min(0.02, Math.max(G.floorMin, floor * 0.95 + rms * 0.05));
       if (!valid) {
         // retención: mantiene la última lectura un instante; luego reposo (sin altura)
-        if (ema != null && lastValidT != null && t - lastValidT <= mode.hold) return { state: 'hold', midiF: ema };
+        if (ema != null && lastValidT != null && t - lastValidT <= G.hold) return { state: 'hold', midiF: ema };
         reset();
         return { state: 'idle', midiF: null };
       }
@@ -71,7 +79,7 @@
       if (ema == null || lastT == null) ema = x;
       else {
         // en la cola de la nota (señal débil) la aguja se mueve 3 veces más lento: manda la lectura del ataque, más confiable
-        const weak = rms < Math.max(RMS_MIN, floor * 2.5);
+        const weak = rms < Math.max(G.min, floor * G.open);
         const dt = Math.max(1, Math.min(200, t - lastT)); ema += (1 - Math.exp(-dt / (mode.tau * (weak ? 3 : 1)))) * (x - ema);
       }
       lastT = t; lastValidT = t;
@@ -80,6 +88,10 @@
     return {
       push, reset,
       setMode(name) { mode = MODES[name] || MODES.stable; },
+      setSensitive(v) { sens = !!v; floor = Math.min(floor, sens ? 0.0004 : 0.001); },
+      // umbral actual para empezar a leer (para dibujarlo en el medidor de señal)
+      get openLevel() { const G = gate(); return Math.max(G.min, floor * G.open); },
+      get floor() { return floor; },
       get mode() { return mode; },
     };
   }

@@ -430,7 +430,14 @@ window.OBI_MUSIC = (() => {
     for (let i = 0; i <= nFrets; i++) {
       const x = X(padL + i * fw);
       const nut = from === 0 && i === 0;
-      g += `<line x1="${x}" y1="${padT - 9}" x2="${x}" y2="${padT + sh * (N - 1) + 9}" stroke="${nut ? '#f5efe2' : fretCol}" stroke-width="${nut ? 6 : 2.4}"/>`;
+      const y1 = padT - 9; const y2 = padT + sh * (N - 1) + 9;
+      if (!nut && opts.fretStyle === 'bronze') {
+        // 0.2.4.13: traste de bronce visible en cualquier madera: borde oscuro (se ve en arce y tostado),
+        // cuerpo bronce y un brillo claro (se ve en ébano y wengué)
+        g += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#1c110a" stroke-opacity=".85" stroke-width="6"/>`
+          + `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#b5722f" stroke-width="3.6"/>`
+          + `<line x1="${x - 0.7}" y1="${y1}" x2="${x - 0.7}" y2="${y2}" stroke="#f6cf90" stroke-width="1.2"/>`;
+      } else g += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${nut ? '#f5efe2' : fretCol}" stroke-width="${nut ? 6 : 2.4}"/>`;
     }
     for (let s = 1; s <= N; s++) {
       const y = yOf(s);
