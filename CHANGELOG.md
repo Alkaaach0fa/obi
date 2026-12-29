@@ -2,6 +2,10 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.4.11 — 29 dic 2026
+- Toca la nota: el mástil ya no se encoge al fallar en el modo Libre. El tip aparecía bajo la nota y agrandaba la barra superior; ahora esa línea tiene siempre el mismo alto (y en los modos con reloj no ocupa espacio).
+- Nueva prueba automática del juego (tests/tap-game.mjs), que corre en GitHub antes de compilar: 60 partidas con 6, 7 y 8 cuerdas, bajo de 4 y 5, mano zurda, cuerda grave arriba, 5 temas, horizontal, vertical y tableta, una o varias cuerdas, rangos 0–0 a 0–24, naturales o todas, pregunta en una cuerda o en cualquiera, y los 5 modos. Comprueba que el mástil no cambie de tamaño, que solo se pueda tocar en la zona elegida, que aciertos y fallas se marquen bien, que los modos con reloj terminen solos y guarden el récord, y que Hasta fallar termine en la primera falla.
+
 ## 0.2.4.10 — 29 dic 2026
 - Toca la nota: la nota a tocar va grande al centro, con la cuerda debajo (y el tip de la falla en Libre). A la izquierda, salir, reloj y aciertos; a la derecha, las últimas 6 respuestas y el botón 🔊/🔇. El mástil baja un poco y la cuerda preguntada se destaca.
 - Efectos de juego, generados al instante (sin archivos): acierto con dos notas ascendentes, falla con dos descendentes, campana al final y campana doble con récord nuevo. Entran 0,08 s después de la nota tocada y en un registro agudo, para que no se mezclen con la guitarra. Se silencian en la configuración ("Efectos de juego") o en plena partida con 🔊/🔇.

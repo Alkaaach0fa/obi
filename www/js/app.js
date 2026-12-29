@@ -1,4 +1,4 @@
-/* OBI 0.2.4.10 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.11 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.10';
+  const VERSION = '0.2.4.11';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2584,7 +2584,7 @@
     if (!pos.length) { toast(t('tap.empty')); return; }
     const pcs = [...new Set(pos.map((p) => p.pc))];
     const w = document.createElement('div');
-    w.className = 'land tap-game';
+    w.className = `land tap-game${c.mode === 'free' ? '' : ' no-tip'}`;
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', t('tap.title'));
     w.innerHTML = `<div class="land-in"><div class="tg-top">
         <div class="tg-left"><button class="btn ghost small tg-x" data-x aria-label="${t('tap.exit')}">${icon('close', 18)}</button><div class="tg-meta"><span class="tg-time"></span><span class="tg-score"></span></div></div>

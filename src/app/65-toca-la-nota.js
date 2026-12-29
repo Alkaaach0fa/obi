@@ -84,7 +84,7 @@
     if (!pos.length) { toast(t('tap.empty')); return; }
     const pcs = [...new Set(pos.map((p) => p.pc))];
     const w = document.createElement('div');
-    w.className = 'land tap-game';
+    w.className = `land tap-game${c.mode === 'free' ? '' : ' no-tip'}`;
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', t('tap.title'));
     w.innerHTML = `<div class="land-in"><div class="tg-top">
         <div class="tg-left"><button class="btn ghost small tg-x" data-x aria-label="${t('tap.exit')}">${icon('close', 18)}</button><div class="tg-meta"><span class="tg-time"></span><span class="tg-score"></span></div></div>

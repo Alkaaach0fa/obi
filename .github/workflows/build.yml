@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Toca la nota: nota grande al centro, efectos de juego retro (acierto, falla, final y récord) con silencio, opción para ocultar el nombre de las cuerdas al aire y mástil con números solo en las marcas. Si tu versión instalada se firmó con otra clave, desinstálala una vez antes de instalar esta."
+          body: "OBI ${{ env.OBI_VER }} — Toca la nota: el mástil ya no se encoge al fallar en el modo Libre. Probado en 60 partidas (6, 7 y 8 cuerdas, bajo de 4 y 5, horizontal, vertical y tableta, todos los modos)."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

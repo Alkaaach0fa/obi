@@ -1,0 +1,123 @@
+// Prueba exhaustiva del minijuego "Toca la nota" (0.2.4.11).
+// Recorre combinaciones de afinación (6, 7, 8 cuerdas, bajo 4 y 5), mano, tema, orientación, cuerdas, rango de trastes,
+// notas, tipo de pregunta y modo. En cada partida acierta y falla a propósito y comprueba:
+//   · el mástil NO cambia de tamaño entre preguntas, aciertos y fallas (±1 px)
+//   · solo se puede tocar en las cuerdas y trastes elegidos
+//   · la respuesta correcta se acepta y la incorrecta se marca (✓ / ✕ en la fila superior)
+//   · los modos con reloj terminan solos y guardan el récord; "Hasta fallar" termina en la primera falla
+//   · sin errores de JavaScript
+// Uso: node tests/tap-game.mjs   (OBI_CHROMIUM=/ruta/a/chrome para usar un navegador ya instalado)
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const www = join(dirname(fileURLToPath(import.meta.url)), '..', 'www');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.ogg': 'audio/ogg' };
+const server = createServer(async (req, res) => {
+  const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  try { const body = await readFile(join(www, p === '/' ? 'index.html' : p)); res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); }
+}).listen(0);
+const BASE = process.env.OBI_URL || `http://localhost:${server.address().port}/index.html`;
+const exe = process.env.OBI_CHROMIUM || undefined;
+const b = await chromium.launch({ executablePath: exe, args: ['--autoplay-policy=no-user-gesture-required'] });
+let fails = 0; let games = 0;
+const errs = [];
+const bad = (msg) => { fails++; console.log('  ✗', msg); };
+
+const SETS = [];
+const tunings = [['std6', 6], ['std7', 7], ['std8', 8], ['std4b', 4], ['std5b', 5]];
+const views = [[844, 390, 'horizontal'], [390, 844, 'vertical (girado)'], [1180, 820, 'tableta']];
+for (const [tid, n] of tunings) {
+  const low = n; const all = Array.from({ length: n }, (_, i) => i + 1);
+  SETS.push({ tid, n, strs: [low], from: 0, to: 5, nat: true, ask: 'string', mode: 'free' });
+  SETS.push({ tid, n, strs: [low, low - 1], from: 0, to: 12, nat: false, ask: 'any', mode: 'free', hideOpen: true });
+  SETS.push({ tid, n, strs: all, from: 5, to: 12, nat: true, ask: 'string', mode: 'sudden', lefty: true });
+  SETS.push({ tid, n, strs: all, from: 12, to: 15, nat: false, ask: 'any', mode: '30' });
+}
+SETS.push({ tid: 'std6', n: 6, strs: [1], from: 0, to: 0, nat: false, ask: 'string', mode: 'free' }); // un solo traste
+SETS.push({ tid: 'std6', n: 6, strs: [3], from: 1, to: 1, nat: true, ask: 'string', mode: 'free' }); // Sol♯: sin naturales → aviso
+SETS.push({ tid: 'std6', n: 6, strs: [6, 1], from: 0, to: 24, nat: false, ask: 'string', mode: '60', frets: 24 });
+SETS.push({ tid: 'std6', n: 6, strs: [6], from: 0, to: 5, nat: true, ask: 'string', mode: '120', lowTop: true });
+
+for (const cfg of SETS) {
+  for (const [vw, vh, vname] of views) {
+    if (vname === 'tableta' && cfg.mode !== 'free') continue;
+    const theme = ['amp', 'paper', 'celeste', 'hcDark', 'bit8'][games % 5];
+    const p = await b.newPage({ viewport: { width: vw, height: vh } });
+    p.on('pageerror', (e) => errs.push(`${cfg.tid} ${cfg.mode} ${vname}: ${e.message}`));
+    await p.clock.install();
+    await p.goto(BASE);
+    await p.evaluate((c) => { localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, lang: 'es', theme: c.theme, inst: /b$/.test(c.tid) ? 'bass' : 'guitar', tuningId: c.tid, frets: c.frets || 22, lefty: !!c.lefty, lowTop: !!c.lowTop, realSound: false, pr: { tab: 'read', rd: { mode: 'tap' }, tap: { strs: c.strs, from: c.from, to: c.to, nat: c.nat, ask: c.ask, mode: c.mode, hideOpen: !!c.hideOpen, sound: true, sfx: true } } })); }, { ...cfg, theme });
+    await p.reload(); await p.clock.runFor(1200);
+    await p.evaluate(() => OBI.go('practice')); await p.clock.runFor(300);
+    const label = `${cfg.tid} cuerdas[${cfg.strs.join(',')}] ${cfg.from}–${cfg.to} ${cfg.nat ? 'nat' : 'todas'} ${cfg.ask} ${cfg.mode} · ${vname} · ${theme}`;
+    games++;
+    const go = await p.$('#tap-go');
+    if (!go) { bad(`${label}: no aparece el botón Jugar`); await p.close(); continue; }
+    await go.click(); await p.clock.runFor(1500);
+    const open = await p.$('.tap-game');
+    if (cfg.strs.length === 1 && cfg.from === 1 && cfg.to === 1 && cfg.nat) {
+      if (open) bad(`${label}: debía avisar que no hay notas`); else console.log('  ✓', label, '→ aviso sin notas');
+      await p.close(); continue;
+    }
+    if (!open) { bad(`${label}: no se abrió el juego`); await p.close(); continue; }
+    const size = () => p.$eval('.tap-game .tg-board svg', (s) => { const r = s.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+    const state = () => p.evaluate(() => {
+      const hits = [...document.querySelectorAll('.tap-game .fb-hit')].map((h) => ({ s: +h.dataset.s, f: +h.dataset.f }));
+      return { note: document.querySelector('.tg-note').textContent, where: document.querySelector('.tg-where').textContent, hits, marks: document.querySelectorAll('.tg-marks i.ok, .tg-marks i.bad').length, over: !document.querySelector('.tg-marks i.now') };
+    });
+    const tun = await p.evaluate(() => OBI_MUSIC.tuningById(OBI.S.tuningId).notes.slice());
+    const pcName = (pc) => p.evaluate((x) => OBI_MUSIC.show(OBI_MUSIC.nameOf(x)), pc);
+    const s0 = await size();
+    let st = await state();
+    // solo se puede tocar donde corresponde
+    const okStr = st.hits.every((h) => cfg.strs.includes(h.s) && h.f >= cfg.from && h.f <= Math.min(cfg.to, cfg.frets || 22));
+    if (!okStr) bad(`${label}: hay zonas tocables fuera de las cuerdas o trastes elegidos`);
+    let plays = 0; let okN = 0; let badN = 0;
+    const plan = cfg.mode === 'sudden' ? ['ok', 'ok', 'ok', 'bad'] : ['ok', 'bad', 'ok', 'bad', 'ok', 'ok', 'bad', 'ok'];
+    for (const want of plan) {
+      st = await state(); if (st.over) break;
+      const sReq = /^(\d)\.ª/.exec(st.where); const sNum = sReq ? +sReq[1] : null;
+      const names = {}; for (const h of st.hits) { const pc = ((tun[h.s - 1] + h.f) % 12 + 12) % 12; names[`${h.s}-${h.f}`] = await pcName(pc); }
+      const right = st.hits.filter((h) => names[`${h.s}-${h.f}`] === st.note && (!sNum || h.s === sNum));
+      const wrong = st.hits.filter((h) => !(names[`${h.s}-${h.f}`] === st.note && (!sNum || h.s === sNum)));
+      if (!right.length) { bad(`${label}: la nota pedida (${st.note}, ${st.where}) no está en la zona tocable`); break; }
+      const pick = want === 'ok' || !wrong.length ? right[0] : wrong[Math.floor(wrong.length / 2)];
+      const el = await p.$(`.tap-game .fb-hit[data-s="${pick.s}"][data-f="${pick.f}"]`);
+      const bx = await el.boundingBox();
+      await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2);
+      plays++; if (want === 'ok' || !wrong.length) okN++; else badN++;
+      await p.clock.runFor(150);
+      const s1 = await size();
+      if (Math.abs(s1[0] - s0[0]) > 1 || Math.abs(s1[1] - s0[1]) > 1) bad(`${label}: el mástil cambió de tamaño tras ${want === 'ok' ? 'acertar' : 'fallar'} (${s0} → ${s1})`);
+      await p.clock.runFor(1000);
+      const s2 = await p.$('.tap-game .tg-board svg') ? await size() : s0;
+      if (!(await p.$('.tg-sum')) && (Math.abs(s2[0] - s0[0]) > 1 || Math.abs(s2[1] - s0[1]) > 1)) bad(`${label}: el mástil cambió de tamaño en la pregunta siguiente (${s0} → ${s2})`);
+    }
+    st = await p.$('.tg-sum') ? null : await state();
+    if (st && st.marks !== Math.min(6, plays)) bad(`${label}: la fila de marcas muestra ${st.marks}, esperaba ${Math.min(6, plays)}`);
+    if (cfg.mode === 'sudden') { if (!(await p.$('.tg-sum'))) bad(`${label}: Hasta fallar no terminó en la primera falla`); }
+    else if (/^\d+$/.test(cfg.mode)) {
+      await p.clock.runFor(+cfg.mode * 1000 + 500);
+      if (!(await p.$('.tg-sum'))) bad(`${label}: el modo con reloj no terminó solo`);
+      const rec = await p.evaluate(() => Object.values(OBI.S.pr.tapRec));
+      if (!rec.length) bad(`${label}: no guardó el récord`);
+    } else {
+      await p.click('.tap-game [data-x]'); await p.clock.runFor(400);
+      if (!(await p.$('.tg-sum'))) bad(`${label}: Libre no mostró el resumen al salir`);
+    }
+    // cerrar con Atrás (Escape) y volver a la configuración
+    await p.keyboard.press('Escape'); await p.clock.runFor(400);
+    if (await p.$('.tap-game')) bad(`${label}: el juego no se cerró`);
+    if (!(await p.$('#tap-go'))) bad(`${label}: no volvió a la configuración`);
+    console.log(fails ? ' ' : '  ✓', label, `→ ${okN} aciertos, ${badN} fallas, mástil ${s0.join('×')} px estable`);
+    await p.close();
+  }
+}
+await b.close();
+server.close();
+if (errs.length) { console.log('Errores de JavaScript:'); errs.forEach((e) => console.log('  ', e)); }
+console.log(`\n${games} partidas · ${fails} problemas · ${errs.length} errores JS`);
+process.exit(fails || errs.length ? 1 : 0);
