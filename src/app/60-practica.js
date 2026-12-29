@@ -492,7 +492,11 @@
     const R = S.pr.rd; const tun = tuning(); const n = tun.length;
     const posKeys = () => { const out = []; for (let st = 1; st <= n; st++) for (let fr = 0; fr <= S.frets; fr++) out.push(`${tuningKey()}:${st}-${fr}`); return out; };
     const zones = RD_ZONES.map(([id, , a, b]) => [id, [t('ui.todoElMastil'), t('ui.trastes04'), t('ui.trastes59'), t('ui.trastes1014'), t('ui.trastes15')][RD_ZONES.findIndex((z) => z[0] === id)], a, b]);
-    box.innerHTML = `<section class="card" id="rd-setup">
+    // 0.2.4.9: dos modos de lectura: nombrar la nota marcada, o "Toca la nota" (minijuego)
+    const modeSeg = `<div id="rd-mode" class="rd-mode">${seg([['name', t('tap.rdName')], ['tap', `🎯 ${t('tap.title')}`]], R.mode === 'tap' ? 'tap' : 'name', t('ui.lectura'))}</div>`;
+    const bindMode = () => bindRadios($('#rd-mode'), '[data-v]', (b) => { R.mode = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#rd-mode [data-v="${R.mode}"]`).focus(); });
+    if (R.mode === 'tap') { box.innerHTML = modeSeg; bindMode(); tapView(box); return; }
+    box.innerHTML = `${modeSeg}<section class="card" id="rd-setup">
         <p class="small">${t('ui.apareceUnaMarcaEnEl')}</p>
         <div class="row2"><label class="field"><span>${t('ui.zona')}</span><select id="rd-zone">${zones.map(([id, l]) => `<option value="${id}" ${id === R.zone ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
         <label class="field"><span>${t('ui.preguntas')}</span><select id="rd-len">${[10, 20, 30, 50].map((v) => `<option ${v === R.len ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
@@ -522,6 +526,7 @@
       $('#rd-hist').innerHTML = any ? `${table(g, t('strings'))}<p class="muted small">${t('ui.porAfinacionActiva')}: ${esc(tuningName())}</p>` : `<p class="muted small">${t('ui.todaviaNoHayMedicionesCon')}</p>`;
     };
     drawHist();
+    bindMode();
     let run = null;
     const next = () => {
       const z = zones.find((x) => x[0] === R.zone) || zones[0];

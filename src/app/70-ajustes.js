@@ -55,6 +55,7 @@
         <p class="muted small">${t('a11yTxt')}</p>`)}
       ${sheetSrc('data', t('ui.practicaYDatos'), `
         <p class="small">${t('ui.intervalos')}: <b>${S.pr.iq.ok}/${S.pr.iq.n}</b> · ${t('ui.oido')}: <b>${S.pr.ear.ok}/${S.pr.ear.n}</b> · ${t('ui.lectura')}: <b>${Object.keys(S.pr.rd.pos).length}</b> ${t('ui.posicionesMedidas')}</p>
+        ${(() => { const L = Object.values(S.pr.tapRec || {}).sort((x, y) => y.d - x.d).slice(0, 8); return `<h3 class="lbl">🎯 ${t('tap.recTitle')}</h3>${L.length ? `<ul class="tap-recs">${L.map((r) => `<li><b>${r.n}</b> · ${esc(tapModeName(r.mode))}<br><span class="muted small">${esc(r.desc || '')}</span></li>`).join('')}</ul>` : `<p class="muted small">${t('tap.recEmpty')}</p>`}`; })()}
         <button class="btn danger" id="st-prreset">${t('ui.borrarEstadisticasDePractica')}</button>
         <h3 class="lbl">${t('bk.title')}</h3>
         <p class="muted small">${t('bk.hint')}</p>
@@ -122,7 +123,7 @@
       ok.onclick = () => { if (ok.disabled) return; m.close(); onOk(); };
     };
     $('#st-prreset').onclick = () => confirmDanger(t('ui.borrarEstadisticasDePractica2'), t('ui.seBorranRachasPrecisionHistorial'), t('ui.siBorrarEstadisticas'), () => { const fresh = JSON.parse(JSON.stringify(DEF.pr)); const keep = (a, b, ks) => ks.forEach((k) => { if (b[k] !== undefined) a[k] = b[k]; });
-      keep(fresh, S.pr, ['tab', 'im', 'ir', 'is', 'idir']); keep(fresh.iq, S.pr.iq, ['mode', 'set', 'dir', 'weak']); keep(fresh.ear, S.pr.ear, ['diff', 'ref', 'sF', 'sT', 'fF', 'fT', 'nat', 'oct', 'weak']); keep(fresh.rd, S.pr.rd, ['hideStr', 'hideFret', 'zone', 'len', 'weak']);
+      keep(fresh, S.pr, ['tab', 'im', 'ir', 'is', 'idir']); keep(fresh.iq, S.pr.iq, ['mode', 'set', 'dir', 'weak']); keep(fresh.ear, S.pr.ear, ['diff', 'ref', 'sF', 'sT', 'fF', 'fT', 'nat', 'oct', 'weak']); keep(fresh.rd, S.pr.rd, ['hideStr', 'hideFret', 'zone', 'len', 'weak', 'mode']); keep(fresh, S.pr, ['tap']);
       S.pr = fresh; save(); saveStatsNow(); toast(t('ui.estadisticasYMapaDeDebilidades')); re(); });
     $('#st-reset').onclick = () => confirmDanger(t('ui.borrarTodosLosAjustes'), t('ui.vuelvenALosValoresDe'), t('ui.siBorrarTodo'), () => { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_ST); } catch (e) { /* nada */ } location.reload(); });
     /* 2.4.3: respaldo de datos (ajustes + estadísticas + favoritos) a un archivo o texto */

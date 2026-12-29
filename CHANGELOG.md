@@ -2,6 +2,13 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.4.9 — 29 dic 2026
+- Nuevo minijuego "Toca la nota" (Práctica → Lectura): aparece una nota y se toca en el mástil, en horizontal y a pantalla completa. Usa la afinación, la madera, la mano y la notación elegidas. Se eligen las cuerdas (atajos: la más grave, las dos más graves, todas), el rango de trastes (0–5, 0–12, 5–12, 12–24 o a mano), solo naturales o con ♯ y ♭, y si la pregunta es en una cuerda o en cualquiera.
+- Modos: Libre, 30 s, 1 min, 2 min y Hasta fallar. Sin botón Continuar: arriba una fila de ✓ / ✕ y un punto para la nota actual; al acertar sigue a los 0,3 s, al fallar se ve la nota correcta 0,85 s y sigue solo.
+- Refuerzo: lo fallado vuelve a las 2–3 preguntas y queda en las estadísticas para las próximas sesiones. En Libre, al fallar aparece un tip de una línea; con reloj, los tips van al resumen final.
+- Récords por modo y dificultad (cuerdas, trastes, notas y tipo de pregunta), visibles en Ajustes → Práctica y datos e incluidos en el respaldo.
+- Metrónomo y sonido: un solo estado compartido, así los botones muestran siempre si algo suena; se ignora un segundo toque en menos de 0,3 s; al minimizar la app se detiene todo; y mientras suene el metrónomo, una escala o el bordón aparece el botón flotante "■ Detener sonido" (salvo en Metrónomo, que ya tiene el suyo).
+
 ## 0.2.4.8 — 28 dic 2026
 - Afinador más sensible: ya no hace falta tocar fuerte. El detector usa autocorrelación normalizada (NSDF), que reconoce la nota aunque suene suave, y la puerta de volumen se adapta al ruido del lugar: para empezar a leer pide una señal 4 veces menor que antes y, una vez reconocida la nota, la sigue mientras siga sonando (en pruebas, de ≈ 0,3–1,3 s a ≈ 2–3,5 s por pulsación). En la cola de la nota la aguja se mueve más lento para no temblar, y al soltar se mantiene la última lectura un poco más (0,65 s en Estable).
 - Acordes → Escalas: se quitó el título "Escalas y modos compatibles", que aparecía dos veces.

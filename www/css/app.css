@@ -794,3 +794,37 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .iv-table thead th { font-size: .72rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
 .iv-table td.num { text-align: center; font-variant-numeric: tabular-nums; }
 .iv-table tbody tr:first-child th, .iv-table tbody tr:first-child td { color: var(--acc); }
+/* =================== OBI 0.2.4.9 =================== */
+/* Botón flotante "Detener sonido": aparece solo mientras suena algo */
+.stop-all { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav) + var(--sb) + .7rem); min-height: 44px; padding: .55rem 1.1rem; border-radius: 99px; border: 0; background: var(--ink); color: var(--bg); font-weight: 800; font-size: .9rem; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
+.stop-all[hidden] { display: none; }
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) { .stop-all { bottom: calc(.8rem + var(--sb)); left: calc(50% + 36px); } }
+/* Lectura: selector Nombra la nota / Toca la nota */
+.rd-mode { margin-bottom: .7rem; }
+.tap-mode .seg button { padding-left: .35rem; padding-right: .35rem; }
+.ghost-chip { background: transparent; }
+.tap-rec, .tg-rec { font-weight: 700; }
+.tap-recs { list-style: none; padding: 0; margin: .2rem 0 .8rem; display: grid; gap: .4rem; }
+/* "Toca la nota": capa horizontal, barra superior delgada y todo lo demás mástil */
+.tap-game .land-in { padding: calc(.3rem + var(--st)) .5rem calc(.3rem + var(--sb)); }
+.tg-top { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+.tg-x { flex: 0 0 auto; min-width: 44px; justify-content: center; }
+.tg-q { flex: 0 1 auto; display: flex; align-items: baseline; gap: .5rem; min-width: 0; white-space: nowrap; }
+.tg-note { font-size: 1.7rem; line-height: 1; color: var(--acc); }
+.tg-where { font-weight: 800; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
+.tg-marks { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; gap: .3rem; min-width: 0; overflow: hidden; }
+.tg-marks i { font-style: normal; width: 1.45rem; height: 1.45rem; border-radius: 50%; display: inline-grid; place-items: center; font-size: .8rem; font-weight: 900; flex: 0 0 auto; }
+.tg-marks i.ok { background: var(--ok); color: var(--okInk); }
+.tg-marks i.bad { background: var(--bad); color: var(--badInk); }
+.tg-marks i.now { border: 3px solid var(--ink); width: 1.1rem; height: 1.1rem; }
+.tg-meta { flex: 0 0 auto; display: flex; gap: .7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tg-tip { margin: .1rem 0 0; min-height: 1.3em; font-size: .88rem; font-weight: 700; color: var(--ink2); text-align: center; }
+.tg-board { justify-content: center; }
+.tg-board .fretboard { touch-action: manipulation; }
+.tg-band { fill: var(--acc); opacity: .13; pointer-events: none; }
+.mk.tg-ok circle, .mk.tg-ok rect, .mk.tg-ok path:not(.mk-avoid-x) { fill: var(--ok) !important; stroke: var(--okInk) !important; }
+.mk.tg-bad circle, .mk.tg-bad rect, .mk.tg-bad path:not(.mk-avoid-x) { fill: var(--bad) !important; stroke: var(--badInk) !important; }
+.mk.tg-ok text { fill: var(--okInk) !important; } .mk.tg-bad text { fill: var(--badInk) !important; }
+.tg-sum { width: min(640px, 100%); margin: 0 auto; align-self: flex-start; padding: .4rem .2rem 1rem; }
+.tg-fails { list-style: none; padding: 0; margin: .2rem 0 .8rem; display: grid; gap: .5rem; }
+.tg-fails li { padding: .45rem .6rem; border-radius: 10px; background: var(--surface2); }

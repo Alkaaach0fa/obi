@@ -39,6 +39,15 @@ window.OBI_AUDIO = (() => {
   }
   ['pointerdown', 'keydown', 'touchend'].forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
 
+  /* ---------- 0.2.4.9: estado de reproducción compartido ----------
+     Toda la app consulta y escucha un solo estado (metrónomo, secuencia, bordón), así ningún botón
+     queda mostrando "apagado" mientras algo suena, ni al revés. */
+  const stateSubs = new Set();
+  let stateTimer = 0;
+  function emitState() { clearTimeout(stateTimer); stateTimer = setTimeout(() => { const st = playState(); stateSubs.forEach((f) => { try { f(st); } catch (e) { /* nada */ } }); }, 0); }
+  function playState() { return { metro: Metro.running, seq: Seq.playing, drone: !!drone, any: Metro.running || Seq.playing || !!drone }; }
+  function onState(fn) { stateSubs.add(fn); return () => stateSubs.delete(fn); }
+
   /* ---------- Cola visual sincronizada con el reloj de audio ---------- */
   let queue = [];
   function at(time, fn, tag) { queue.push({ time, fn, tag }); queue.sort((a, b) => a.time - b.time); }
@@ -314,6 +323,7 @@ window.OBI_AUDIO = (() => {
       run.beatBus.connect(run.bus); run.subBus.connect(run.bus); run.bus.connect(master);
       this._run = run;
       this.running = true;
+      emitState();
       const loadBar = () => {
         const spb = 60 / this.bpm;
         const muted = this.mute && this.mute.mute > 0 && (run.bar % (this.mute.play + this.mute.mute)) >= this.mute.play;
@@ -368,9 +378,11 @@ window.OBI_AUDIO = (() => {
     },
     stop() {
       const run = this._run;
+      const was = this.running;
       this.running = false;
       this._run = null;
       clearQueue('metro');
+      if (was) emitState();
       if (!run) return;
       run.alive = false;
       clearInterval(run.timer);
@@ -393,6 +405,7 @@ window.OBI_AUDIO = (() => {
       ensure();
       this.stop();
       this.playing = true;
+      emitState();
       const spb = 60 / bpm / div; // corcheas por defecto
       let t = ctx.currentTime + 0.12;
       const bus = ctx.createGain(); bus.connect(master);
@@ -403,12 +416,14 @@ window.OBI_AUDIO = (() => {
         pluck(m, t + i * spb, { dur: Math.max(0.4, spb * 1.6), vel: 0.75 });
         at(t + i * spb, () => onStep && onStep(i), 'seq');
       });
-      at(t + midis.length * spb + 0.2, () => { this.playing = false; if (onEnd) onEnd(); }, 'seq');
+      at(t + midis.length * spb + 0.2, () => { this.playing = false; if (onEnd) onEnd(); if (!this.playing) emitState(); }, 'seq');
       this._bus = { bus, nodes };
     },
     stop() {
+      const was = this.playing;
       this.playing = false;
       clearQueue('seq');
+      if (was) emitState();
       stopVoices();
       if (this._bus) {
         this._bus.nodes.forEach(({ src }) => { try { src.stop(0); } catch (e) { /* nada */ } });
@@ -432,6 +447,7 @@ window.OBI_AUDIO = (() => {
     o.connect(lp); o2.connect(lp); lp.connect(g).connect(master);
     o.start(); o2.start();
     drone = { o, o2, g };
+    emitState();
   }
   function droneStop() {
     if (!drone) return;
@@ -441,13 +457,14 @@ window.OBI_AUDIO = (() => {
     o.stop(n + 0.5); o2.stop(n + 0.5);
     setTimeout(() => { try { g.disconnect(); } catch (e) { /* nada */ } }, 600);
     drone = null;
+    emitState();
   }
 
   function stopAll() { Metro.stop(); Seq.stop(); droneStop(); stopVoices(); refStop(); }
 
   return {
     Real, set route(fn) { route = fn; },
-    ensure, setSession, at, clearQueue, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
+    ensure, setSession, at, clearQueue, onState, playState, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
     get ctx() { return ctx; }, get droneOn() { return !!drone; }, get held() { return held ? held.midi : null; },
     outLatency, set userLagMs(v) { userLagMs = +v || 0; }, get userLagMs() { return userLagMs; },
     set clickSound(v) { clickSound = v; }, get clickSound() { return clickSound; },

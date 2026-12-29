@@ -200,10 +200,13 @@
     });
     const goBtn = $('#mt-go');
     const setUi = (on) => { goBtn.classList.toggle('on', on); goBtn.setAttribute('aria-pressed', on); goBtn.setAttribute('aria-label', on ? t('stop') : t('play')); goBtn.firstElementChild.textContent = on ? '■' : '▶'; if (!on) { $$('.mcell.on', gridEl).forEach((c) => c.classList.remove('on')); gridEl.classList.remove('muted'); } };
-    goBtn.onclick = () => {
+    goBtn.onclick = tapGuard(() => {
       if (MT.running) { MT.stop(); setUi(false); } else { applyMetro(ms); MT.start(); setUi(true); setTimeout(checkNotes, 400); }
       Wake.update();
-    };
+    });
+    // 0.2.4.9: el botón sigue al estado real (si algo lo detiene desde fuera, vuelve a ▶)
+    setUi(MT.running);
+    cleanup.push(A.onState((st) => { if (goBtn.isConnected) setUi(st.metro); }));
     // avisos: retardo de audio (Bluetooth) y ahorro de energía
     const checkNotes = async () => {
       const box = $('#mt-notes'); if (!box) return;

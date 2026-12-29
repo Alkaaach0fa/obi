@@ -1,4 +1,4 @@
-/* OBI 0.2.4.8 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.9 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.8';
+  const VERSION = '0.2.4.9';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,7 +35,9 @@
       tab: 'int', im: 'ref', ir: 0, is: 7, idir: 'up',
       iq: { mode: 'both', set: 'simple', dir: 'up', streak: 0, best: 0, ok: 0, n: 0, weak: false },
       ear: { diff: 'easy', ref: 'a4', sF: 1, sT: 6, fF: 0, fT: 5, nat: false, oct: 3, streak: 0, best: 0, ok: 0, n: 0, hist: [], errs: { 1: 0, 2: 0, 3: 0, o: 0 }, errsNat: { 1: 0, 2: 0, 3: 0, o: 0 }, weak: false },
-      rd: { hideStr: false, hideFret: false, zone: 'all', len: 20, pos: {}, weak: false },
+      rd: { hideStr: false, hideFret: false, zone: 'all', len: 20, pos: {}, weak: false, mode: 'name' },
+      tap: { strs: null, from: 0, to: 5, nat: true, ask: 'string', mode: 'free', sound: true },
+      tapRec: {},
       // métricas de diagnóstico (sólo en este dispositivo). Claves canónicas:
       //   note: clase de altura 0–11 · pos: "cuerda-traste" (por afinación: tid) · iv: semitonos · qt: tipo de pregunta
       stats: { note: {}, pos: {}, iv: {}, qt: {}, ch: {} },
@@ -397,8 +399,29 @@
     });
     $('#skip').textContent = t('skip');
   }
+  /* 0.2.4.9: protección del sonido.
+     - tapGuard: ignora un segundo toque en menos de 0,3 s (en Android un toque a veces llega dos veces).
+     - Botón flotante "■ Detener sonido": aparece mientras suene el metrónomo, una escala o el bordón
+       (salvo en Metrónomo, que ya tiene su botón grande) y lo apaga todo, pase lo que pase.
+     - Al minimizar la app (Android: pausa) se detiene todo el sonido. */
+  const tapGuard = (fn, ms = 300) => { let last = 0; return function (e) { const now = performance.now(); if (now - last < ms) return; last = now; return fn.call(this, e); }; };
+  const stopAllBtn = document.createElement('button');
+  stopAllBtn.className = 'stop-all'; stopAllBtn.type = 'button'; stopAllBtn.hidden = true;
+  document.body.appendChild(stopAllBtn);
+  const syncStopAll = (st = A.playState()) => {
+    stopAllBtn.textContent = `■ ${t('ui2.stopSound')}`;
+    stopAllBtn.hidden = !(st.any && S.tab !== 'metro');
+  };
+  stopAllBtn.onclick = () => { A.stopAll(); Wake.update(); live(t('ui2.soundStopped')); };
+  A.onState((st) => { syncStopAll(st); Wake.update(); });
+  (() => {
+    const cap = window.Capacitor;
+    const AppP = cap && cap.isNativePlatform && cap.isNativePlatform() && (cap.Plugins.App || (cap.registerPlugin && cap.registerPlugin('App')));
+    if (AppP && AppP.addListener) AppP.addListener('pause', () => { if (A.playState().any) { A.stopAll(); render(); } });
+  })();
   function render() {
     renderChrome();
+    syncStopAll();
     view.setAttribute('aria-labelledby', S.tab === 'settings' ? '' : `tab-${S.tab}`);
     window.scrollTo(0, 0);
     (VIEWS[S.tab] || VIEWS.scales)();

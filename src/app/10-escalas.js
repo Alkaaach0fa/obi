@@ -180,7 +180,7 @@
           <button class="play-btn" id="sc-play" aria-pressed="false" aria-label="${t('playScale')}"><span aria-hidden="true">▶</span></button>
         </div>
         <label class="field"><span>${t('playMode')}</span><select id="sc-dir"><option value="up">${t('dirUp')}</option><option value="down">${t('dirDown')}</option><option value="updown">${t('dirUpDown')}</option><option value="arp">${t('dirArp')}</option></select></label>
-        <div class="chips"><button class="chip" id="sc-loop" aria-pressed="${!!sc0.loop}">🔁 ${t('loop')}</button><button class="chip" id="sc-metro" aria-pressed="false">🥁 ${t('freeMetro')}</button><button class="chip" id="sc-drone" aria-pressed="false">🎵 ${t('drone')}</button></div>`)}
+        <div class="chips"><button class="chip" id="sc-loop" aria-pressed="${!!sc0.loop}">🔁 ${t('loop')}</button><button class="chip${A.Metro.running ? ' on' : ''}" id="sc-metro" aria-pressed="${A.Metro.running}">🥁 ${t('freeMetro')}</button><button class="chip${A.droneOn ? ' on' : ''}" id="sc-drone" aria-pressed="${A.droneOn}">🎵 ${t('drone')}</button></div>`)}
       ${sheetSrc('more', t('ui.masOpciones'), `
         <div class="menu-list">
           <button class="menu-item" id="sc-hf">🎼 <span>${t('ui.verCampoArmonico')}</span></button>
@@ -388,7 +388,7 @@
     }
     const loopBtn = $('#sc-loop');
     loopBtn.onclick = () => { sc0.loop = !sc0.loop; loopBtn.setAttribute('aria-pressed', sc0.loop); save(); };
-    playBtn.onclick = () => {
+    playBtn.onclick = tapGuard(() => {
       if (A.Seq.playing) { stopPlay(); return; }
       const path = scalePath();
       if (!path.length) return;
@@ -403,20 +403,25 @@
         Wake.update();
       };
       run(2);
-    };
+    });
     $$('[data-b]', view).forEach((b) => b.onclick = () => {
       bpm = Math.max(30, Math.min(240, bpm + +b.dataset.b)); S.metro.bpm = bpm; save();
       $('#sc-bpm b').textContent = bpm; A.Metro.bpm = bpm; A.Metro.refresh();
     });
-    $('#sc-metro').onclick = (e) => {
-      const btn = e.currentTarget;
-      if (A.Metro.running) { A.Metro.stop(); btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('on'); } else { applyMetro({ ...S.metro, bpm, trainer: { on: false } }); A.Metro.start(); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); }
-      Wake.update();
+    // 0.2.4.9: los botones muestran siempre el estado real del sonido (un solo estado compartido) y no aceptan doble toque
+    const syncPlayBtns = (st = A.playState()) => {
+      [['#sc-metro', st.metro], ['#sc-drone', st.drone]].forEach(([sel, on]) => $$(sel).forEach((b) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+      if (!st.seq && playBtn.classList.contains('on')) { playBtn.setAttribute('aria-pressed', 'false'); playBtn.classList.remove('on'); playBtn.firstElementChild.textContent = '▶'; $$('#sc-board .mk.on').forEach((m) => m.classList.remove('on')); }
     };
-    $('#sc-drone').onclick = (e) => {
-      const btn = e.currentTarget;
-      if (A.droneOn) { A.droneStop(); btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('on'); } else { A.droneStart(rootMidi()); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); }
-    };
+    cleanup.push(A.onState(syncPlayBtns));
+    $('#sc-metro').onclick = tapGuard(() => {
+      if (A.Metro.running) A.Metro.stop(); else { applyMetro({ ...S.metro, bpm, trainer: { on: false } }); A.Metro.start(); }
+      syncPlayBtns(); Wake.update();
+    });
+    $('#sc-drone').onclick = tapGuard(() => {
+      if (A.droneOn) A.droneStop(); else A.droneStart(rootMidi());
+      syncPlayBtns();
+    });
     $('#sc-land').onclick = () => landscape(() => current, `${M.show(current.sp.root)} ${M.scaleName(current.sc, S.lang)}`);
     cleanup.push(stopPlay);
     draw();

@@ -1018,6 +1018,51 @@ window.OBI_I18N = (() => {
   // 0.2.4.7: estilos en el buscador de escalas y hoja de intervalos de la escala
   Object.assign(S.es.ui2, { byStyle: 'Buscar por estilo', styles: 'Estilos', searchStyle: 'Buscar escalas de', scaleIvTitle: 'Intervalos de la escala', ivDeg: 'Grado', ivName: 'Intervalo', ivSemi: 'Semitonos', ivStep: 'Paso', ivRoot: 'Tónica', ivStepHint: 'Semitonos: distancia desde la tónica. Paso: distancia hasta la nota siguiente (S = semitono, T = tono).', practiceIvs: 'Practicar intervalos' });
   Object.assign(S.en.ui2, { byStyle: 'Search by style', styles: 'Styles', searchStyle: 'Find scales for', scaleIvTitle: 'Scale intervals', ivDeg: 'Degree', ivName: 'Interval', ivSemi: 'Semitones', ivStep: 'Step', ivRoot: 'Root', ivStepHint: 'Semitones: distance from the root. Step: distance to the next note (H = half step, W = whole step).', practiceIvs: 'Practice intervals' });
+  // 0.2.4.9: protección del sonido y minijuego "Toca la nota"
+  Object.assign(S.es.ui2, { stopSound: 'Detener sonido', soundStopped: 'Sonido detenido' });
+  Object.assign(S.en.ui2, { stopSound: 'Stop sound', soundStopped: 'Sound stopped' });
+  S.es.tap = {
+    title: 'Toca la nota', rdName: 'Nombra la nota', exit: 'Salir del juego',
+    intro: 'Aparece una nota y la tocas en el mástil, en horizontal. Elige con qué cuerdas y trastes practicar: para empezar, basta una cuerda y los primeros 5 trastes.',
+    frets: 'Trastes', from: 'Desde', to: 'Hasta', notes: 'Notas', nat: 'Solo naturales', all: 'Con ♯ y ♭', natShort: 'naturales', allShort: 'con ♯ y ♭',
+    onlyLow: 'Solo la más grave', low2: 'Las dos más graves', allStr: 'Todas',
+    ask: 'Pregunta', askStr: 'En una cuerda', askAny: 'En cualquiera', askStrShort: 'en una cuerda', askAnyShort: 'en cualquiera',
+    mode: 'Modo', mFree: 'Libre', mSudden: 'Hasta fallar',
+    mHint: { free: 'Sin reloj. Al fallar aparece un tip breve.', 30: 'Cuántas notas aciertas en 30 segundos.', 60: 'Cuántas notas aciertas en 1 minuto.', 120: 'Cuántas notas aciertas en 2 minutos.', sudden: 'Una sola vida: ¿cuántas seguidas sin fallar?' },
+    sound: 'Sonar la nota al tocar', play: 'Jugar', empty: 'No hay notas con esta configuración: amplía el rango de trastes o incluye ♯ y ♭.',
+    strOrd: '{n}.ª cuerda', anyWhere: 'en cualquier cuerda marcada',
+    recIs: 'Récord con esta configuración: {n}', recNone: 'Aún no hay récord con esta configuración.', newRec: '¡Nuevo récord!', newRecPrev: '¡Nuevo récord! (antes: {p})',
+    recTitle: 'Toca la nota: récords', recEmpty: 'Aún no hay récords. Juega en 30 s, 1 min, 2 min o Hasta fallar.',
+    sumHits: '{n} aciertos', sumStreak: '{n} seguidas', bestStreak: 'Mejor racha', toReview: 'Para repasar', noFails: 'Sin fallas. Excelente.', again: 'Otra vez', settings: 'Cambiar ajustes',
+    tipOpen: '{n} es la {s}.ª cuerda al aire.',
+    tip12: 'Traste 12 = la cuerda al aire ({o}) una octava más aguda: {n}.',
+    tipHigh: 'Traste {f} = traste {f2} una octava más arriba: {n}.',
+    tipNext: 'El traste {f} de la {s}.ª es {n}, la misma nota de la {s2}.ª al aire.',
+    tipCount: 'Cuenta desde la cuerda al aire: {path}.',
+    tipMark: 'Desde la marca del traste {b} ({bn}): {path}.',
+    tipOnMark: '{n} está justo en la marca del traste {b}.',
+  };
+  S.en.tap = {
+    title: 'Tap the note', rdName: 'Name the note', exit: 'Leave the game',
+    intro: 'A note appears and you tap it on the neck, in landscape. Choose which strings and frets to practice: to start, one string and the first 5 frets are enough.',
+    frets: 'Frets', from: 'From', to: 'To', notes: 'Notes', nat: 'Naturals only', all: 'With ♯ and ♭', natShort: 'naturals', allShort: 'with ♯ and ♭',
+    onlyLow: 'Lowest only', low2: 'Two lowest', allStr: 'All',
+    ask: 'Question', askStr: 'On one string', askAny: 'On any', askStrShort: 'on one string', askAnyShort: 'on any',
+    mode: 'Mode', mFree: 'Free', mSudden: 'Sudden death',
+    mHint: { free: 'No clock. A short tip appears when you miss.', 30: 'How many notes you hit in 30 seconds.', 60: 'How many notes you hit in 1 minute.', 120: 'How many notes you hit in 2 minutes.', sudden: 'One life: how many in a row without a miss?' },
+    sound: 'Play the note when tapped', play: 'Play', empty: 'No notes with these settings: widen the fret range or include ♯ and ♭.',
+    strOrd: 'string {n}', anyWhere: 'on any highlighted string',
+    recIs: 'Record with these settings: {n}', recNone: 'No record with these settings yet.', newRec: 'New record!', newRecPrev: 'New record! (was {p})',
+    recTitle: 'Tap the note: records', recEmpty: 'No records yet. Play 30 s, 1 min, 2 min or Sudden death.',
+    sumHits: '{n} hits', sumStreak: '{n} in a row', bestStreak: 'Best streak', toReview: 'To review', noFails: 'No misses. Excellent.', again: 'Again', settings: 'Change settings',
+    tipOpen: '{n} is open string {s}.',
+    tip12: 'Fret 12 = the open string ({o}) an octave higher: {n}.',
+    tipHigh: 'Fret {f} = fret {f2} an octave higher: {n}.',
+    tipNext: 'Fret {f} on string {s} is {n}, the same note as open string {s2}.',
+    tipCount: 'Count up from the open string: {path}.',
+    tipMark: 'From the fret {b} marker ({bn}): {path}.',
+    tipOnMark: '{n} sits right on the fret {b} marker.',
+  };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {
