@@ -109,7 +109,7 @@ for (const cfg of SETS) {
       if (!(await p.$('.tg-sum'))) bad(`${label}: Libre no mostró el resumen al salir`);
     }
     // cerrar con Atrás (Escape) y volver a la configuración
-    await p.keyboard.press('Escape'); await p.clock.runFor(400);
+    await p.keyboard.press('Escape'); await p.clock.runFor(400); await p.waitForTimeout(250);
     if (await p.$('.tap-game')) bad(`${label}: el juego no se cerró`);
     if (!(await p.$('#tap-go'))) bad(`${label}: no volvió a la configuración`);
     console.log(fails ? ' ' : '  ✓', label, `→ ${okN} aciertos, ${badN} fallas, mástil ${s0.join('×')} px estable`);

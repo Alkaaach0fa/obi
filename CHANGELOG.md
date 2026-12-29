@@ -4,6 +4,7 @@ Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión pub
 
 ## 0.2.4.11 — 29 dic 2026
 - Toca la nota: el mástil ya no se encoge al fallar en el modo Libre. El tip aparecía bajo la nota y agrandaba la barra superior; ahora esa línea tiene siempre el mismo alto (y en los modos con reloj no ocupa espacio).
+- Salir del juego (✕, Atrás o Escape) responde al instante: la capa se cierra primero y la salida de pantalla completa sigue sola.
 - Nueva prueba automática del juego (tests/tap-game.mjs), que corre en GitHub antes de compilar: 60 partidas con 6, 7 y 8 cuerdas, bajo de 4 y 5, mano zurda, cuerda grave arriba, 5 temas, horizontal, vertical y tableta, una o varias cuerdas, rangos 0–0 a 0–24, naturales o todas, pregunta en una cuerda o en cualquiera, y los 5 modos. Comprueba que el mástil no cambie de tamaño, que solo se pueda tocar en la zona elegida, que aciertos y fallas se marquen bien, que los modos con reloj terminen solos y guarden el récord, y que Hasta fallar termine en la primera falla.
 
 ## 0.2.4.10 — 29 dic 2026

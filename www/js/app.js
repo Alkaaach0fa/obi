@@ -2724,14 +2724,18 @@
       if (closed) return; closed = true;
       g.over = true; clearInterval(clock); timers.forEach(clearTimeout);
       window.removeEventListener('resize', fit);
-      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* nada */ }
-      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) { /* nada */ }
+      document.removeEventListener('keydown', onKey);
+      // primero se quita la capa (Atrás responde al instante); la salida de pantalla completa sigue sola
       w.remove();
       if (!silent && S.tab === 'practice') { VIEWS.practice(); const b = $('#tap-go'); if (b) b.focus(); }
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* nada */ }
+      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) { /* nada */ }
     }
     // ✕ durante el juego: en Libre muestra el resumen; con reloj se abandona (sin récord)
     $w('[data-x]').onclick = () => { if (!g.over && c.mode === 'free' && g.n) finish(); else close(); };
-    w.addEventListener('keydown', (e) => { if (e.key === 'Escape') $w('[data-x]').click(); });
+    // Escape (y Atrás en el navegador) cierra aunque el foco no esté dentro de la capa
+    const onKey = (e) => { if (e.key === 'Escape' && w.isConnected) { e.preventDefault(); $w('[data-x]').click(); } };
+    document.addEventListener('keydown', onKey);
     cleanup.push(() => close(true));
     ask();
     if (timed) { g.end = performance.now() + +c.mode * 1000; clock = setInterval(() => { drawMeta(); if (performance.now() >= g.end) finish(); }, 200); }
