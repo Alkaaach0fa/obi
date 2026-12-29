@@ -441,16 +441,11 @@
     const fit = () => { w.classList.toggle('rot', window.innerHeight > window.innerWidth); };
     fit();
     window.addEventListener('resize', fit);
-    const timeout = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 900))]);
-    try {
-      if (w.requestFullscreen) await timeout(w.requestFullscreen({ navigationUI: 'hide' }));
-      if (screen.orientation && screen.orientation.lock) { await timeout(screen.orientation.lock('landscape')); locked = true; fit(); }
-    } catch (e) { /* sin bloqueo de orientación: se queda rotada con CSS */ }
+    locked = await Orient.landscape(w); fit();
     const close = async () => {
       window.removeEventListener('resize', fit);
-      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* nada */ }
-      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) { /* nada */ }
       w.remove();
+      Orient.release();
       const back = $('#sc-land') || $('#ch-land'); if (back) back.focus();
     };
     $('[data-x]', w).onclick = close;

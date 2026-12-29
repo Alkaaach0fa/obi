@@ -214,11 +214,7 @@
     const fit = () => { w.classList.toggle('rot', window.innerHeight > window.innerWidth); clearTimeout(fitT); fitT = setTimeout(() => { if (!g.over && g.cur) { const keep = g.busy; draw(); g.busy = keep; } }, 120); };
     fit();
     window.addEventListener('resize', fit);
-    const tout = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 900))]);
-    try {
-      if (w.requestFullscreen) await tout(w.requestFullscreen({ navigationUI: 'hide' }));
-      if (screen.orientation && screen.orientation.lock) { await tout(screen.orientation.lock('landscape')); fit(); }
-    } catch (e) { /* sin bloqueo de orientación: se gira con CSS */ }
+    await Orient.landscape(w); fit();
     let closed = false;
     async function close(silent) {
       if (closed) return; closed = true;
@@ -228,8 +224,7 @@
       // primero se quita la capa (Atrás responde al instante); la salida de pantalla completa sigue sola
       w.remove();
       if (!silent && S.tab === 'practice') { VIEWS.practice(); const b = $('#tap-go'); if (b) b.focus(); }
-      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* nada */ }
-      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) { /* nada */ }
+      Orient.release();
     }
     // ✕ durante el juego: en Libre muestra el resumen; con reloj se abandona (sin récord)
     $w('[data-x]').onclick = () => { if (!g.over && c.mode === 'free' && g.n) finish(); else close(); };

@@ -1,4 +1,4 @@
-/* OBI 0.2.4.11 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.12 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.11';
+  const VERSION = '0.2.4.12';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -404,6 +404,30 @@
      - Botón flotante "■ Detener sonido": aparece mientras suene el metrónomo, una escala o el bordón
        (salvo en Metrónomo, que ya tiene su botón grande) y lo apaga todo, pase lo que pase.
      - Al minimizar la app (Android: pausa) se detiene todo el sonido. */
+  /* 0.2.4.12: girar a horizontal. En la app de Android se usa el giro nativo (plugin ScreenOrientation): la pantalla
+     gira de verdad y el sistema acomoda la barra de estado. En la web se intenta pantalla completa + bloqueo; si el
+     navegador no lo permite, la capa se gira con CSS (clase .rot). */
+  const Orient = (() => {
+    const cap = window.Capacitor;
+    const nat = cap && cap.isNativePlatform && cap.isNativePlatform();
+    const SO = nat && (cap.Plugins.ScreenOrientation || (cap.registerPlugin && cap.registerPlugin('ScreenOrientation')));
+    const tout = (pr, ms = 900) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+    return {
+      async landscape(el) {
+        if (SO && SO.lock) { try { await tout(SO.lock({ orientation: 'landscape' }), 1500); return true; } catch (e) { /* sigue con la web */ } }
+        try {
+          if (!nat && el.requestFullscreen) await tout(el.requestFullscreen({ navigationUI: 'hide' }));
+          if (screen.orientation && screen.orientation.lock) { await tout(screen.orientation.lock('landscape')); return true; }
+        } catch (e) { /* sin bloqueo: se gira con CSS */ }
+        return false;
+      },
+      async release() {
+        if (SO && SO.unlock) { try { await SO.unlock(); } catch (e) { /* nada */ } }
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* nada */ }
+        try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) { /* nada */ }
+      },
+    };
+  })();
   const tapGuard = (fn, ms = 300) => { let last = 0; return function (e) { const now = performance.now(); if (now - last < ms) return; last = now; return fn.call(this, e); }; };
   const stopAllBtn = document.createElement('button');
   stopAllBtn.className = 'stop-all'; stopAllBtn.type = 'button'; stopAllBtn.hidden = true;

@@ -49,7 +49,11 @@
   --bgimg: none;
   color-scheme: light;
 }
-:root { --nav: 4.25rem; --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px);
+:root { --nav: 4.25rem;
+  /* 0.2.4.12: márgenes seguros (barra de estado, cámara, barra de gestos). Capacitor 8 en Android los entrega también
+     como --safe-area-inset-*: se usa el mayor de los dos */
+  --sb: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)); --st: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --sl: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)); --sr: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
   --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
@@ -175,7 +179,7 @@ input[type=range] { width: 100%; accent-color: var(--acc); min-height: 44px; }
 
 /* ---------- vista horizontal ---------- */
 .land { position: fixed; inset: 0; z-index: 80; background: var(--bg); }
-.land-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(.5rem + var(--st)) .6rem calc(.5rem + var(--sb)); }
+.land-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(.5rem + var(--st)) calc(.6rem + var(--sr)) calc(.5rem + var(--sb)) calc(.6rem + var(--sl)); }
 .land.rot .land-in { inset: auto; top: 0; left: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
 .land-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-bottom: .4rem; }
 .land-board { flex: 1; display: flex; align-items: center; overflow: auto; }
@@ -847,3 +851,8 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .tap-game.no-tip .tg-tip { display: none; }
 .tap-game .tg-where { white-space: nowrap; max-width: 100%; }
 .tap-game .tg-q { min-width: 0; max-width: 60vw; }
+/* =================== OBI 0.2.4.12: horizontal sin quedar bajo la barra de estado ni la cámara =================== */
+.tap-game .land-in { padding: calc(.3rem + var(--st)) calc(.5rem + var(--sr)) calc(.3rem + var(--sb)) calc(.5rem + var(--sl)); }
+/* Girada con CSS (el teléfono sigue en vertical): el borde izquierdo de la capa queda físicamente arriba (barra de estado
+   y cámara) y el derecho abajo (barra de gestos). Se les da ese margen a esos bordes. */
+.land.rot .land-in, .tap-game.rot .land-in { padding: .4rem calc(.5rem + var(--sb)) .4rem calc(.6rem + max(var(--st), 1.75rem)); }

@@ -2,6 +2,10 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.4.12 — 29 dic 2026
+- Toca la nota y la vista horizontal de Escalas y Acordes ya no quedan bajo la barra de estado (reloj, señal, notificaciones) ni bajo la cámara. En Android la pantalla gira de verdad a horizontal con el giro nativo (plugin ScreenOrientation de Capacitor), en vez de girar el contenido con CSS. Se respetan los márgenes seguros de los cuatro lados.
+- Si el giro no es posible (por ejemplo, en la web del iPhone), la capa girada deja margen en el borde que queda junto a la barra de estado y la cámara, y en el de la barra de gestos.
+
 ## 0.2.4.11 — 29 dic 2026
 - Toca la nota: el mástil ya no se encoge al fallar en el modo Libre. El tip aparecía bajo la nota y agrandaba la barra superior; ahora esa línea tiene siempre el mismo alto (y en los modos con reloj no ocupa espacio).
 - Salir del juego (✕, Atrás o Escape) responde al instante: la capa se cierra primero y la salida de pantalla completa sigue sola.
