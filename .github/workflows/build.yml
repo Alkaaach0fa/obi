@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — afinador con modo Guitarra sin amplificar, medidor de señal y aviso automático; trastes de bronce en Toca la nota; el Cuestionario Blitz pasa a llamarse Reto."
+          body: "OBI ${{ env.OBI_VER }} — capotraste (ver formas o sonido real), Qué mostrar (ocultar pestañas y elementos) y arreglo del botón Tap del metrónomo."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

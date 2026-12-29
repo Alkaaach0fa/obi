@@ -419,11 +419,14 @@ window.OBI_MUSIC = (() => {
       <path d="M0 ${sh * 0.9} C60 ${sh * 0.7} 110 ${sh * 1.1} 160 ${sh * 0.95}" stroke="${wood.c2}" stroke-width="3" stroke-opacity=".5" fill="none"/></pattern></defs>`;
     g += `<rect x="${RX(padL, nFrets * fw)}" y="${padT - 9}" width="${nFrets * fw}" height="${sh * (N - 1) + 18}" rx="3" fill="url(#${id}w)" stroke="rgba(0,0,0,.45)"/>`;
     const midY = padT + (sh * (N - 1)) / 2;
-    for (let f = firstFret; f <= to; f++) {
-      const x = xOf(f);
-      if (f % 12 === 0) {
+    // cap: cejilla (0.2.4.14). Los trastes internos se cuentan desde la cejilla; marcas y números usan el traste real (f + cap)
+    const cap = opts.capo || 0;
+    for (let f = firstFret; f <= to && opts.inlays !== false; f++) {
+      const x = xOf(f); const pf = f + cap;
+      if (f === 0) continue;
+      if (pf % 12 === 0) {
         g += `<circle cx="${x}" cy="${midY - sh}" r="5" fill="${inlayCol}" opacity=".6"/><circle cx="${x}" cy="${midY + sh}" r="5" fill="${inlayCol}" opacity=".6"/>`;
-      } else if (INLAYS.includes(f)) {
+      } else if (INLAYS.includes(pf)) {
         g += `<circle cx="${x}" cy="${midY}" r="5.5" fill="${inlayCol}" opacity=".6"/>`;
       }
     }
@@ -443,11 +446,18 @@ window.OBI_MUSIC = (() => {
       const y = yOf(s);
       g += `<line x1="${X(from === 0 ? padL - 36 : padL)}" y1="${y}" x2="${X(padL + nFrets * fw + 6)}" y2="${y}" stroke="${strCol}" stroke-width="${(0.8 + (s / N) * 2.4).toFixed(2)}" opacity=".9"/>`;
     }
+    if (cap && from === 0) {
+      // la cejilla, sobre las cuerdas, en el lugar de la cejuela
+      const x = X(padL); const y1 = padT - 12; const hh = sh * (N - 1) + 24;
+      g += `<rect x="${x - 6}" y="${y1}" width="12" height="${hh}" rx="6" fill="#1b1714" stroke="#e9e1d3" stroke-width="1.6"/><rect x="${x - 2}" y="${y1 + 4}" width="4" height="${hh - 8}" rx="2" fill="#3a332d"/>`;
+    }
     if (opts.numbers !== false) {
       for (let f = firstFret; f <= to; f++) {
+        const pf = f + cap;
         // numbers: 'guide' → solo el primer traste visible y los de las marcas (3, 5, 7, 9, 12, 15…)
-        if (opts.numbers === 'guide' && f !== firstFret && !INLAYS.includes(f) && f % 12 !== 0) continue;
-        g += `<text x="${xOf(f)}" y="${H - 7}" class="fb-num${INLAYS.includes(f) || f % 12 === 0 ? ' em' : ''}">${f}</text>`;
+        if (opts.numbers === 'guide' && f !== firstFret && !INLAYS.includes(pf) && pf % 12 !== 0) continue;
+        if (cap && f === 0) continue;
+        g += `<text x="${xOf(f)}" y="${H - 7}" class="fb-num${INLAYS.includes(pf) || pf % 12 === 0 ? ' em' : ''}">${pf}</text>`;
       }
     }
     if (opts.names) {

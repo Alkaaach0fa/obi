@@ -1018,13 +1018,13 @@ window.OBI_I18N = (() => {
   // 0.2.4.7: estilos en el buscador de escalas y hoja de intervalos de la escala
   Object.assign(S.es.ui2, { byStyle: 'Buscar por estilo', styles: 'Estilos', searchStyle: 'Buscar escalas de', scaleIvTitle: 'Intervalos de la escala', ivDeg: 'Grado', ivName: 'Intervalo', ivSemi: 'Semitonos', ivStep: 'Paso', ivRoot: 'Tónica', ivStepHint: 'Semitonos: distancia desde la tónica. Paso: distancia hasta la nota siguiente (S = semitono, T = tono).', practiceIvs: 'Practicar intervalos' });
   Object.assign(S.en.ui2, { byStyle: 'Search by style', styles: 'Styles', searchStyle: 'Find scales for', scaleIvTitle: 'Scale intervals', ivDeg: 'Degree', ivName: 'Interval', ivSemi: 'Semitones', ivStep: 'Step', ivRoot: 'Root', ivStepHint: 'Semitones: distance from the root. Step: distance to the next note (H = half step, W = whole step).', practiceIvs: 'Practice intervals' });
-  // 0.2.4.9: protección del sonido y minijuego "Toca la nota"
+  // 0.2.4.9: protección del sonido y minijuego "Toca la nota" (textos en 'tapg' desde 0.2.4.14: 'tap' es el botón Tap del metrónomo)
   Object.assign(S.es.ui2, { stopSound: 'Detener sonido', soundStopped: 'Sonido detenido' });
   // 0.2.4.13: afinador para guitarra sin amplificar
   Object.assign(S.es.ui2, { unplugged: 'Guitarra sin amplificar', unpluggedShort: 'sin amplificar', unpluggedHint: 'Modo sensible: acerca el teléfono a las pastillas (10 a 20 cm) o apóyalo en el cuerpo de la guitarra. Funciona mejor en silencio.', sensSuggest: '¿Guitarra sin amplificar? Llega un sonido claro pero muy débil. Activa el modo sensible.', activate: 'Activar', sensOn: 'Modo sensible activado', sensOff: 'Modo normal', micLevel: 'Señal del micrófono', micLevelHint: 'Señal del micrófono: la nota se lee cuando la barra pasa la marca.' });
   Object.assign(S.en.ui2, { unplugged: 'Unplugged guitar', unpluggedShort: 'unplugged', unpluggedHint: 'Sensitive mode: hold the phone close to the pickups (10 to 20 cm) or rest it on the guitar body. Works best in a quiet room.', sensSuggest: 'Unplugged guitar? A clear but very weak sound is coming in. Turn on sensitive mode.', activate: 'Turn on', sensOn: 'Sensitive mode on', sensOff: 'Normal mode', micLevel: 'Microphone signal', micLevelHint: 'Microphone signal: the note is read once the bar passes the mark.' });
   Object.assign(S.en.ui2, { stopSound: 'Stop sound', soundStopped: 'Sound stopped' });
-  S.es.tap = {
+  S.es.tapg = {
     title: 'Toca la nota', rdName: 'Nombra la nota', exit: 'Salir del juego',
     intro: 'Aparece una nota y la tocas en el mástil, en horizontal. Elige con qué cuerdas y trastes practicar: para empezar, basta una cuerda y los primeros 5 trastes.',
     frets: 'Trastes', from: 'Desde', to: 'Hasta', notes: 'Notas', nat: 'Solo naturales', all: 'Con ♯ y ♭', natShort: 'naturales', allShort: 'con ♯ y ♭',
@@ -1045,7 +1045,7 @@ window.OBI_I18N = (() => {
     tipMark: 'Desde la marca del traste {b} ({bn}): {path}.',
     tipOnMark: '{n} está justo en la marca del traste {b}.',
   };
-  S.en.tap = {
+  S.en.tapg = {
     title: 'Tap the note', rdName: 'Name the note', exit: 'Leave the game',
     intro: 'A note appears and you tap it on the neck, in landscape. Choose which strings and frets to practice: to start, one string and the first 5 frets are enough.',
     frets: 'Frets', from: 'From', to: 'To', notes: 'Notes', nat: 'Naturals only', all: 'With ♯ and ♭', natShort: 'naturals', allShort: 'with ♯ and ♭',
@@ -1066,6 +1066,23 @@ window.OBI_I18N = (() => {
     tipMark: 'From the fret {b} marker ({bn}): {path}.',
     tipOnMark: '{n} sits right on the fret {b} marker.',
   };
+  // 0.2.4.14: capotraste (en ES no se llama "cejilla" para no confundirlo con los acordes con cejilla) y "Qué mostrar"
+  S.es.capo = { title: 'Capotraste', short: 'Capotraste en el {n}', fret: 'traste', none: 'Sin capotraste', remove: 'Quitar', less: 'Bajar el capotraste un traste', more: 'Subir el capotraste un traste',
+    viewShape: 'Ver formas', viewReal: 'Ver sonido real', soundsAs: 'suena como', shapeIs: 'se digita como',
+    helpNone: 'El capotraste (cejilla móvil) sube todas las cuerdas a la vez. Elige el traste para ver acordes y escalas con él. El afinador no cambia: se afina sin capotraste.',
+    helpShape: 'Ves las formas que digitas, como si el capotraste fuera la cejuela; todo suena {n} semitonos más agudo. El afinador y Práctica no cambian.',
+    helpReal: 'Ves lo que suena: los nombres son reales y los trastes se cuentan desde el capotraste, dibujado en el mástil. El afinador y Práctica no cambian.' };
+  S.en.capo = { title: 'Capo', short: 'Capo on {n}', fret: 'fret', none: 'No capo', remove: 'Remove', less: 'Move the capo down one fret', more: 'Move the capo up one fret',
+    viewShape: 'Show shapes', viewReal: 'Show real sound', soundsAs: 'sounds as', shapeIs: 'played as',
+    helpNone: 'Put the capo on a fret to see chords and scales with it. The tuner does not change: tune without the capo.',
+    helpShape: 'You see the shapes you play, as if the capo were the nut; everything sounds {n} semitones higher. The tuner and Practice do not change.',
+    helpReal: 'You see what sounds: real note names, frets counted from the capo, which is drawn on the neck. The tuner and Practice do not change.' };
+  S.es.showset = { title: 'Qué mostrar', sub: 'Pestañas y elementos en pantalla', hiddenN: '{n} pestaña(s) oculta(s)', intro: 'Oculta lo que no usas para que OBI quede más directo. Todo se puede volver a activar.',
+    tabs: 'Pestañas', tabsHint: 'Siempre queda al menos una pestaña. Ajustes está siempre disponible con el engranaje.', keepOne: 'Debe quedar al menos una pestaña.',
+    screen: 'En pantalla', numbers: 'Números de los trastes', inlays: 'Marcas del mástil (puntos)', names: 'Nombre de las cuerdas al aire', styles: 'Etiquetas de estilo en Escalas', use: '“Dónde se usa” en Escalas', stopBtn: 'Botón flotante “Detener sonido”' };
+  S.en.showset = { title: 'What to show', sub: 'Tabs and on-screen elements', hiddenN: '{n} hidden tab(s)', intro: 'Hide what you do not use so OBI gets even more direct. Everything can be turned back on.',
+    tabs: 'Tabs', tabsHint: 'At least one tab always stays. Settings is always available from the gear.', keepOne: 'At least one tab must stay.',
+    screen: 'On screen', numbers: 'Fret numbers', inlays: 'Neck markers (dots)', names: 'Open-string names', styles: 'Style tags in Scales', use: '“Where it is used” in Scales', stopBtn: 'Floating “Stop sound” button' };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

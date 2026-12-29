@@ -226,11 +226,12 @@
       $('#sc-pk-name').textContent = name;
       $('#sc-pk-notes').textContent = sp.notes.map((n) => M.show(n)).join(' · ');
       $('#sc-info').innerHTML = `<h2 class="with-star"><span>${esc(name)}</span>${starBtn(favHasSc(sc0.root, sc0.id), 'id="sc-star"')}</h2><p class="muted">${esc(M.groupName(sc.group, S.lang))} · ${sc.iv.length} ${S.lang === 'en' ? 'notes' : 'notas'}</p>
-        ${sc.styles.length ? `<div class="sty-tags" aria-label="${t('ui2.styles')}">${sc.styles.map((k) => `<button class="sty-tag" data-sty-open="${k}" aria-label="${esc(`${t('ui2.searchStyle')}: ${M.styleName(k, S.lang)}`)}">${esc(M.styleName(k, S.lang))}</button>`).join('')}</div>` : ''}
+        ${capoLine(M.pc(sp.root), (pc) => `${M.show(M.nameOf(pc))} ${M.scaleName(sc, S.lang)}`)}
+        ${sc.styles.length && S.show.styles !== false ? `<div class="sty-tags" aria-label="${t('ui2.styles')}">${sc.styles.map((k) => `<button class="sty-tag" data-sty-open="${k}" aria-label="${esc(`${t('ui2.searchStyle')}: ${M.styleName(k, S.lang)}`)}">${esc(M.styleName(k, S.lang))}</button>`).join('')}</div>` : ''}
         <ul class="notes-line" aria-label="${t('notes')}">${sc.iv.map((v, k) => `<li class="note-pill ${v === 0 ? 'is-root' : ''}"><b>${esc(M.show(sp.notes[k]))}</b><small>${M.INTERVALS[v]}</small></li>`).join('')}</ul>
         <p class="small">${t('formula')}: <b>${M.formula(sc.iv, S.lang)}</b></p>
         <div class="share-row"><button class="btn primary small" data-hf>🎼 ${t('ui.verCampoArmonico')}</button><button class="btn ghost small" id="sc-ivs">📐 ${t('ui.intervalos')}</button></div>
-        ${use ? `<details class="use-d"><summary>💡 ${t('ui.dondeSeUsa')}</summary><p class="use small"><span>${esc(use)}</span></p></details>` : ''}`;
+        ${use && S.show.use !== false ? `<details class="use-d"><summary>💡 ${t('ui.dondeSeUsa')}</summary><p class="use small"><span>${esc(use)}</span></p></details>` : ''}`;
       $$('[data-hf]', view).forEach((b) => { b.onclick = () => harmonicField(sc0.root, sc, sp); });
       $('#sc-ivs').onclick = () => scaleIntervals(sc, sp);
       $$('[data-sty-open]', view).forEach((b) => { b.onclick = () => styleSearch(b.dataset.styOpen); });

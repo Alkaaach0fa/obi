@@ -2,6 +2,11 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.4.14 — 29 dic 2026
+- Arreglo: el botón Tap del Metrónomo mostraba "[object Object]" (los textos de Toca la nota pisaban la clave "tap"); también se corrigió la etiqueta "Ver" de Escalas, que la nueva sección iba a pisar. Nueva prueba automática: ninguna pantalla puede mostrar "[object Object]", "undefined" o "NaN" (ES, EN, con y sin capotraste).
+- Capotraste, en la hoja Instrumento (desde cualquier pantalla o Ajustes → Instrumento). Traste del 1 al 12 con − / +. Dos vistas: "Ver formas" (lo que digitas, como si el capotraste fuera la cejuela; el sonido se transpone) y "Ver sonido real" (nombres reales, trastes contados desde el capotraste, dibujado en el mástil, con los números de traste reales). Bajo el nombre del acorde o la escala aparece "Capotraste en el 2 · suena como Re" o "· se digita como Si♭". El afinador y Práctica no cambian. En español se llama capotraste para no confundirlo con los acordes con cejilla.
+- Qué mostrar (Ajustes): ocultar pestañas (siempre queda al menos una) y elementos: tips, números de los trastes, marcas del mástil, nombre de las cuerdas al aire, etiquetas de estilo y "Dónde se usa" en Escalas, y el botón flotante Detener sonido.
+
 ## 0.2.4.13 — 29 dic 2026
 - Afinador: nuevo interruptor "Guitarra sin amplificar" (para una eléctrica desenchufada o una acústica muy suave). Activa la ganancia automática del micrófono (sube el nivel; no cambia la afinación), baja 4 veces los umbrales y retiene la nota 1,6 veces más mientras se apaga. Junto al interruptor aparece la recomendación de acercar el teléfono a las pastillas o apoyarlo en el cuerpo. En pruebas, lee señales entre 2,5 y 5 veces más débiles que el modo normal, sin activarse con el ruido del lugar.
 - Afinador: medidor de señal bajo la nota, con una marca en el umbral de lectura (la nota se lee cuando la barra pasa la marca). Si en modo normal llega un sonido claro pero demasiado débil durante unos segundos, aparece el aviso "¿Guitarra sin amplificar?" con un botón para activar el modo sensible.

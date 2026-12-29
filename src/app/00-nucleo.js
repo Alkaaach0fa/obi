@@ -1,4 +1,4 @@
-/* OBI 0.2.4.13 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.14 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.13';
+  const VERSION = '0.2.4.14';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +24,7 @@
     v: SCHEMA, onboarded: false, lang: 'es', notation: 'lat',
     enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
     theme: 'amp', wood: 'rosewood', textScale: 1, calm: false, frets: 15, inst: 'guitar', tuningId: 'std6', custom: null, favTunings: [],
-    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', tunerSens: false, realSound: true, realGuitar: 'nylon',
+    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', tunerSens: false, capo: 0, capoView: 'shape', show: { numbers: true, inlays: true, names: true, styles: true, use: true, stopBtn: true }, hiddenTabs: [], realSound: true, realGuitar: 'nylon',
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
@@ -89,14 +89,33 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && stTimer) saveStatsNow(); });
   if (!localStorage.getItem(KEY_ST)) { saveStatsNow(); save(); }
   const preset = () => { const tt = M.tuningById(S.tuningId); return tt.inst === (S.inst || 'guitar') ? tt : M.TUNINGS.find((x) => x.inst === S.inst) || M.TUNINGS[0]; };
-  const tuning = () => (S.custom && S.custom.length ? S.custom : preset().notes);
+  // 0.2.4.14: cejilla. baseTuning = el instrumento sin cejilla (afinador, práctica, estadísticas).
+  // Con "Ver sonido real", tuning() sube las cuerdas al aire hasta la cejilla: los trastes se cuentan desde ella.
+  // Con "Ver formas", tuning() no cambia y el sonido se transpone (lo que digitas suena con la cejilla).
+  const baseTuning = () => (S.custom && S.custom.length ? S.custom : preset().notes);
+  const capoN = () => (isBass() ? 0 : Math.max(0, Math.min(12, S.capo | 0)));
+  const tuning = () => { const b = baseTuning(); const c = capoN(); return c && S.capoView === 'real' ? b.map((m) => m + c) : b; };
   const nStrings = () => tuning().length;
   const isBass = () => S.inst === 'bass';
   const flatTuning = () => !!M.tuningById(S.tuningId).flat;
   // opciones comunes de todo mástil: afinación activa, mano, orden de cuerdas, madera y nombres
-  const neckOpts = (o = {}) => ({ tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, ...o });
+  // 0.2.4.14: "Qué mostrar" (números, marcas, nombres de las cuerdas) y la cejilla dibujada en el mástil (vista sonido real)
+  const neckOpts = (o = {}) => {
+    const sh = S.show || {}; const base = o.tuning ? 0 : (S.capoView === 'real' ? capoN() : 0);
+    const r = { tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, capo: base, ...o };
+    if (sh.names === false) r.names = false;
+    if (sh.numbers === false) r.numbers = false;
+    if (sh.inlays === false) r.inlays = false;
+    return r;
+  };
   const tn = (m) => M.show(M.nameOf(m, flatTuning() ? true : undefined));
-  const tuningText = () => tuning().slice().reverse().map(tn).join(' ');
+  // línea de cejilla bajo el nombre (Escalas, Acordes): en "formas" dice cómo suena; en "sonido real", qué forma se digita
+  const capoLine = (pc, nameOf) => {
+    const c = capoN(); if (!c) return '';
+    const real = S.capoView === 'real';
+    return `<p class="capo-line"><span class="capo-ic" aria-hidden="true">▮</span> ${esc(t('capo.short', { n: c }))} · ${esc(real ? t('capo.shapeIs') : t('capo.soundsAs'))} <b>${esc(nameOf(M.mod12(pc + (real ? -c : c))))}</b></p>`;
+  };
+  const tuningText = () => baseTuning().slice().reverse().map(tn).join(' ');
 
   /* ---------- Mantener pantalla encendida (opcional) ---------- */
   const Wake = {
@@ -112,7 +131,11 @@
 
   // color de la barra del sistema por tema (evita leer estilos calculados al cambiar de tema)
   const THEME_BG = {'amp': '#14100d', 'vapor': '#1b0b33', 'metal': '#0d0e10', 'paper': '#f6f4ef', 'hcDark': '#000', 'hcLight': '#fff', 'lakers': '#1a0f2b', 'celtics': '#04190f', 'bulls': '#0b0b0c', 'warriors': '#071833', 'y2k': '#e9eef7', 'steampunk': '#1c140d', 'retro': '#f3e6cc', 'bit8': '#0f0f1b', 'salvia': '#edf3ee', 'lavanda': '#f0eef8', 'rosa': '#ffd1dc', 'celeste': '#d6ecfa'};
+  // la práctica y el afinador suenan siempre sin cejilla (son ejercicios sobre el instrumento)
+  const syncTranspose = () => { if (A.setTranspose) A.setTranspose(capoN() && S.capoView !== 'real' && !['practice', 'tuner'].includes(S.tab) ? capoN() : 0); };
   function apply() {
+    // con cejilla y "Ver formas" lo que se toca suena transpuesto, como en la guitarra con la cejilla puesta
+    syncTranspose();
     I.setLang(S.lang);
     M.setNotation(S.notation);
     M.setPrefs({ enh: S.enh, minFmt: S.minFmt });
@@ -248,7 +271,7 @@
     const favs = S.favTunings.map((id) => M.TUNINGS.find((x) => x.id === id)).filter((x) => x && x.inst === S.inst);
     const notes = tuningText();
     const lbl = `${isBass() ? '🎵' : '🎸'} ${n} · ${tuningName()}`;
-    const extra = `${S.a4 !== 440 ? ` · A4 = ${S.a4} Hz` : ''}${S.lefty ? ` · ${t('leftyShort')}` : ''}`;
+    const extra = `${capoN() ? ` · ${t('capo.short', { n: capoN() })}` : ''}${S.a4 !== 440 ? ` · A4 = ${S.a4} Hz` : ''}${S.lefty ? ` · ${t('leftyShort')}` : ''}`;
     return `<button class="inst-chip" data-open-sheet="inst" aria-haspopup="dialog" aria-label="${esc(`${t('instrument')}: ${lbl}. ${t('tuning')}: ${notes}${extra}`)}"><span class="ic-main">${esc(lbl)}</span><small>${esc(notes + extra)}</small><span class="caret" aria-hidden="true">▾</span></button>
       ${sheetSrc('inst', t('instrument'), `<div class="inst" role="group" aria-label="${t('instrument')}">
         ${seg([['guitar', `🎸 ${t('guitar')}`], ['bass', `🎵 ${t('bass')}`]], S.inst, t('instrument'))}
@@ -259,6 +282,9 @@
           ${S.custom ? '' : `<button class="icon-btn fav-btn" data-fav-toggle aria-pressed="${S.favTunings.includes(cur)}" aria-label="${S.favTunings.includes(cur) ? t('ui.quitarDeFavoritas') : t('ui.marcarComoFavorita')}">${S.favTunings.includes(cur) ? '★' : '☆'}</button>`}</div>
         <p class="inst-notes">${esc(notes)}${esc(extra)}</p>
         <button class="btn ghost small" data-edit-tuning>${icon('edit', 18)} ${t('editTuning')}</button>
+        ${isBass() ? '' : `<h3 class="lbl">${t('capo.title')}</h3>
+        <div class="capo-row"><button class="icon-btn" data-capo="-1" aria-label="${t('capo.less')}">−</button><output class="capo-val" aria-live="polite"><b>${capoN() || '–'}</b><small>${capoN() ? t('capo.fret') : t('capo.none')}</small></output><button class="icon-btn" data-capo="1" aria-label="${t('capo.more')}">+</button>${capoN() ? `<button class="chip" data-capo="0">${t('capo.remove')}</button>` : ''}</div>
+        ${capoN() ? `<div data-capo-view>${seg([['shape', t('capo.viewShape')], ['real', t('capo.viewReal')]], S.capoView, t('capo.title'))}</div><p class="muted small">${t(S.capoView === 'real' ? 'capo.helpReal' : 'capo.helpShape', { n: capoN() })}</p>` : `<p class="muted small">${t('capo.helpNone')}</p>`}`}
         <h3 class="lbl">${t('hand')}</h3>
         ${seg([['right', `✋ ${t('rightHanded')}`], ['left', `🤚 ${t('leftHanded')}`]], S.lefty ? 'left' : 'right', t('hand'))}
       </div>`)}`;
@@ -283,6 +309,13 @@
     const fv = $('[data-fav-toggle]', box);
     if (fv) fv.addEventListener('click', () => { const id = preset().id; S.favTunings = S.favTunings.includes(id) ? S.favTunings.filter((x) => x !== id) : [...S.favTunings, id]; save(); rr(); live(S.favTunings.includes(id) ? t('ui.anadidaAFavoritas') : t('ui.quitadaDeFavoritas')); });
     $('[data-edit-tuning]', box).addEventListener('click', () => editTuning(rr));
+    // cejilla (0.2.4.14)
+    $$('[data-capo]', box).forEach((b) => b.addEventListener('click', () => {
+      const d = +b.dataset.capo; S.capo = d === 0 ? 0 : Math.max(0, Math.min(12, capoN() + d)); save(); apply();
+      live(S.capo ? t('capo.short', { n: S.capo }) : t('capo.none')); rr();
+    }));
+    const cv = $('[data-capo-view]', box);
+    if (cv) bindRadios(cv, '[data-v]', (b) => { S.capoView = b.dataset.v; save(); apply(); rr(); });
   }
   function editTuning(rerender) {
     let notes = tuning().slice();
@@ -344,6 +377,8 @@
   const view = $('#view');
   let cleanup = [];
   const TABS = ['scales', 'chords', 'practice', 'circles', 'tuner', 'metro'];
+  // 0.2.4.14: pestañas que el usuario ocultó en Ajustes → Qué mostrar (siempre queda al menos una)
+  const visibleTabs = () => { const v = TABS.filter((x) => !(S.hiddenTabs || []).includes(x)); return v.length ? v : TABS; };
   const TAB_LABEL = { scales: 'tabScales', chords: 'tabChords', circles: 'tabCircles', tuner: 'tabTuner', metro: 'tabMetro' };
   const tabLabel = (id) => (id === 'practice' ? t('ui.practica') : id === 'metro' ? t('ui.metronomo') : t(TAB_LABEL[id]));
   function teardown() { cleanup.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); cleanup = []; A.stopAll(); A.Metro.listeners.clear(); if (TU.active) TU.stop(); }
@@ -352,7 +387,8 @@
     closeSheet();
     teardown();
     const prevTab = S.tab;
-    S.tab = TABS.includes(tab) || tab === 'settings' ? tab : 'scales';
+    S.tab = visibleTabs().includes(tab) || tab === 'settings' ? tab : visibleTabs()[0];
+    syncTranspose();
     if (push && prevTab && prevTab !== S.tab) { NAV.push(prevTab); if (NAV.length > 30) NAV.shift(); }
     save();
     if (push) history.pushState({ tab: S.tab }, '', `#${S.tab}`);
@@ -385,7 +421,7 @@
     $('#btn-settings').onclick = () => go('settings');
     const nav = $('#nav');
     nav.setAttribute('aria-label', 'OBI');
-    nav.innerHTML = `<div role="tablist" aria-orientation="horizontal">${TABS.map((id) => `<button role="tab" id="tab-${id}" aria-controls="view" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-tab="${id}" title="${esc(tabLabel(id))}">${icon(id, 24)}<span>${tabLabel(id)}</span></button>`).join('')}</div>`;
+    nav.innerHTML = `<div role="tablist" aria-orientation="horizontal" style="--ntabs:${visibleTabs().length}">${visibleTabs().map((id) => `<button role="tab" id="tab-${id}" aria-controls="view" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-tab="${id}" title="${esc(tabLabel(id))}">${icon(id, 24)}<span>${tabLabel(id)}</span></button>`).join('')}</div>`;
     const tabs = $$('[role=tab]', nav);
     tabs.forEach((b, i) => {
       b.onclick = () => { if (b.dataset.tab !== S.tab) go(b.dataset.tab); };
@@ -434,7 +470,7 @@
   document.body.appendChild(stopAllBtn);
   const syncStopAll = (st = A.playState()) => {
     stopAllBtn.textContent = `■ ${t('ui2.stopSound')}`;
-    stopAllBtn.hidden = !(st.any && S.tab !== 'metro');
+    stopAllBtn.hidden = !(st.any && S.tab !== 'metro' && !(S.show && S.show.stopBtn === false));
   };
   stopAllBtn.onclick = () => { A.stopAll(); Wake.update(); live(t('ui2.soundStopped')); };
   A.onState((st) => { syncStopAll(st); Wake.update(); });

@@ -26,6 +26,22 @@ let fails = 0; let games = 0;
 const errs = [];
 const bad = (msg) => { fails++; console.log('  ✗', msg); };
 
+// 0.2.4.14: ninguna pantalla debe mostrar "[object Object]", "undefined" o "NaN" (con y sin cejilla, en ES y EN)
+for (const st of [{ lang: 'es' }, { lang: 'en' }, { lang: 'es', capo: 3, capoView: 'shape' }, { lang: 'es', capo: 5, capoView: 'real' }]) {
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  p.on('pageerror', (e) => errs.push(`pantallas ${JSON.stringify(st)}: ${e.message}`));
+  await p.goto(BASE);
+  await p.evaluate((c) => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false, ...c })), st);
+  await p.reload(); await p.waitForTimeout(600);
+  for (const tab of ['scales', 'chords', 'practice', 'circles', 'tuner', 'metro', 'settings']) {
+    await p.evaluate((tb) => OBI.go(tb), tab); await p.waitForTimeout(250);
+    const hits = await p.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => !e.children.length && /\[object Object\]|\bundefined\b|\bNaN\b/.test(`${e.textContent} ${e.getAttribute('aria-label') || ''} ${e.title || ''}`)).map((e) => e.outerHTML.slice(0, 120)));
+    if (hits.length) bad(`${tab} ${JSON.stringify(st)}: texto roto → ${hits.join(' | ')}`);
+  }
+  await p.close();
+}
+console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin capotraste)');
+
 const SETS = [];
 const tunings = [['std6', 6], ['std7', 7], ['std8', 8], ['std4b', 4], ['std5b', 5]];
 const views = [[844, 390, 'horizontal'], [390, 844, 'vertical (girado)'], [1180, 820, 'tableta']];

@@ -7,6 +7,7 @@
       <div class="set-list" role="list">
         ${row('lang', '🌐', `${t('language')} · ${t('notationLbl')}`, `${S.lang === 'en' ? 'English' : 'Español'} · ${S.notation === 'lat' ? 'Do Re Mi' : 'C D E'} · ${M.show(M.nameOf(6))} · ${M.minorName('A')}`)}
         ${row('look', '🎨', t('appearance'), `${t('wood')}: ${t(`woods.${S.wood}`)}`, '', `<span class="sw mini" data-theme="${S.theme}" aria-hidden="true"><i></i><i></i><i></i></span>`)}
+        ${row('show', '👁', t('showset.title'), (S.hiddenTabs || []).length ? t('showset.hiddenN', { n: S.hiddenTabs.length }) : t('showset.sub'))}
         ${row('hand', '✋', t('handNeck'), `${S.lefty ? t('leftHanded') : t('rightHanded')} · ${S.frets} ${t('frets').toLowerCase()}`)}
         ${row('inst', isBass() ? '🎵' : '🎸', t('instrument'), `${nStrings()} · ${tuningName()} · ${tuningText()}`)}
         ${row('sound', '🔊', t('soundSync'), `A4 = ${S.a4} Hz · ${S.latency} ms${S.realSound ? '' : ` · ${t('real.basicShort')}`}`)}
@@ -33,6 +34,14 @@
         <h3 class="lbl">${t('wood')}: <b class="lp-name" id="st-wdname">${esc(t(`woods.${S.wood}`))}</b></h3>
         <div class="wood-grid" role="radiogroup" aria-label="${t('wood')}">${Object.keys(M.WOODS).map((w) => `<button role="radio" aria-checked="${w === S.wood}" title="${esc(t(`woods.${w}`))}" class="wood-card ${w === S.wood ? 'on' : ''}" data-wood="${w}"><span class="wsw" style="background:linear-gradient(100deg, ${M.WOODS[w].c1}, ${M.WOODS[w].c2})"></span>${esc(t(`woods.${w}`))}</button>`).join('')}</div>
         <div class="lp" id="st-lp" aria-live="polite"></div>`)}
+      ${sheetSrc('show', t('showset.title'), `
+        <p class="small">${t('showset.intro')}</p>
+        <h3 class="lbl">${t('showset.tabs')}</h3>
+        ${TABS.map((id) => `<label class="field check switch"><input type="checkbox" role="switch" data-show-tab="${id}" ${(S.hiddenTabs || []).includes(id) ? '' : 'checked'}><span>${esc(tabLabel(id))}</span></label>`).join('')}
+        <p class="muted small">${t('showset.tabsHint')}</p>
+        <h3 class="lbl">${t('showset.screen')}</h3>
+        <label class="field check switch"><input type="checkbox" role="switch" data-show-tips ${S.tips !== false ? 'checked' : ''}><span>${t('tipsSetting')}</span></label>
+        ${[['numbers', 'showset.numbers'], ['inlays', 'showset.inlays'], ['names', 'showset.names'], ['styles', 'showset.styles'], ['use', 'showset.use'], ['stopBtn', 'showset.stopBtn']].map(([k, l]) => `<label class="field check switch"><input type="checkbox" role="switch" data-show-el="${k}" ${S.show[k] !== false ? 'checked' : ''}><span>${t(l)}</span></label>`).join('')}`)}
       ${sheetSrc('hand', t('handNeck'), `
         <div id="st-hand">${seg([['right', `✋ ${t('rightHanded')}`], ['left', `🤚 ${t('leftHanded')}`]], S.lefty ? 'left' : 'right', t('hand'))}</div>
         <p class="muted small">${t('leftyHelp')}</p>
@@ -55,7 +64,7 @@
         <p class="muted small">${t('a11yTxt')}</p>`)}
       ${sheetSrc('data', t('ui.practicaYDatos'), `
         <p class="small">${t('ui.intervalos')}: <b>${S.pr.iq.ok}/${S.pr.iq.n}</b> · ${t('ui.oido')}: <b>${S.pr.ear.ok}/${S.pr.ear.n}</b> · ${t('ui.lectura')}: <b>${Object.keys(S.pr.rd.pos).length}</b> ${t('ui.posicionesMedidas')}</p>
-        ${(() => { const L = Object.values(S.pr.tapRec || {}).sort((x, y) => y.d - x.d).slice(0, 8); return `<h3 class="lbl">🎯 ${t('tap.recTitle')}</h3>${L.length ? `<ul class="tap-recs">${L.map((r) => `<li><b>${r.n}</b> · ${esc(tapModeName(r.mode))}<br><span class="muted small">${esc(r.desc || '')}</span></li>`).join('')}</ul>` : `<p class="muted small">${t('tap.recEmpty')}</p>`}`; })()}
+        ${(() => { const L = Object.values(S.pr.tapRec || {}).sort((x, y) => y.d - x.d).slice(0, 8); return `<h3 class="lbl">🎯 ${t('tapg.recTitle')}</h3>${L.length ? `<ul class="tap-recs">${L.map((r) => `<li><b>${r.n}</b> · ${esc(tapModeName(r.mode))}<br><span class="muted small">${esc(r.desc || '')}</span></li>`).join('')}</ul>` : `<p class="muted small">${t('tapg.recEmpty')}</p>`}`; })()}
         <button class="btn danger" id="st-prreset">${t('ui.borrarEstadisticasDePractica')}</button>
         <h3 class="lbl">${t('bk.title')}</h3>
         <p class="muted small">${t('bk.hint')}</p>
@@ -71,6 +80,15 @@
     $('#st-lowtop').onchange = (e) => { S.lowTop = e.target.checked; save(); prev(); };
     $('#st-a4').onchange = (e) => { S.a4 = +e.target.value; save(); apply(); re(); };
     $('#st-tips').onchange = (e) => { S.tips = e.target.checked; save(); re(); };
+    // Qué mostrar (0.2.4.14)
+    $$('[data-show-tab]', view).forEach((x) => x.onchange = (e) => {
+      const id = x.dataset.showTab; let H = (S.hiddenTabs || []).filter((y) => y !== id);
+      if (!e.target.checked) H.push(id);
+      if (H.length >= TABS.length) { e.target.checked = true; toast(t('showset.keepOne')); return; }
+      S.hiddenTabs = H; save(); renderChrome(); re();
+    });
+    $$('[data-show-tips]', view).forEach((x) => x.onchange = (e) => { S.tips = e.target.checked; save(); re(); });
+    $$('[data-show-el]', view).forEach((x) => x.onchange = (e) => { S.show[x.dataset.showEl] = e.target.checked; save(); re(); });
     if ($('#st-real')) {
       const st = A.Real.progress(); const box = $('#st-rs');
       if (S.realSound && st.want.length && st.ready.length === st.want.length) { box.classList.add('done'); box.querySelector('i').style.width = '100%'; box.querySelector('span').textContent = t('real.ready'); }

@@ -187,8 +187,10 @@ window.OBI_AUDIO = (() => {
     src.onended = () => { voices.delete(src); try { g.disconnect(); } catch (e) { /* ya desconectado */ } };
     return src;
   }
+  let transpose = 0; // 0.2.4.14: semitonos de la cejilla en la vista "formas"
   function pluck(midi, when, opts = {}) {
     ensure();
+    if (!opts.raw) midi += transpose;
     const t = Math.max(when ?? ctx.currentTime, ctx.currentTime);
     const vel = opts.vel ?? 0.8;
     const dur = opts.dur ?? 1.6;
@@ -228,10 +230,10 @@ window.OBI_AUDIO = (() => {
   function refHold(midi) {
     ensure(); refStop();
     held = { midi, voices: [], timer: 0 };
-    const hit = () => { if (!held) return; const v = pluck(midi, null, { dur: 1.9, vel: 0.85 }); if (v) { held.voices.push(v); if (held.voices.length > 3) held.voices.shift(); } };
+    const hit = () => { if (!held) return; const v = pluck(midi, null, { dur: 1.9, vel: 0.85, raw: true }); if (v) { held.voices.push(v); if (held.voices.length > 3) held.voices.shift(); } };
     hit(); held.timer = setInterval(hit, 1600);
   }
-  function refTone(midi, dur = 2.2) { ensure(); return pluck(midi, null, { dur, vel: 0.9 }); }
+  function refTone(midi, dur = 2.2) { ensure(); return pluck(midi, null, { dur, vel: 0.9, raw: true }); }
 
   /* ---------- Metrónomo ----------
      Cada arranque crea su propio bus (pulso y subdivisión con volumen independiente). Al detener: se cancela el planificador,
@@ -464,6 +466,7 @@ window.OBI_AUDIO = (() => {
   function droneStart(midi) {
     ensure();
     droneStop();
+    midi += transpose;
     const o = ctx.createOscillator(); const o2 = ctx.createOscillator();
     const lp = ctx.createBiquadFilter(); const g = ctx.createGain();
     o.type = 'sawtooth'; o2.type = 'sawtooth';
@@ -490,7 +493,7 @@ window.OBI_AUDIO = (() => {
 
   return {
     Real, set route(fn) { route = fn; },
-    ensure, setSession, at, clearQueue, onState, playState, sfx, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
+    ensure, setSession, at, clearQueue, onState, playState, sfx, setTranspose: (n) => { transpose = n | 0; }, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
     get ctx() { return ctx; }, get droneOn() { return !!drone; }, get held() { return held ? held.midi : null; },
     outLatency, set userLagMs(v) { userLagMs = +v || 0; }, get userLagMs() { return userLagMs; },
     set clickSound(v) { clickSound = v; }, get clickSound() { return clickSound; },

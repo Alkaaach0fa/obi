@@ -21,10 +21,10 @@
     return LET[li] + (acc > 0 ? '#'.repeat(acc) : 'b'.repeat(-acc));
   }
   const ivFormula = (n) => { const tt = Math.floor(n / 2); const h = n % 2; return `${t('ui2.semis', { n })} = ${[tt ? t(tt > 1 ? 'ui2.tonesN' : 'ui2.tone1', { n: tt }) : '', h ? t('ui2.halfTone') : ''].filter(Boolean).join(' + ')}`; };
-  const midiRange = () => { const tun = tuning(); return [Math.min(...tun), Math.max(...tun) + S.frets]; };
+  const midiRange = () => { const tun = baseTuning(); return [Math.min(...tun), Math.max(...tun) + S.frets]; };
   // posición (cuerda/traste) de una nota; cerca de un traste de referencia si se da
   function posOf(m, near = null) {
-    const tun = tuning(); let best = null;
+    const tun = baseTuning(); let best = null;
     tun.forEach((o, i) => { const f = m - o; if (f < 0 || f > S.frets) return; const cost = near == null ? f + (f > 12 ? 20 : 0) : Math.abs(f - near) + (Math.abs(f - near) > 4 ? 10 : 0) + i * 0.01; if (!best || cost < best.cost) best = { s: i + 1, f, cost }; });
     return best;
   }
@@ -46,7 +46,7 @@
   const noteGrid = (id, naturals = false) => `<div class="note-grid ${naturals ? 'nat' : ''}" id="${id}" role="group" aria-label="${t('ui.responderNota')}">${M.SHARP.map((_, p) => (naturals && M.SHARP[p].length > 1 ? '' : `<button class="root-btn" data-pc="${p}">${rootLabel(p)}</button>`)).join('')}</div>`;
   const statLine = (o) => `<div class="stats" aria-live="polite"><span>🔥 ${t('ui.racha')} <b>${o.streak}</b></span><span>🏆 ${t('ui.mejor')} <b>${o.best}</b></span><span>🎯 ${t('ui.precision')} <b>${o.n ? Math.round((o.ok / o.n) * 100) : 0}%</b> <small>(${o.ok}/${o.n})</small></span></div>`;
   const scoreOf = (o, ok) => { o.n++; if (ok) { o.ok++; o.streak++; o.best = Math.max(o.best, o.streak); } else o.streak = 0; save(); };
-  const fbBoard = (marks, opts = {}) => M.fretboard(neckOpts({ from: 0, to: S.frets, marks, tappable: false, names: opts.names !== false, numbers: opts.numbers !== false, aria: t('fbAria', { n: nStrings(), what: opts.what || '' }) })).svg;
+  const fbBoard = (marks, opts = {}) => M.fretboard(neckOpts({ tuning: baseTuning(), from: 0, to: S.frets, marks, tappable: false, names: opts.names !== false, numbers: opts.numbers !== false, aria: t('fbAria', { n: nStrings(), what: opts.what || '' }) })).svg;
 
   VIEWS.practice = () => {
     const P = S.pr;
@@ -206,7 +206,7 @@
   const ivTxt = (num, q) => M.ivText(num, q, S.lang);
   function ivDet(body) {
     const P = S.pr; const D = P.idt || (P.idt = { src: 'grid', comp: false, a: null, b: null });
-    const tun = tuning();
+    const tun = baseTuning();
     const midiOf = (x) => (x == null ? null : D.src === 'neck' ? tun[x.s - 1] + x.f : x.m);
     const nm = (m) => M.nameOf(m, D.src === 'neck' && flatTuning() ? true : undefined);
     body.innerHTML = `<section class="card">
@@ -245,7 +245,7 @@
         const marks = [];
         if (D.a) marks.push({ s: D.a.s, f: D.a.f, kind: 'root', label: '1' });
         if (D.b) marks.push({ s: D.b.s, f: D.b.f, kind: 'note', label: '2' });
-        box.innerHTML = `<div class="board-scroll" tabindex="0">${M.fretboard(neckOpts({ from: 0, to: S.frets, marks, tappable: true, aria: t('ui.mastilTocaDosNotas') })).svg}</div>`;
+        box.innerHTML = `<div class="board-scroll" tabindex="0">${M.fretboard(neckOpts({ tuning: baseTuning(), from: 0, to: S.frets, marks, tappable: true, aria: t('ui.mastilTocaDosNotas') })).svg}</div>`;
         $$('.fb-hit', box).forEach((h) => h.addEventListener('pointerdown', () => tapNote({ s: +h.dataset.s, f: +h.dataset.f })));
         if (D.a) scrollToFret($('.board-scroll', box), Math.max(0, Math.min(D.a.f, D.b ? D.b.f : D.a.f) - 1));
       }
@@ -365,7 +365,7 @@
   const EAR_DIFF = { easy: { fF: 0, fT: 5, nat: true, oct: false, ref: 'a4' }, med: { fF: 0, fT: 12, nat: false, oct: false, ref: 'open' }, hard: { fF: 0, fT: 24, nat: false, oct: true, ref: 'none' } };
   const octName = (m) => `${M.show(M.nameOf(m))}${Math.floor(m / 12) - 1}`;
   function earView(box) {
-    const E = S.pr.ear; const tun = tuning(); const n = tun.length;
+    const E = S.pr.ear; const tun = baseTuning(); const n = tun.length;
     const cfg = () => (E.diff === 'custom' ? { fF: E.fF, fT: E.fT, nat: E.nat, oct: false, sF: E.sF, sT: E.sT } : { ...EAR_DIFF[E.diff], sF: 1, sT: n });
     box.innerHTML = `<section class="card">
         <h3 class="lbl">${t('ui.dificultad')}</h3>
@@ -489,11 +489,11 @@
   const tagOf = (ok, ms) => (!ok ? ['fail', t('ui.aRepasar')] : ms <= FAST_MS ? ['fast', t('ui.excelente2')] : ['slow', t('ui.buena')]);
   const fmtS = (ms) => `${(ms / 1000).toFixed(ms < 10000 ? 2 : 1)}s`;
   function readView(box) {
-    const R = S.pr.rd; const tun = tuning(); const n = tun.length;
+    const R = S.pr.rd; const tun = baseTuning(); const n = tun.length;
     const posKeys = () => { const out = []; for (let st = 1; st <= n; st++) for (let fr = 0; fr <= S.frets; fr++) out.push(`${tuningKey()}:${st}-${fr}`); return out; };
     const zones = RD_ZONES.map(([id, , a, b]) => [id, [t('ui.todoElMastil'), t('ui.trastes04'), t('ui.trastes59'), t('ui.trastes1014'), t('ui.trastes15')][RD_ZONES.findIndex((z) => z[0] === id)], a, b]);
     // 0.2.4.9: dos modos de lectura: nombrar la nota marcada, o "Toca la nota" (minijuego)
-    const modeSeg = `<div id="rd-mode" class="rd-mode">${seg([['name', t('tap.rdName')], ['tap', `🎯 ${t('tap.title')}`]], R.mode === 'tap' ? 'tap' : 'name', t('ui.lectura'))}</div>`;
+    const modeSeg = `<div id="rd-mode" class="rd-mode">${seg([['name', t('tapg.rdName')], ['tap', `🎯 ${t('tapg.title')}`]], R.mode === 'tap' ? 'tap' : 'name', t('ui.lectura'))}</div>`;
     const bindMode = () => bindRadios($('#rd-mode'), '[data-v]', (b) => { R.mode = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#rd-mode [data-v="${R.mode}"]`).focus(); });
     if (R.mode === 'tap') { box.innerHTML = modeSeg; bindMode(); tapView(box); return; }
     box.innerHTML = `${modeSeg}<section class="card" id="rd-setup">

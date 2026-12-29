@@ -1,7 +1,7 @@
   /* =========================== Afinador =========================== */
   const A4_OPTS = [415, 430, 432, 435, 438, 440, 441, 442, 443, 444, 445, 446];
   VIEWS.tuner = () => {
-    const tun = tuning();
+    const tun = baseTuning();
     const low = Math.min(...tun);
     const strOrder = tun.map((m, i) => ({ m, i })).reverse(); // grave → aguda (diestro)
     if (S.lefty) strOrder.reverse(); // zurdo: aguda → grave, como se ve la guitarra desde el músico

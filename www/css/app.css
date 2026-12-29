@@ -865,3 +865,11 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .tn-suggest { display: flex; align-items: center; gap: .6rem; justify-content: space-between; padding: .55rem .7rem; margin: .4rem 0; border-radius: 12px; background: var(--surface2); border: 1px solid var(--acc); font-weight: 700; font-size: .88rem; }
 .tn-suggest[hidden] { display: none; }
 .tn-suggest .btn { flex: 0 0 auto; padding-left: .9rem; padding-right: .9rem; }
+/* =================== OBI 0.2.4.14: cejilla =================== */
+.capo-row { display: flex; align-items: center; gap: .6rem; margin: .2rem 0 .5rem; }
+.capo-val { display: flex; flex-direction: column; align-items: center; min-width: 4.5rem; line-height: 1.05; }
+.capo-val b { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.capo-val small { font-size: .75rem; color: var(--muted); font-weight: 700; }
+.capo-row .chip { margin-left: auto; }
+.capo-line { margin: .1rem 0 .5rem; font-size: .88rem; font-weight: 700; color: var(--ink2); }
+.capo-ic { display: inline-block; width: .55rem; height: .95rem; border-radius: 3px; background: var(--ink); vertical-align: -2px; margin-right: .15rem; }
