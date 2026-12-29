@@ -1,4 +1,4 @@
-/* OBI 0.2.4.9 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.10 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.9';
+  const VERSION = '0.2.4.10';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,7 +36,7 @@
       iq: { mode: 'both', set: 'simple', dir: 'up', streak: 0, best: 0, ok: 0, n: 0, weak: false },
       ear: { diff: 'easy', ref: 'a4', sF: 1, sT: 6, fF: 0, fT: 5, nat: false, oct: 3, streak: 0, best: 0, ok: 0, n: 0, hist: [], errs: { 1: 0, 2: 0, 3: 0, o: 0 }, errsNat: { 1: 0, 2: 0, 3: 0, o: 0 }, weak: false },
       rd: { hideStr: false, hideFret: false, zone: 'all', len: 20, pos: {}, weak: false, mode: 'name' },
-      tap: { strs: null, from: 0, to: 5, nat: true, ask: 'string', mode: 'free', sound: true },
+      tap: { strs: null, from: 0, to: 5, nat: true, ask: 'string', mode: 'free', sound: true, sfx: true, hideOpen: false },
       tapRec: {},
       // métricas de diagnóstico (sólo en este dispositivo). Claves canónicas:
       //   note: clase de altura 0–11 · pos: "cuerda-traste" (por afinación: tid) · iv: semitonos · qt: tipo de pregunta

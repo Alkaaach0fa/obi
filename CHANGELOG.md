@@ -2,6 +2,13 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.4.10 — 29 dic 2026
+- Toca la nota: la nota a tocar va grande al centro, con la cuerda debajo (y el tip de la falla en Libre). A la izquierda, salir, reloj y aciertos; a la derecha, las últimas 6 respuestas y el botón 🔊/🔇. El mástil baja un poco y la cuerda preguntada se destaca.
+- Efectos de juego, generados al instante (sin archivos): acierto con dos notas ascendentes, falla con dos descendentes, campana al final y campana doble con récord nuevo. Entran 0,08 s después de la nota tocada y en un registro agudo, para que no se mezclen con la guitarra. Se silencian en la configuración ("Efectos de juego") o en plena partida con 🔊/🔇.
+- Opción "Ocultar el nombre de las cuerdas al aire": el mástil no muestra los nombres a la izquierda y la pregunta dice solo "6.ª cuerda".
+- El mástil del juego muestra solo el número del primer traste visible y los de las marcas (3, 5, 7, 9, 12, 15…).
+- Las marcas ✓ y ✕ ahora son dibujos, no caracteres de la fuente.
+
 ## 0.2.4.9 — 29 dic 2026
 - Nuevo minijuego "Toca la nota" (Práctica → Lectura): aparece una nota y se toca en el mástil, en horizontal y a pantalla completa. Usa la afinación, la madera, la mano y la notación elegidas. Se eligen las cuerdas (atajos: la más grave, las dos más graves, todas), el rango de trastes (0–5, 0–12, 5–12, 12–24 o a mano), solo naturales o con ♯ y ♭, y si la pregunta es en una cuerda o en cualquiera.
 - Modos: Libre, 30 s, 1 min, 2 min y Hasta fallar. Sin botón Continuar: arriba una fila de ✓ / ✕ y un punto para la nota actual; al acertar sigue a los 0,3 s, al fallar se ve la nota correcta 0,85 s y sigue solo.

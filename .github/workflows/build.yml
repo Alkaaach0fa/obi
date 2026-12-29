@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — nuevo minijuego Toca la nota (Práctica → Lectura) y metrónomo más seguro, con botón Detener sonido. Si tu versión instalada se firmó con otra clave, desinstálala una vez antes de instalar esta."
+          body: "OBI ${{ env.OBI_VER }} — Toca la nota: nota grande al centro, efectos de juego retro (acierto, falla, final y récord) con silencio, opción para ocultar el nombre de las cuerdas al aire y mástil con números solo en las marcas. Si tu versión instalada se firmó con otra clave, desinstálala una vez antes de instalar esta."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

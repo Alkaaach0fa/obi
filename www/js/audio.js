@@ -39,6 +39,32 @@ window.OBI_AUDIO = (() => {
   }
   ['pointerdown', 'keydown', 'touchend'].forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
 
+  /* ---------- 0.2.4.10: efectos de juego ("Toca la nota"), estilo consola retro ----------
+     Ondas cuadradas y triangulares cortas, a volumen bajo. Acierto: dos notas ascendentes. Falla: dos descendentes.
+     Final: campana suave; con récord, la campana sube un tono más. delay: segundos para no pisar la nota tocada. */
+  function sfx(kind, delay = 0) {
+    const c = ensure(); if (!c) return;
+    const t0 = c.currentTime + 0.01 + delay;
+    const blip = (f, at, dur, type = 'square', vol = 0.07) => {
+      const o = c.createOscillator(); const g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, at);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.005); g.gain.setValueAtTime(vol, at + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.02);
+    };
+    const bell = (f, at, vol = 0.16) => {
+      [[1, 1], [2.76, 0.35], [5.4, 0.12]].forEach(([k, v]) => {
+        const o = c.createOscillator(); const g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f * k, at);
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol * v, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.6 / k);
+        o.connect(g); g.connect(master); o.start(at); o.stop(at + 1.7);
+      });
+    };
+    if (kind === 'ok') { blip(1319, t0, 0.06, 'square', 0.06); blip(1760, t0 + 0.065, 0.08, 'square', 0.06); }
+    else if (kind === 'bad') { blip(622, t0, 0.08, 'square', 0.055); blip(415, t0 + 0.085, 0.14, 'square', 0.055); }
+    else if (kind === 'end') bell(880, t0);
+    else if (kind === 'record') { bell(880, t0); bell(1175, t0 + 0.22, 0.15); }
+  }
+
   /* ---------- 0.2.4.9: estado de reproducción compartido ----------
      Toda la app consulta y escucha un solo estado (metrónomo, secuencia, bordón), así ningún botón
      queda mostrando "apagado" mientras algo suena, ni al revés. */
@@ -464,7 +490,7 @@ window.OBI_AUDIO = (() => {
 
   return {
     Real, set route(fn) { route = fn; },
-    ensure, setSession, at, clearQueue, onState, playState, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
+    ensure, setSession, at, clearQueue, onState, playState, sfx, pluck, playMidi, strum, refTone, refHold, refStop, Metro, Seq, SUBS, subOffs, droneStart, droneStop, stopAll,
     get ctx() { return ctx; }, get droneOn() { return !!drone; }, get held() { return held ? held.midi : null; },
     outLatency, set userLagMs(v) { userLagMs = +v || 0; }, get userLagMs() { return userLagMs; },
     set clickSound(v) { clickSound = v; }, get clickSound() { return clickSound; },

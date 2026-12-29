@@ -438,6 +438,8 @@ window.OBI_MUSIC = (() => {
     }
     if (opts.numbers !== false) {
       for (let f = firstFret; f <= to; f++) {
+        // numbers: 'guide' → solo el primer traste visible y los de las marcas (3, 5, 7, 9, 12, 15…)
+        if (opts.numbers === 'guide' && f !== firstFret && !INLAYS.includes(f) && f % 12 !== 0) continue;
         g += `<text x="${xOf(f)}" y="${H - 7}" class="fb-num${INLAYS.includes(f) || f % 12 === 0 ? ' em' : ''}">${f}</text>`;
       }
     }
