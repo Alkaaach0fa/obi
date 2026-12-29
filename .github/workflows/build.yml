@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — 103 escalas con búsqueda por estilo (rock, blues, metal, jazz…), hoja de intervalos de la escala, sonido realista por defecto (modo básico para teléfonos antiguos), tema Celeste pastel y números de trastes más legibles. Si tu versión instalada se firmó con otra clave, desinstálala una vez antes de instalar esta."
+          body: "OBI ${{ env.OBI_VER }} — afinador más sensible (lee notas suaves y las sigue mientras suenan) y título repetido corregido en Acordes → Escalas. Si tu versión instalada se firmó con otra clave, desinstálala una vez antes de instalar esta."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

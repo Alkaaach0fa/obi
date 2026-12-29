@@ -1,4 +1,4 @@
-/* OBI 0.2.4.7 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.4.8 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.4.7';
+  const VERSION = '0.2.4.8';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1312,7 +1312,7 @@
       $('#ch-list').innerHTML = positionsList(marks);
       // escalas y modos compatibles
       const scs = TH.scalesForChord(c0.root, bassPc == null ? pcs : [...pcs, bassPc]);
-      $('#ch-scales').innerHTML = `<h2>${t('compatScales')}</h2><p class="muted small">${t('compatHelp')}</p><div class="res-chips">${scs.map((r, i) => `<button class="chip res" data-sci="${i}">${esc(M.show(M.spellBest(r.root, M.SCALES[r.id].iv).root))} ${esc(M.scaleName(M.SCALES[r.id], S.lang))}</button>`).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
+      $('#ch-scales').innerHTML = `<p class="muted small">${t('compatHelp')}</p><div class="res-chips">${scs.map((r, i) => `<button class="chip res" data-sci="${i}">${esc(M.show(M.spellBest(r.root, M.SCALES[r.id].iv).root))} ${esc(M.scaleName(M.SCALES[r.id], S.lang))}</button>`).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
       $$('[data-sci]').forEach((b) => b.onclick = () => { closeSheet(); const r = scs[+b.dataset.sci]; openScale(r.root, r.id); });
       $('#ch-play').onclick = () => {
         if (selV >= 0 && voicingList[selV]) { const v = voicingList[selV]; A.strum(v.frets.map((f, j) => (f < 0 ? null : tun[j] + f)).filter((x) => x != null).sort((x, y) => x - y)); return; }

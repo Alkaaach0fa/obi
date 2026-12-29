@@ -2,6 +2,10 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.4.8 — 28 dic 2026
+- Afinador más sensible: ya no hace falta tocar fuerte. El detector usa autocorrelación normalizada (NSDF), que reconoce la nota aunque suene suave, y la puerta de volumen se adapta al ruido del lugar: para empezar a leer pide una señal 4 veces menor que antes y, una vez reconocida la nota, la sigue mientras siga sonando (en pruebas, de ≈ 0,3–1,3 s a ≈ 2–3,5 s por pulsación). En la cola de la nota la aguja se mueve más lento para no temblar, y al soltar se mantiene la última lectura un poco más (0,65 s en Estable).
+- Acordes → Escalas: se quitó el título "Escalas y modos compatibles", que aparecía dos veces.
+
 ## 0.2.4.7 — 28 dic 2026
 - Escalas: 103 en total (18 nuevas). Pentatónicas: menor ♭5, Hamsadhwani, Kalavati, Hindol y Okinawa. Hexatónicas: Istriana y Prometeo napolitana. Blues menor con 9.ª. Argelina (8 notas). Nuevos grupos completos "Napolitana mayor y sus modos" y "Napolitana menor y sus modos".
 - Nuevo grupo "Blues" (blues menor, mayor, menor con 9.ª y compuesta).
