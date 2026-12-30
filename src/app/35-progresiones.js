@@ -49,6 +49,14 @@
     const ty = M.CHORD_TYPES.find((c) => c[0] === tk.q); const root = 48 + M.mod12(progKeyPc() + tk.o);
     return (ty ? ty[3] : [0, 4, 7]).map((v) => root + v);
   };
+  // acordes parecidos (vecinos en el círculo de terceras): comparten dos notas con el acorde de la casilla
+  const progSimilar = (mode, d) => {
+    const tk = d && tok(mode, d); if (!tk) return [];
+    const fam = (q) => (['maj', 'maj7', '7'].includes(q) ? 'M' : ['m', 'm7'].includes(q) ? 'm' : null);
+    const f = fam(tk.q); if (!f) return [];
+    const want = f === 'M' ? [[tk.o + 9, 'm'], [tk.o + 4, 'm']] : [[tk.o + 8, 'M'], [tk.o + 3, 'M']];
+    return want.map(([o, fm]) => { const c = PROG_PAL[mode].filter((x) => x.o === o % 12 && fam(x.q) === fm); return c.find((x) => x.q === 'maj' || x.q === 'm') || c[0]; }).filter(Boolean);
+  };
   const progKeyName = () => { const pc = progKeyPc(); const nm = M.keyRoot(pc, S.prog.mode === 'min'); return S.prog.mode === 'min' ? M.minorName(nm) : `${M.show(nm)} ${t('major')}`; };
 
   function progView(box) {
@@ -110,6 +118,7 @@
     $$('.pg-cell', box).forEach((cell) => cell.onclick = () => {
       const r = +cell.dataset.r; const i = +cell.dataset.i; const cur = P.bars[r][i];
       const m = modal(`<h2 class="sheet-title">${t('prog.bar')} ${r + 1} · ${t('prog.beat')} ${i + 1}</h2>
+        ${(() => { const sims = progSimilar(P.mode, cur); return sims.length ? `<h3 class="lbl">${t('ter.simHint')}</h3><div class="pg-pal">${sims.map((tk) => `<button class="pg-chip pg-sim fn-${tk.f}" data-pick="${esc(tk.d)}"><b>${esc(progChordName(tk))}</b><small>${esc(tk.d)}</small></button>`).join('')}</div><h3 class="lbl">${t('prog.chords')}</h3>` : ''; })()}
         <div class="pg-pal">${PROG_PAL[P.mode].map((tk) => `<button class="pg-chip fn-${tk.f} ${tk.d === cur ? 'on' : ''}" data-pick="${esc(tk.d)}"><b>${esc(progChordName(tk))}</b><small>${esc(tk.d)}</small></button>`).join('')}</div>
         <div class="row2"><button class="btn ghost" data-hold>${t('prog.holdBtn')}</button>${cur ? `<button class="btn ghost" data-open-ch>${t('prog.openChord')}</button>` : ''}</div>`, { label: t('prog.pick'), cls: 'sheet' });
       $$('[data-pick]', m.el).forEach((b) => b.onclick = () => { const tk = tok(P.mode, b.dataset.pick); A.strum(progMidis(tk)); P.bars[r][i] = tk.d; P.end = Math.max(P.end ?? 0, r * P.beats + i + 1); P.tpl = null; m.close(); re(); });

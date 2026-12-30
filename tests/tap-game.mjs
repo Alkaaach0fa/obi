@@ -50,6 +50,13 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   for (let k = 0; k < 12; k++) { await p.click(`.cseg[data-k="${k}"]`); await p.waitForTimeout(60); const ok = await p.evaluate((kk) => OBI.S.circle.key === kk && document.querySelectorAll('.cseg.fn-rest').length === 3 && document.querySelectorAll('.cseg.fn-away').length === 2 && document.querySelectorAll('.cseg.fn-tense').length === 1, k); if (!ok) bad(`círculo: la ventana no marca bien la tonalidad ${k}`); }
   await p.click('[data-rot="1"]'); await p.waitForTimeout(100);
   if (await p.evaluate(() => OBI.S.circle.key) !== 0) bad('círculo: ↻ no gira a la tonalidad siguiente');
+  // 0.2.5.1: Terceras que giran (misma ventana por función) y acordes parecidos
+  await p.evaluate(() => { OBI.S.circle.tab = 'thirds'; OBI.go('circles'); }); await p.waitForTimeout(300);
+  for (let k = 0; k < 12; k++) { await p.click('[data-rot="1"]'); await p.waitForTimeout(60); const ok = await p.evaluate(() => document.querySelectorAll('.tw .cseg').length === 24 && document.querySelectorAll('.tw .cseg.fn-rest').length === 3 && document.querySelectorAll('.tw .cseg.fn-away').length === 2 && document.querySelectorAll('.tw .cseg.fn-tense').length === 1); if (!ok) bad(`terceras: la ventana no marca bien la tonalidad ${k}`); }
+  await p.click('.tw .cseg[data-s="5"]'); await p.waitForTimeout(100);
+  if (!(await p.evaluate(() => OBI.S.circle.sel3 === 5 && document.querySelectorAll('.tw .cseg.nb').length === 2 && document.querySelectorAll('.ter-sim').length === 2))) bad('terceras: tocar un acorde no marca sus acordes parecidos');
+  await p.click('.ter-sim'); await p.waitForTimeout(100);
+  if (await p.evaluate(() => OBI.S.circle.sel3) !== 4) bad('terceras: el acorde parecido no se selecciona');
   await p.evaluate(() => { OBI.S.circle.tab = 'prog'; OBI.go('circles'); }); await p.waitForTimeout(300);
   for (const tp of ['pop', 'blues', 'canon', 'andaluza', 'metal']) {
     await p.click(`[data-tpl="${tp}"]`); await p.waitForTimeout(120);
@@ -63,6 +70,10 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   await p.click('#pg-clear'); await p.click('.pg-chip[data-d="i"]'); await p.click('.pg-chip[data-d="V7"]');
   const bars = await p.evaluate(() => OBI.S.prog.bars.flat().filter(Boolean));
   if (bars.join(',') !== 'i,V7') bad(`progresiones: agregar acordes dio ${bars}`);
+  await p.click('.pg-cell.fn-rest'); await p.waitForTimeout(150);
+  const sims = await p.$$eval('.pg-sim', (x) => x.map((e) => e.dataset.pick).join(','));
+  if (sims !== '♭VI,♭III') bad(`progresiones: acordes parecidos de i dieron "${sims}"`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   await p.click('#pg-save'); await p.waitForTimeout(100);
   if (!(await p.evaluate(() => OBI.S.prog.saved.length))) bad('progresiones: no se guardó');
   await p.close();

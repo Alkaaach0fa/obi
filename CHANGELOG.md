@@ -2,6 +2,13 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.5.1 — 29 dic 2026
+- Círculos → Terceras rediseñado con el mismo lenguaje que Quintas: los 12 acordes mayores afuera y los 12 menores adentro, corridos media casilla, de modo que la cadena de terceras zigzaguea (Do → Mim → Sol → Sim…). El círculo gira (arrastrando o con ↺ ↻) y una ventana escalonada encierra los 6 acordes de la tonalidad (IV · I · V afuera, ii · vi · iii adentro) coloreados por función; vii° en el centro.
+- Tocar un acorde lo hace sonar y marca sus dos "acordes parecidos" (los de al lado, que comparten dos notas), con las notas en común, un botón Comparar que los alterna y los acordes de la tonalidad abajo.
+- Ampolleta de Terceras nueva: qué es, cómo cambiar un acorde por uno parecido, el relativo menor y usos avanzados (armonizar una melodía, acordes con séptima).
+- Progresiones: al tocar una casilla aparecen primero sus acordes parecidos de la tonalidad para probar el cambio.
+- Se quitó la vista "Terceras de la tonalidad", que quedó contenida en la ventana. Pruebas nuevas para la rueda de terceras (12 tonalidades), los acordes parecidos y la sugerencia en Progresiones.
+
 ## 0.2.5 — 29 dic 2026
 - Círculos → Progresiones (nuevo): se elige tonalidad (mayor o menor) y se arma una progresión en una grilla (cada fila es un compás, cada casilla un tiempo). Los acordes de la tonalidad aparecen como fichas coloreadas por función: reposo (verde), alejamiento (azul) y tensión (rojo). Tocar una ficha la hace sonar y la agrega al final con la duración elegida (1 tiempo, 2 tiempos o un compás); tocar una casilla permite cambiar el acorde, dejar que siga el anterior o abrirlo en Acordes.
 - 10 plantillas: Pop, Balada, Canon, Rock (I–♭VII–IV), Blues de 12, Jazz ii–V–I, Bolero, Cumbia, Cadencia andaluza y Metal (i–♭VI–♭VII).

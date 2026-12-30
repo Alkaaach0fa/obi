@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Progresiones en Círculos (plantillas, grilla de compases, colores por función, tocar y repetir), círculo de quintas que gira con la ventana de la tonalidad, e indicador del capotraste en Acordes y Escalas."
+          body: "OBI ${{ env.OBI_VER }} — Círculo de terceras que gira, con la ventana de la tonalidad coloreada por función, acordes parecidos y su explicación en la ampolleta. En Progresiones, cada casilla sugiere sus acordes parecidos."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

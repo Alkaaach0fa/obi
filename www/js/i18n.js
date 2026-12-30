@@ -770,12 +770,14 @@ window.OBI_I18N = (() => {
     "circles3": {
       "t": "Círculo de terceras",
       "b": [
-        "Cada paso es una tercera, mayor y menor de forma alternada; así se construyen los acordes.",
-        "Tres nodos seguidos forman una tríada; cuatro, un acorde con séptima."
+        "Los acordes van encadenados de tercera en tercera: los mayores afuera y los menores adentro. Cada uno comparte dos notas con los de al lado.",
+        "Para cambiar un acorde sin que la canción se desarme, usa uno de al lado: {n:C} por {m:A} (su relativo menor) o por {m:E}.",
+        "La ventana marca los acordes de la tonalidad que queda arriba, con los mismos colores que en Quintas."
       ],
       "a": [
-        "Si comienzas en el segundo nodo, obtienes la relativa menor con las mismas notas.",
-        "Más allá del cuarto nodo aparecen la 9.ª, la 11.ª y la 13.ª, las extensiones propias del jazz."
+        "Para armonizar una melodía: si la nota está en dos acordes vecinos, sirve cualquiera de los dos.",
+        "Dos vecinos juntos suman las notas de un acorde con séptima: {m:A} + {n:C} dan las cuatro notas de un menor con séptima.",
+        "En Progresiones, al tocar una casilla aparecen sus acordes parecidos para probar el cambio."
       ]
     },
     "scales": {
@@ -900,12 +902,14 @@ window.OBI_I18N = (() => {
     "circles3": {
       "t": "Circle of thirds",
       "b": [
-        "Each step is a third, alternating major and minor; that is how chords are built.",
-        "Three nodes in a row form a triad; four form a seventh chord."
+        "Chords are chained a third apart: majors outside, minors inside. Each one shares two notes with its neighbors.",
+        "To swap a chord without derailing the song, use a neighbor: {n:C} for {m:A} (its relative minor) or {m:E}.",
+        "The window marks the chords of the key at the top, in the same colors as Fifths."
       ],
       "a": [
-        "Start on the second node and you get the relative minor, with the same notes.",
-        "Beyond the fourth node come the 9th, 11th and 13th, the typical jazz extensions."
+        "To harmonize a melody: if the note is in two neighboring chords, either one works.",
+        "Two neighbors together add up to a seventh chord: {m:A} + {n:C} give the four notes of a minor seventh.",
+        "In Progressions, tapping a cell shows its similar chords so you can try the swap."
       ]
     },
     "scales": {
@@ -1106,6 +1110,13 @@ window.OBI_I18N = (() => {
     rotLeft: 'Rotate left', rotRight: 'Rotate right', wheelHint: 'Turn the circle (drag or use ↺ ↻): the window shows the chords of the key at the top.',
     tpl: { pop: 'Pop · I–V–vi–IV', ballad: 'Ballad · I–vi–IV–V', canon: 'Canon', rock: 'Rock · I–♭VII–IV', blues: '12-bar blues', jazz: 'Jazz · ii–V–I', bolero: 'Bolero', cumbia: 'Cumbia · i–iv–V', andaluza: 'Andalusian cadence', metal: 'Metal · i–♭VI–♭VII' },
   };
+  // 0.2.5.1: Terceras con rueda que gira y acordes parecidos
+  S.es.ter = { sub: 'Los 24 acordes mayores y menores, encadenados por terceras. Gira el círculo para elegir tonalidad y toca un acorde para ver sus acordes parecidos.',
+    hint: 'Gira el círculo (arrastra o usa ↺ ↻). Afuera van los mayores y adentro los menores; los de al lado comparten dos notas.',
+    similar: 'Acordes parecidos', sharesW: 'comparte {notes}', compare: 'Comparar', inKey: '{deg} en {key} · {fn}', outKey: 'Fuera de {key}', simHint: 'Acordes parecidos (comparten dos notas)' };
+  S.en.ter = { sub: 'All 24 major and minor triads, chained by thirds. Turn the circle to pick a key and tap a chord to see its similar chords.',
+    hint: 'Turn the circle (drag or use ↺ ↻). Majors sit outside and minors inside; neighbors share two notes.',
+    similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)' };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

@@ -924,3 +924,12 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .wheel-ctl { display: grid; grid-template-columns: auto 1fr auto; }
 .wheel-ctl .pg-legend { justify-content: center; }
 #pg-key { min-width: 7.5rem; }
+
+/* =================== OBI 0.2.5.1: Terceras que giran =================== */
+.tw .cseg text.cmaj { font-size: 17px; } .tw .cseg text.cmin { font-size: 12.5px; letter-spacing: -.02em; }
+.tw .cseg.pick path { stroke: var(--ink); stroke-width: 4; stroke-dasharray: none; }
+.tw .cseg.pick text { text-decoration: underline; }
+.tw .cseg.nb path { stroke: var(--acc); stroke-width: 3; stroke-dasharray: 5 3; }
+.tw .cseg.out.nb path, .tw .cseg.out.pick path { opacity: .85; }
+.fn-txt { font-weight: 800; } .fn-txt.fn-rest { color: color-mix(in srgb, var(--fn-rest) 75%, var(--ink)); } .fn-txt.fn-away { color: color-mix(in srgb, var(--fn-away) 75%, var(--ink)); } .fn-txt.fn-tense { color: color-mix(in srgb, var(--fn-tense) 75%, var(--ink)); }
+.ter-sim { flex-direction: column; align-items: center; } .ter-sim small { font-weight: 700; opacity: .85; }
