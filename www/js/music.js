@@ -117,15 +117,15 @@ window.OBI_MUSIC = (() => {
       ['pmin', 'Pentatónica menor', 'Minor pentatonic', [0, 3, 5, 7, 10], 'rock blues solo caja'],
       ['pmaj', 'Pentatónica mayor', 'Major pentatonic', [0, 2, 4, 7, 9], 'country gong'],
       ['egypt', 'Egipcia (suspendida)', 'Egyptian (suspended)', [0, 2, 5, 7, 10], 'shang suspended pentatonic'],
-      ['manGong', 'Man gong (blues mayor penta)', 'Man gong', [0, 3, 5, 8, 10], 'yu malkauns'],
-      ['ritusen', 'Ritusen (Yo)', 'Ritusen (Yo)', [0, 2, 5, 7, 9], 'yo japonesa zhi'],
+      ['manGong', 'Man gong (blues menor penta)', 'Man gong (blues minor pentatonic)', [0, 3, 5, 8, 10], 'yu malkauns blues menor penta minor blues pentatonic'],
+      ['ritusen', 'Ritusen (Yo)', 'Ritusen (Yo)', [0, 2, 5, 7, 9], 'yo japonesa zhi blues mayor penta major blues pentatonic'],
       ['domPent', 'Pentatónica dominante', 'Dominant pentatonic', [0, 2, 4, 7, 10], 'mixolidia penta'],
       ['m6Pent', 'Pentatónica menor 6', 'Minor 6 pentatonic', [0, 3, 5, 7, 9], 'dorica penta'],
       ['majb6Pent', 'Pentatónica mayor ♭6', 'Major ♭6 pentatonic', [0, 2, 4, 7, 8], ''],
       ['hirajoshi', 'Hirajoshi', 'Hirajoshi', [0, 2, 3, 7, 8], 'japonesa japanese'],
       ['insen', 'In sen', 'In sen', [0, 1, 5, 7, 10], 'japonesa japanese'],
       ['iwato', 'Iwato', 'Iwato', [0, 1, 5, 6, 10], 'japonesa japanese'],
-      ['kumoi', 'Kumoi', 'Kumoi', [0, 2, 3, 7, 9], 'japonesa japanese akebono shivranjani'],
+      ['kumoi', 'Kumoi', 'Kumoi', [0, 2, 3, 7, 9], 'japonesa japanese shivranjani'],
       ['pelog', 'Pentatónica frigia', 'Phrygian pentatonic', [0, 1, 3, 7, 8], 'pelog frigio phrygian penta'],
       ['chinese', 'China', 'Chinese', [0, 4, 6, 7, 11], 'lidia penta'],
       ['pminB5', 'Pentatónica menor ♭5', 'Minor ♭5 pentatonic', [0, 3, 5, 6, 10], 'locria penta locrian pentatonic b5'],
@@ -306,8 +306,39 @@ window.OBI_MUSIC = (() => {
       }
       return out;
     }
-    const flat = rootName.includes('b') || (!rootName.includes('#') && ['F'].includes(rootName));
-    return iv.map((v) => nameOf(r + v, flat));
+    // escalas de 5, 6, 8 o más notas: cada nota se escribe según su grado (♭3, 4, ♭5, ♯4…), no con ♯ o ♭ genéricos
+    const has = (x) => iv.includes(x);
+    const DEGS = { 0: 1, 1: 2, 2: 2, 3: 3, 4: 3, 5: 4, 7: 5, 9: 6, 10: 7, 11: 7 };
+    return iv.map((v) => {
+      const s = mod12(v);
+      let deg = DEGS[s];
+      if (s === 6) deg = has(4) && !has(5) ? 4 : 5; // ♯4 en contexto lidio (3 mayor sin 4 justa); si no, ♭5
+      if (s === 8) deg = has(4) && !has(7) && !has(9) ? 5 : 6; // ♯5 en tonos enteros (3 mayor, sin 5 ni 6); si no, ♭6
+      if (s === 10 && has(4) && has(8) && !has(7) && !has(9)) deg = 6; // tonos enteros: ♯6
+      return letterFor(rootName, deg, r + v) || nameOf(r + v, rootName.includes('b') || rootName === 'F');
+    });
+  }
+  // nombre de la nota que está `deg` letras sobre la tónica (1 = misma letra) y suena en la clase `p`; null si exige más de 𝄪/𝄫
+  function letterFor(rootName, deg, p) {
+    const L = LETTERS[(LETTERS.indexOf(rootName[0]) + deg - 1) % 7];
+    let d = mod12(p - LETTER_PC[L]); if (d > 6) d -= 12;
+    if (Math.abs(d) > 2) return null;
+    return L + (d > 0 ? '#'.repeat(d) : 'b'.repeat(-d));
+  }
+  /* Ortografía de acordes por grado: 3.ª y ♭3 con la letra de la 3.ª, ♭5/♯5 con la de la 5.ª, 𝄫7 en el °7, ♭9/♯9 con la
+     de la 2.ª, ♯11 con la de la 4.ª, ♭13 con la de la 6.ª. Se prueba la tónica con ♯ y con ♭ y gana la que use menos alteraciones. */
+  const CHORD_DEG = { 0: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5, 7: 5, 8: 5, 9: 6, 10: 7, 11: 7, 13: 2, 14: 2, 15: 2, 17: 4, 18: 4, 20: 6, 21: 6 };
+  function spellChord(rootPc, iv, type) {
+    const cands = [SHARP[mod12(rootPc)], FLAT[mod12(rootPc)]].filter((v, i, a) => a.indexOf(v) === i);
+    let best = null;
+    cands.forEach((c) => {
+      const names = iv.map((v) => letterFor(c, type === 'dim7' && v === 9 ? 7 : (CHORD_DEG[v] || 1), rootPc + v));
+      if (names.some((n) => !n)) return;
+      const tie = prefs.enh === 'flat' ? (c.includes('#') ? 0.1 : 0) : (c.includes('b') ? 0.1 : 0);
+      const score = names.reduce((a, n) => a + (n.length - 1) * (n.length > 2 ? 3 : 1), 0) + (c.length - 1) * 0.5 + tie;
+      if (!best || score < best.score) best = { root: c, names, score };
+    });
+    return best || { root: nameOf(rootPc), names: iv.map((v) => nameOf(rootPc + v)) };
   }
   // Elige la mejor forma de escribir la tónica (C# o Db) para una escala.
   function spellBest(rootPc, iv) {
@@ -316,7 +347,7 @@ window.OBI_MUSIC = (() => {
     cands.forEach((c) => {
       const sp = spell(c, iv);
       if (!sp) return;
-      const tie = prefs.enh === 'flat' ? (c.includes('#') ? 0.1 : 0) : prefs.enh === 'sharp' ? (c.includes('b') ? 0.1 : 0) : (c.includes('#') ? 0.1 : 0);
+      const tie = prefs.enh === 'flat' ? (c.includes('#') ? 0.1 : 0) : (c.includes('b') ? 0.1 : 0); // empate: ♯ salvo preferencia ♭ (igual que las tonalidades)
       const score = sp.reduce((a, n) => a + (n.length - 1) * (n.length > 2 ? 3 : 1), 0) + (c.length - 1) * 0.5 + tie;
       if (!best || score < best.score) best = { root: c, notes: sp, score };
     });
@@ -334,6 +365,7 @@ window.OBI_MUSIC = (() => {
     ['m', 'Menor', 'Minor', [0, 3, 7], 'tri'],
     ['dim', 'Disminuido', 'Diminished', [0, 3, 6], 'tri'],
     ['aug', 'Aumentado', 'Augmented', [0, 4, 8], 'tri'],
+    ['b5', 'Mayor ♭5', 'Major ♭5', [0, 4, 6], 'tri'],
     ['sus2', 'sus2', 'sus2', [0, 2, 7], 'tri'],
     ['sus4', 'sus4', 'sus4', [0, 5, 7], 'tri'],
     ['6', '6', '6', [0, 4, 7, 9], 'sev'],
@@ -369,7 +401,7 @@ window.OBI_MUSIC = (() => {
   ];
   const CHORD_GROUPS = [['tri', 'Tríadas y power chords', 'Triads & power chords'], ['sev', 'Cuatriadas (séptimas y sextas)', 'Sevenths & sixths'], ['ext', 'Extendidos (9, 11, 13)', 'Extended (9, 11, 13)'], ['alt', 'Alterados', 'Altered']];
   const DEG = { 0: 'R', 2: '2', 3: '♭3', 4: '3', 5: '4', 6: '♭5', 7: '5', 8: '♯5', 9: '6', 10: '♭7', 11: '7', 13: '♭9', 14: '9', 15: '♯9', 17: '11', 18: '♯11', 20: '♭13', 21: '13' };
-  const chordSymbol = (type) => (type === 'maj' ? '' : type === '69' ? '6/9' : type.replace(/(\d)s(?=\d)/g, '$1♯').replace(/(\d)b(?=\d)/g, '$1♭').replace('mMaj7', 'm(maj7)').replace('madd9', 'm(add9)'));
+  const chordSymbol = (type) => (type === 'maj' ? '' : type === 'b5' ? '(♭5)' : type === '69' ? '6/9' : type.replace(/(\d)s(?=\d)/g, '$1♯').replace(/(\d)b(?=\d)/g, '$1♭').replace('mMaj7', 'm(maj7)').replace('madd9', 'm(add9)'));
   const chordDegree = (v, typeId) => (typeId === 'dim7' && v === 9 ? '𝄫7' : (typeId === '6' || typeId === 'm6' || typeId === '69') && v === 9 ? '6' : DEG[v] || String(v));
 
   /* ---------- Mástil (SVG) ---------- */
@@ -486,7 +518,7 @@ window.OBI_MUSIC = (() => {
       // capas: nota objetivo = anillo doble; nota a evitar = borde discontinuo con cruz
       if (m.tgt) shape = `<circle cx="${x}" cy="${y}" r="${r + 4.5}" class="mk-tgt"/>` + shape;
       if (m.avoid) shape += `<circle cx="${x}" cy="${y}" r="${r + 3}" class="mk-avoid"/><path d="M${x + r * 0.55} ${y - r - 3}l6 6m0 -6l-6 6" class="mk-avoid-x"/>`;
-      g += `<g class="mk k-${m.kind || 'note'}${dim ? ' dim' : ''}${m.tgt ? ' tgt' : ''}${m.avoid ? ' avoid' : ''}" data-s="${m.s}" data-f="${m.f}" id="${id}-${m.s}-${m.f}">${shape}${lbl ? `<text x="${x}" y="${y + fs * 0.36}" style="font-size:${fs}px">${lbl}</text>` : ''}</g>`;
+      g += `<g class="mk k-${m.kind || 'note'}${dim ? ' dim' : ''}${m.tgt ? ' tgt' : ''}${m.avoid ? ' avoid' : ''}${m.cls ? ` ${m.cls}` : ''}" data-s="${m.s}" data-f="${m.f}" id="${id}-${m.s}-${m.f}">${shape}${lbl ? `<text x="${x}" y="${y + fs * 0.36}" style="font-size:${fs}px">${lbl}</text>` : ''}</g>`;
     });
     if (opts.tappable) {
       for (let s = 1; s <= N; s++) {
@@ -631,8 +663,10 @@ window.OBI_MUSIC = (() => {
     [num - 1, num + 1].forEach((n) => { if (n < 1) return; const q = ivQuality(n, semi); if (q) out.push({ num: n, q }); });
     return out;
   }
-  // acordes reconocibles por el detector (alcance acotado a propósito)
-  const ID_TYPES = ['maj', 'm', 'dim', 'aug', 'sus2', 'sus4', '6', 'm6', '7', 'maj7', 'm7', 'm7b5', 'dim7'];
+  // acordes reconocibles por el detector: tríadas y cuatriadas primero (ganan los empates); desde 0.2.6.2 también los de
+  // 5 y 6 notas (novenas, oncenas, trecenas y alterados), que solo se reconocen completos (el detector admite hasta 6 notas)
+  const ID_TYPES = ['maj', 'm', 'dim', 'aug', 'sus2', 'sus4', '6', 'm6', '7', 'maj7', 'm7', 'm7b5', 'dim7',
+    'b5', 'mMaj7', '7sus4', 'add9', 'madd9', '7b5', '7s5', '69', '9', 'maj9', 'm9', '9sus4', '7b9', '7s9', '7s11', '7s9s5', 'add11', '11', 'm11', '13', 'maj13', 'm13', '13b9'];
   // pcs: clases de altura (sin octavas); bassPc: la nota más grave (o null). Devuelve candidatos ordenados.
   function identifyChord(pcs, bassPc = null) {
     const set = [...new Set(pcs.map(mod12))].sort((a, b) => a - b);
@@ -645,7 +679,7 @@ window.OBI_MUSIC = (() => {
         const cp = [...new Set(iv.map((v) => mod12(r + v)))];
         let kind = null;
         if (cp.length === set.length && cp.every((p) => set.includes(p))) kind = 'exact';
-        else if (iv.length === 4 && iv.includes(7) && set.length === 3 && set.every((p) => cp.includes(p)) && !set.includes(mod12(r + 7))) kind = 'no5';
+        else if (ti < 13 && iv.length === 4 && iv.includes(7) && set.length === 3 && set.every((p) => cp.includes(p)) && !set.includes(mod12(r + 7))) kind = 'no5';
         if (!kind) continue;
         const bass = bassPc == null ? r : mod12(bassPc);
         const tones = iv.map((v) => mod12(r + v));
@@ -664,6 +698,6 @@ window.OBI_MUSIC = (() => {
     setNotation, get notation() { return notation; }, setA4, get a4() { return a4; }, show, pc, nameOf, freq, midiName, mod12, parseNote,
     setPrefs, get prefs() { return { ...prefs }; }, keyRoot, keyAlt, chordName, minorName,
     ivQuality, ivText, intervalBetween, ivEnharmonics, identifyChord, ID_TYPES,
-    tuningById, scaleName, groupName, formula, spell, spellBest, chordDegree, chordSymbol, fretboard, chordDiagram, triad,
+    tuningById, scaleName, groupName, formula, spell, spellBest, spellChord, letterFor, chordDegree, chordSymbol, fretboard, chordDiagram, triad,
   };
 })();

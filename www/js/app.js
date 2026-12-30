@@ -1,4 +1,4 @@
-/* OBI 0.2.6.1 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.7 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.6.1';
+  const VERSION = '0.2.7';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,7 +25,7 @@
     enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
     theme: 'amp', wood: 'rosewood', textScale: 1, calm: false, frets: 15, inst: 'guitar', tuningId: 'std6', custom: null, favTunings: [],
     lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', tunerSens: false, capo: 0, capoView: 'shape', show: { numbers: true, inlays: true, names: true, styles: true, use: true, stopBtn: true }, hiddenTabs: [], realSound: true, realGuitar: 'nylon',
-    scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false },
+    scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false, join: false, route: 'updown' },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
     circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain', rot: 0 },
@@ -109,6 +109,9 @@
     if (sh.inlays === false) r.inlays = false;
     return r;
   };
+  // 0.2.6.2: nombre de acorde con la fundamental bien escrita para su tipo (Re♭ mayor, Do♯ menor, Sol♭7…)
+  const chordRootName = (pc, type) => { const ct = M.CHORD_TYPES.find((x) => x[0] === type); return ct ? M.spellChord(pc, ct[3], type).root : M.nameOf(pc); };
+  const chordLabel = (pc, type) => M.chordName(chordRootName(pc, type), type);
   const tn = (m) => M.show(M.nameOf(m, flatTuning() ? true : undefined));
   // línea de cejilla bajo el nombre (Escalas, Acordes): en "formas" dice cómo suena; en "sonido real", qué forma se digita
   const capoLine = (pc, nameOf) => {
@@ -551,7 +554,7 @@
           : `<p class="muted">${t('favEmptySc')}</p><button class="btn primary" data-pick>${t('favPickSc')}</button>`;
       } else {
         const groups = [];
-        L0.forEach((f, i) => { const name = `${M.chordName(M.nameOf(f.root), f.type)}${f.bass !== 'root' && typeof f.bass === 'number' ? `/${M.show(M.nameOf(f.bass))}` : ''}`; let g = groups.find((x) => x.name === name); if (!g) groups.push(g = { name, items: [] }); g.items.push({ f, i }); });
+        L0.forEach((f, i) => { const name = `${chordLabel(f.root, f.type)}${f.bass !== 'root' && typeof f.bass === 'number' ? `/${M.show(M.nameOf(f.bass))}` : ''}`; let g = groups.find((x) => x.name === name); if (!g) groups.push(g = { name, items: [] }); g.items.push({ f, i }); });
         body = L0.length ? groups.map((g) => `<h3 class="lbl">${esc(g.name)}</h3><ul class="fav-list">${g.items.map(({ f, i }) => `<li><button class="fav-item" data-open="${i}"><b>${f.frets ? esc(f.frets.slice().reverse().map((x) => (x < 0 ? 'x' : x)).join('-')) : esc(t('favChordOnly'))}</b>${f.frets && f.tun !== tuningKey() ? `<small>⚠ ${esc(t('favOtherTag'))}</small>` : f.bass && String(f.bass).startsWith('i') ? `<small>${esc(['', t('ui.n1AInversion'), t('ui.n2AInversion'), t('ui.n3AInversion')][+String(f.bass).slice(1)] || '')}</small>` : ''}</button>${moveBtns(i, L0.length)}${starBtn(true, `data-del="${i}"`)}</li>`).join('')}</ul>`).join('')
           : `<p class="muted">${t('favEmptyCh')}</p><button class="btn primary" data-pick>${t('favPickCh')}</button>`;
       }
@@ -753,6 +756,8 @@
         <label class="field"><span>${t('system')}</span><select id="sc-sys"><option value="all">${t('allNeck')}</option><option value="zones">${t('sysZones')}</option><option value="caged">CAGED</option><option value="3nps">${t('sys3nps')}</option></select></label>
         <label class="field"><span>${t('position')}</span><select id="sc-pos"></select></label>
         <p class="muted small" id="sc-sysmsg" role="status"></p>
+        <label class="field check switch"><input type="checkbox" role="switch" id="sc-join" ${sc0.join ? 'checked' : ''}><span>${t('join.toggle')}</span></label>
+        <div id="sc-route-box"><h3 class="lbl">${t('join.route')}</h3><div id="sc-route">${seg([['updown', t('join.updown')], ['diag', t('join.diag')]], sc0.route || 'updown', t('join.route'))}</div><p class="muted small" id="sc-route-hint"></p></div>
         <label class="field"><span>${t('overChord')}</span><select id="sc-over"></select></label>
         ${fretSelect('sc-frets')}`)}
       ${sheetSrc('play', t('ui.reproducir'), `
@@ -782,7 +787,7 @@
     };
     const fillOver = (sc, sp) => {
       const sel = $('#sc-over');
-      const chords = TH.diatonicChords(sc.iv);
+      const chords = sc.id === 'bluesMin9' ? [] : TH.diatonicChords(sc.iv);
       sel.innerHTML = `<option value="none">${t('overNone')}</option>${chords.map((c) => `<option value="${c.d}">${c.rom} · ${esc(M.show(sp.notes[c.d]))}${esc(c.sym.replace('maj7', 'maj7').replace('°7', '°7'))}</option>`).join('')}`;
       sel.disabled = !chords.length;
       sel.value = chords.length && sc0.over !== 'none' && chords[+sc0.over] ? String(sc0.over) : 'none';
@@ -796,18 +801,31 @@
       msg.textContent = sc0.sys === 'caged' && !positions ? (isBass() ? t('cagedBass') : t('cagedNeedsStd')) : sc0.sys === '3nps' ? t('npsHint') : sc0.sys === 'caged' ? t('cagedHint') : '';
       fillPos(positions);
       const pos = positions && sc0.pos >= 0 ? positions[sc0.pos] : null;
+      // 0.2.7: unir posiciones. Se muestran dos posiciones contiguas (la elegida y la siguiente; la última se une con la
+      // anterior). Las notas que comparten son el "puente": ahí se cambia de una a otra sin saltos.
+      const canJoin = !!(pos && positions.length > 1);
+      const pair = canJoin && sc0.join ? (sc0.pos < positions.length - 1 ? [sc0.pos, sc0.pos + 1] : [sc0.pos - 1, sc0.pos]) : null;
+      const joinA = pair ? positions[pair[0]] : null; const joinB = pair ? positions[pair[1]] : null;
+      $('#sc-join').disabled = !canJoin; $('#sc-join').checked = !!sc0.join && canJoin;
+      $('#sc-route-box').hidden = !pair;
+      // nombre de cada posición: la forma en CAGED (Forma E), el número en las demás (Posición 2)
+      const pName = (i) => (positions[i].shape ? t('join.shapeN', { s: positions[i].shape }) : t('join.posN', { n: i + 1 }));
+      if (pair) $('#sc-route-hint').textContent = t(sc0.route === 'diag' ? 'join.diagHint' : 'join.updownHint', { a: pName(pair[0]), b: pName(pair[1]) });
       const chords = fillOver(sc, sp);
       const over = sc0.over !== 'none' && chords[+sc0.over] ? chords[+sc0.over] : null;
       const ta = over ? TH.targetAvoid(sc0.root, sc.iv, over) : null;
-      if (pos) { const keys = new Set(pos.cells.map((c) => `${c.s}-${c.f}`)); marks.forEach((m) => { m.dim = !keys.has(`${m.s}-${m.f}`); }); }
+      if (pair) {
+        const ka = new Set(joinA.cells.map((c) => `${c.s}-${c.f}`)); const kb = new Set(joinB.cells.map((c) => `${c.s}-${c.f}`));
+        marks.forEach((m) => { const k = `${m.s}-${m.f}`; const a = ka.has(k); const b = kb.has(k); m.dim = !a && !b; m.cls = a && b ? 'jab' : a ? 'ja' : b ? 'jb' : ''; });
+      } else if (pos) { const keys = new Set(pos.cells.map((c) => `${c.s}-${c.f}`)); marks.forEach((m) => { m.dim = !keys.has(`${m.s}-${m.f}`); }); }
       if (ta) marks.forEach((m) => { m.tgt = ta.tgt.includes(m.pc); m.avoid = ta.avoid.includes(m.pc); });
-      current = { sc, marks, sp, pos };
+      current = { sc, marks, sp, pos, joinA, joinB };
       const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
       const use = TH.scaleUse(sc, S.lang);
       $('#sc-pk-name').textContent = name;
       $('#sc-pk-notes').textContent = sp.notes.map((n) => M.show(n)).join(' · ');
       $('#sc-info').innerHTML = `<h2 class="with-star"><span>${esc(name)}</span>${starBtn(favHasSc(sc0.root, sc0.id), 'id="sc-star"')}</h2><p class="muted">${esc(M.groupName(sc.group, S.lang))} · ${sc.iv.length} ${S.lang === 'en' ? 'notes' : 'notas'}</p>
-        ${capoLine(M.pc(sp.root), (pc) => `${M.show(M.nameOf(pc))} ${M.scaleName(sc, S.lang)}`)}
+        ${capoLine(M.pc(sp.root), (pc) => `${M.show(M.spellBest(pc, sc.iv).root)} ${M.scaleName(sc, S.lang)}`)}
         ${sc.styles.length && S.show.styles !== false ? `<div class="sty-tags" aria-label="${t('ui2.styles')}">${sc.styles.map((k) => `<button class="sty-tag" data-sty-open="${k}" aria-label="${esc(`${t('ui2.searchStyle')}: ${M.styleName(k, S.lang)}`)}">${esc(M.styleName(k, S.lang))}</button>`).join('')}</div>` : ''}
         <ul class="notes-line" aria-label="${t('notes')}">${sc.iv.map((v, k) => `<li class="note-pill ${v === 0 ? 'is-root' : ''}"><b>${esc(M.show(sp.notes[k]))}</b><small>${M.INTERVALS[v]}</small></li>`).join('')}</ul>
         <p class="small">${t('formula')}: <b>${M.formula(sc.iv, S.lang)}</b></p>
@@ -820,15 +838,15 @@
       $('#sc-hf').onclick = () => { closeSheet(); harmonicField(sc0.root, sc, sp); };
       const pg = $('#sc-pager');
       pg.hidden = !positions || !positions.length;
-      if (!pg.hidden) $('#pg-lbl').textContent = pos ? pos.label : t('allPositions');
+      if (!pg.hidden) $('#pg-lbl').textContent = pair ? `${pName(pair[0])} → ${pName(pair[1])}` : pos ? pos.label : t('allPositions');
       if (!det.on) {
         const fb = board(marks, { what: name });
         $('#sc-board').innerHTML = fb.svg;
         $('#sc-board').dataset.tapmode = '';
         bindBoardTaps($('#sc-board'));
-        if (pos) scrollToFret($('#sc-board'), pos.a);
+        if (pos) scrollToFret($('#sc-board'), pair ? Math.min(joinA.a, joinB.a) : pos.a);
       }
-      $('#sc-legend').innerHTML = ta ? `<span class="lg-tgt">◎ ${t('legendTarget', { chord: esc(`${M.show(sp.notes[over.d])}${over.sym}`) })}</span> · <span class="lg-avoid">⊘ ${t('legendAvoid')}</span>` : '';
+      $('#sc-legend').innerHTML = pair ? `<span class="lg-ja">● ${esc(pName(pair[0]))}</span> · <span class="lg-jb">● ${esc(pName(pair[1]))}</span> · <span class="lg-jab">◎ ${t('join.bridge')}</span>` : ta ? `<span class="lg-tgt">◎ ${t('legendTarget', { chord: esc(`${M.show(sp.notes[over.d])}${over.sym}`) })}</span> · <span class="lg-avoid">⊘ ${t('legendAvoid')}</span>` : '';
       $('#sc-list').innerHTML = positionsList(pos ? marks.filter((m) => !m.dim) : marks);
       $('#sc-share').onclick = () => SH.shareCard({ title: name, lines: [sp.notes.map((n) => M.show(n)).join(' · '), `${t('formula')}: ${M.formula(sc.iv, S.lang)}`, `${t('tuning')}: ${tuningText()}${pos ? ` · ${pos.label}` : ''}`], svg: $('#sc-board svg'), file: `OBI ${name}`, t });
       $('#sc-copy').onclick = () => SH.copyText(`${name}\n${t('notes')}: ${sp.notes.map((n) => M.show(n)).join(' ')}\n${t('degrees')}: ${sc.iv.map((v) => M.INTERVALS[v]).join(' ')}\n${t('formula')}: ${M.formula(sc.iv, S.lang)}\n${t('tuning')}: ${tuningText()}${pos ? `\n${t('position')}: ${pos.label}` : ''}${use ? `\n${use}` : ''}\n— OBI`, t);
@@ -844,6 +862,8 @@
     $('#pg-next').onclick = () => stepPos(1);
     $('#sc-sys').onchange = (e) => { sc0.sys = e.target.value; sc0.pos = e.target.value === 'all' ? -1 : 0; stopPlay(); draw(); };
     $('#sc-pos').onchange = (e) => { sc0.pos = +e.target.value; stopPlay(); draw(); };
+    $('#sc-join').onchange = (e) => { sc0.join = e.target.checked; stopPlay(); draw(); live(sc0.join ? $('#pg-lbl').textContent : t('join.off')); };
+    bindRadios($('#sc-route'), '[data-v]', (b) => { sc0.route = b.dataset.v; $$('#sc-route [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); stopPlay(); draw(); });
     $('#sc-over').onchange = (e) => { sc0.over = e.target.value; draw(); };
     $('#sc-dir').onchange = (e) => { sc0.dir = e.target.value; save(); };
     $('#sc-frets').onchange = (e) => { S.frets = +e.target.value; save(); stopPlay(); draw(); };
@@ -876,7 +896,7 @@
         const chordTones = (c) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct ? new Set(ct[3].map((v) => M.mod12(c.root + v))).size : pcs.length; };
         html += `<div class="det-head"><h3>${t('detScales')}</h3>${seg([['common', t('ui.masComunes')], ['all', t('ui.todas')]], all ? 'all' : 'common', t('ui.filtroDeEscalas'))}</div>
           <div class="res-chips">${scs.map((r, i) => { const sc = M.SCALES[r.id]; return `<button class="chip res" data-sc="${i}" aria-label="${esc(`${M.show(M.spellBest(r.root, sc.iv).root)} ${M.scaleName(sc, S.lang)}: ${sc.iv.length} ${t('ui.notas')}, ${pcs.length}/${pcs.length} ${t('ui.coinciden')}`)}">${r.common ? '<span class="star" aria-hidden="true">★</span> ' : ''}${esc(M.show(M.spellBest(r.root, sc.iv).root))} ${esc(M.scaleName(sc, S.lang))}<small>${sc.iv.length} ${t('ui.notas')} · ${pcs.length}/${pcs.length} ✓${r.exact ? ` · ${t('ui.exacta')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>
-          <h3>${t('detChords')}</h3><div class="res-chips">${chs.map((c, i) => { const n = chordTones(c); const hit = pcs.filter((p) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct && ct[3].some((v) => M.mod12(c.root + v) === p); }).length; return `<button class="chip res" data-ch="${i}">${esc(M.chordName(M.nameOf(c.root), c.type))}<small>${n} ${t('ui.notas')} · ${hit}/${pcs.length} ✓${c.kind === 'exact' ? ` · ${t('ui.exacto')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
+          <h3>${t('detChords')}</h3><div class="res-chips">${chs.map((c, i) => { const n = chordTones(c); const hit = pcs.filter((p) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct && ct[3].some((v) => M.mod12(c.root + v) === p); }).length; return `<button class="chip res" data-ch="${i}">${esc(chordLabel(c.root, c.type))}<small>${n} ${t('ui.notas')} · ${hit}/${pcs.length} ✓${c.kind === 'exact' ? ` · ${t('ui.exacto')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
         detBox.innerHTML = html;
         bindRadios($('.det-head', detBox), '[data-v]', (b) => { S.scale.detAll = b.dataset.v === 'all'; save(); drawDet(); $(`.det-head [data-v="${b.dataset.v}"]`, detBox).focus(); });
         // al tocar una tarjeta se sale del detector y se carga la escala / el acorde en el mástil
@@ -943,9 +963,24 @@
     let bpm = S.metro.bpm;
     const playBtn = $('#sc-play');
     function stopPlay() { A.Seq.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.classList.remove('on'); playBtn.firstElementChild.textContent = '▶'; $$('#sc-board .mk.on').forEach((m) => m.classList.remove('on')); Wake.update(); }
+    // recorrido de dos posiciones unidas: "Subir en una y bajar en la otra" o "Diagonal" (sube cambiando de posición en el puente)
+    function joinPath() {
+      const { joinA: A1, joinB: B1 } = current;
+      const uniq = (cells) => { const seen = new Set(); return cells.slice().sort((x, y) => x.m - y.m).filter((c) => (seen.has(c.m) ? false : seen.add(c.m))); };
+      const ua = uniq(A1.cells); const ub = uniq(B1.cells);
+      if (sc0.route !== 'diag') return [...ua, ...ub.slice().reverse()];
+      // diagonal: del grave de la primera al agudo de la segunda; cambia de posición en la nota puente del medio
+      const shared = ua.filter((c) => ub.some((d) => d.m === c.m)).map((c) => c.m);
+      const pivot = shared.length ? shared[Math.floor(shared.length / 2)] : Infinity;
+      const lo = Math.min(ua[0].m, ub[0].m); const hi = Math.max(ua[ua.length - 1].m, ub[ub.length - 1].m);
+      const up = [];
+      for (let m = lo; m <= hi; m++) { const a = ua.find((c) => c.m === m); const b = ub.find((c) => c.m === m); const pick = m < pivot ? (a || b) : (b || a); if (pick) up.push(pick); }
+      return [...up, ...up.slice(0, -1).reverse()];
+    }
     function scalePath() {
       const { sc, pos } = current;
       const tun = tuning();
+      if (current.joinA && sc0.dir !== 'arp') return joinPath();
       let notes;
       if (pos) {
         const seen = new Set(); notes = [];
@@ -1060,7 +1095,7 @@
 
   function harmonicField(rootPc, sc, sp) {
     const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
-    const chords = TH.diatonicChords(sc.iv);
+    const chords = sc.id === 'bluesMin9' ? [] : TH.diatonicChords(sc.iv); // la blues con 9.ª no es diatónica (♭5 y 5)
     const m = modal(`<h2 class="sheet-title">${t('ui.campoArmonico')}</h2><p class="muted small">${esc(name)} · ${esc(tuningName())}</p><div class="hf-seg"></div><div class="hf-list" role="list"></div>`, { label: t('ui.campoArmonico'), cls: 'sheet' });
     const list = m.el.querySelector('.hf-list');
     if (!chords.length) {
@@ -1079,10 +1114,12 @@
         const type = chordTypeFor(tones);
         const names = tones.map((_, k) => M.show(sp.notes[(c.d + 2 * k) % 7]));
         // un solo cifrado para tríadas y tétradas (el mismo de la pantalla Acordes)
-        const sym = M.chordSymbol(type || ({ 'maj7♯5': 'maj7s5', '°7': 'dim7' }[c.sym] || 'maj'));
-        const romBase = c.rom.replace(/[°+]/g, '');
-        const rom = tet ? `${romBase} ${sym}` : (sym ? `${romBase} ${sym}` : romBase);
-        return { c, tones, pcRoot, type, names, title: M.chordName(sp.notes[c.d], type || 'maj'), rom };
+        const sym = type ? M.chordSymbol(type) : (tet ? c.sym : c.triSym);
+        const romBase = c.rom.replace(/°\(𝄫3\)|\(♭5\)|[°+?]/g, '');
+        const rom = sym ? `${romBase} ${sym}` : romBase;
+        // sin cifrado común (p. ej. 3.ª disminuida y 5.ª disminuida): se muestran sus notas y no se abre en Acordes
+        const title = type ? M.chordName(sp.notes[c.d], type) : `${M.show(sp.notes[c.d])}${sym || ''}${c.named ? '' : ` (${t('ui2.noCommonName')})`}`;
+        return { c, tones, pcRoot, type, names, title, rom };
       });
       list.innerHTML = items.map((it, i) => `<div class="hf-item" role="listitem">
           <b class="hf-rom" aria-label="${t('ui.grado')} ${esc(it.rom)}">${esc(it.rom)}</b>
@@ -1109,17 +1146,9 @@
   /* =========================== Acordes =========================== */
   const VOICING_CATS = [['all', 'vcAll'], ['open', 'vcOpen'], ['barre', 'vcBarre'], ['triad', 'vcTriad'], ['drop2', 'vcDrop2'], ['drop3', 'vcDrop3'], ['hendrix', 'vcHendrix']];
   // Nombres bien escritos de las notas del acorde
-  function chordSpelling(rootPc, iv) {
-    const minorish = iv.includes(3) && !iv.includes(4);
-    const sp = M.spellBest(rootPc, minorish ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 10]);
-    const flat = sp.root.includes('b') || sp.root === 'F';
-    const names = iv.map((v) => {
-      const p = M.mod12(rootPc + v);
-      const deg = { 0: 0, 2: 1, 14: 1, 13: 1, 15: 1, 3: 2, 4: 2, 5: 3, 17: 3, 18: 3, 6: 4, 7: 4, 8: 4, 9: 5, 21: 5, 20: 5, 10: 6, 11: 6 }[v];
-      const cand = sp.notes[deg];
-      return cand && M.pc(cand) === p ? cand : M.nameOf(p, flat);
-    });
-    return { root: sp.root, names, flat };
+  function chordSpelling(rootPc, iv, type = S.chord.type) {
+    const sp = M.spellChord(rootPc, iv, type);
+    return { root: sp.root, names: sp.names, flat: sp.root.includes('b') || sp.root === 'F' };
   }
 
   /* ---------- Acordes: Consulta | Detector ---------- */
@@ -1180,7 +1209,7 @@
         if (D.picks.length) scrollToFret($('.board-scroll', box), Math.min(...D.picks.map((p) => p.f)));
       }
     };
-    const label = (r) => `${M.chordName(nm(r.root), r.type)}${D.bass && r.inv !== 0 ? `/${M.show(nm(r.bassPc))}` : ''}`;
+    const label = (r) => `${chordLabel(r.root, r.type)}${D.bass && r.inv !== 0 ? `/${M.show(nm(r.bassPc))}` : ''}`;
     const drawRes = () => {
       const res = $('#cd-res'); const ms = midis();
       const pcs = [...new Set(ms.map(M.mod12))];
@@ -1193,7 +1222,7 @@
         const near = TH.detectChords(pcs).filter((c) => M.ID_TYPES.includes(c.type)).slice(0, 2);
         res.innerHTML = `<h2>${t('ui.sinCoincidenciaExacta')}</h2><p class="small">${notes}</p>
           <p class="muted small">${t('ui.noEsUnaTriadaNi')}</p>
-          ${near.length ? `<p class="small">${t('ui.loMasCercano')}: <b>${near.map((c) => esc(M.chordName(nm(c.root), c.type))).join(' · ')}</b></p>` : ''}`;
+          ${near.length ? `<p class="small">${t('ui.loMasCercano')}: <b>${near.map((c) => esc(chordLabel(c.root, c.type))).join(' · ')}</b></p>` : ''}`;
         return;
       }
       const top = list[0]; const alts = list.slice(1, 3);
@@ -1297,7 +1326,7 @@
     const draw = () => {
       const ty = curType();
       const iv = ty[3];
-      const { root: rootName, names, flat } = chordSpelling(c0.root, iv);
+      const { root: rootName, names, flat } = chordSpelling(c0.root, iv, c0.type);
       fillBass(iv, names);
       const bassPc = bassPcOf(iv);
       const pcs = iv.map((v) => M.mod12(c0.root + v));
@@ -1319,7 +1348,7 @@
       const use = TH.chordUse(c0.type, S.lang);
       $('#ch-pk-name').textContent = `${title} · ${S.lang === 'en' ? ty[2] : ty[1]}`;
       $('#ch-pk-notes').textContent = names.map((n) => M.show(n)).join(' · ');
-      $('#ch-info').innerHTML = `<h2>${esc(title)} <small class="muted">${esc(S.lang === 'en' ? ty[2] : ty[1])}</small></h2>${capoLine(c0.root, (pc) => M.chordName(M.nameOf(pc), c0.type))}
+      $('#ch-info').innerHTML = `<h2>${esc(title)} <small class="muted">${esc(S.lang === 'en' ? ty[2] : ty[1])}</small></h2>${capoLine(c0.root, (pc) => chordLabel(pc, c0.type))}
         <ul class="notes-line">${iv.map((v, k) => `<li class="note-pill ${v === 0 ? 'is-root' : ''}"><b>${esc(M.show(names[k]))}</b><small>${M.chordDegree(v, c0.type)}</small></li>`).join('')}${bassName && !pcs.includes(bassPc) ? `<li class="note-pill"><b>${esc(bassName)}</b><small>${t('bassNote')}</small></li>` : ''}</ul>
         ${use ? `<details class="use-d"><summary>💡 ${t('ui.dondeSeUsa')}</summary><p class="use small"><span>${esc(use)}</span></p></details>` : ''}`;
       // voicings
@@ -1343,7 +1372,7 @@
           const roots = v.frets.map((f, j) => (f >= 0 && M.mod12(tun[j] + f) === M.mod12(c0.root) ? j + 1 : 0)).filter(Boolean);
           const desc = v.frets.slice().reverse().map((f) => (f < 0 ? 'x' : f)).join('-');
           const INV = [t('ui.fundamental'), t('ui.n1AInv'), t('ui.n2AInv'), t('ui.n3AInv')];
-          const invTxt = v.inv >= 0 ? INV[v.inv] : `/${M.show(M.nameOf(v.bassPc))}`;
+          const invTxt = v.inv >= 0 ? INV[v.inv] : `/${M.show(M.nameOf(v.bassPc, flat))}`;
           const extra = `${invTxt}${v.barre ? ` · ${t('ui.cejilla')} ${v.barre.fret}` : ''}`;
           // 2.4.1: solo se dibujan de inmediato los primeros diagramas; el resto al acercarse al deslizar
           const dia = i < VC_EAGER ? M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre, capo: capoN(), capoLbl: t('capo.diag', { n: capoN() }) }) : '<span class="cd-ph" aria-hidden="true"></span>';
@@ -1480,8 +1509,10 @@
     const winLbls = '';
     // empates enarmónicos (Fa♯/Sol♭, Re♯m/Mi♭m): en tonalidades con bemoles se escriben con bemoles y viceversa
     const ctxName = (pc, minor) => { const base = M.keyRoot(pc, minor); const alt = M.keyAlt(pc, minor); if (!alt) return base; if (sig < 0 && base.includes('#')) return alt; if (sig > 0 && base.includes('b')) return alt; return base; };
-    const keyName = (i) => M.show(ctxName(keyPc(i), false));
-    const minLbl = (i) => M.minorName(ctxName((keyPc(i) + 9) % 12, true));
+    // dentro de la ventana, cada acorde se escribe con la letra de su grado en la tonalidad (en Fa♯ mayor el V es Do♯, no Re♭)
+    const inWin = (i, minor) => { const rel = (i - k + 12) % 12; if (!minor) return rel === 0 ? notes7[0] : rel === 11 ? notes7[3] : rel === 1 ? notes7[4] : null; return rel === 0 ? notes7[5] : rel === 11 ? notes7[1] : rel === 1 ? notes7[2] : null; };
+    const keyName = (i) => M.show(inWin(i, false) || ctxName(keyPc(i), false));
+    const minLbl = (i) => M.minorName(inWin(i, true) || ctxName((keyPc(i) + 9) % 12, true));
     const altOf = (i, minor) => { const a = M.keyAlt(minor ? (keyPc(i) + 9) % 12 : keyPc(i), minor); return a ? (minor ? M.minorName(a) : M.show(a)) : null; };
     box.innerHTML = `<p class="muted">${t('fifthsSub')}</p>
       <div class="circle-wrap"><svg viewBox="0 0 360 360" class="circle wheel-svg" role="group" aria-label="${t('fifths')}">
@@ -1552,41 +1583,59 @@
       });
     });
   }
-  // 0.2.5.1: Terceras con el mismo lenguaje que Quintas. Afuera van los 12 mayores (en orden de quintas) y adentro,
-  // corridos media casilla, los 12 menores: la cadena zigzaguea Do → Mim → Sol → Sim… y cada acorde comparte dos notas
-  // con los de al lado. El círculo gira; la ventana escalonada encierra los 6 acordes de la tonalidad (IV · I · V afuera,
-  // ii · vi · iii adentro) coloreados por función. Tocar un acorde lo hace sonar y marca sus dos acordes parecidos.
+  /* 0.2.6.2: Terceras como cadena de acordes (no como mapa de tonalidades, que es Quintas).
+     Un solo anillo de 24 casillas que alterna mayor y menor: Do · Mim · Sol · Sim · Re… cada acorde queda pegado a sus dos
+     acordes parecidos (comparten dos notas). Los 7 acordes de la tonalidad forman un arco continuo coloreado por función
+     (ii · IV · vi · I · iii · V · vii°), con el vii° en su lugar de la cadena. Arriba hay una lupa fija: el acorde elegido
+     al centro y sus dos vecinos. Tocar un acorde lo hace sonar y gira el anillo para dejarlo en la lupa; el centro muestra
+     el acorde, no la tonalidad. ↺ ↻ cambian de tonalidad. */
   function thirdsView(box) {
     const c = S.circle;
     const k = c.key;
     TIP_LIVE.circles3 = () => circLive(k);
     const sig = keySig(k);
+    const notes7 = majorNotes(k);
     const FNL = { rest: t('prog.fnRest'), away: t('prog.fnAway'), tense: t('prog.fnTense') };
     const ctxName = (pc, minor) => { const base = M.keyRoot(pc, minor); const alt = M.keyAlt(pc, minor); if (!alt) return base; if (sig < 0 && base.includes('#')) return alt; if (sig > 0 && base.includes('b')) return alt; return base; };
-    // índice de la cadena: 2j = mayor j (orden de quintas), 2j+1 = menor que está entre el mayor j y el j+1 (una 3.ª mayor arriba)
-    const chordAt = (s) => { const j = Math.floor(s / 2); const minor = s % 2 === 1; const pc = minor ? (keyPc(j) + 4) % 12 : keyPc(j); const nm = ctxName(pc, minor); const tri = M.triad(minor ? nm[0].toLowerCase() + nm.slice(1) : nm); return { s, j, minor, pc, nm, label: minor ? M.minorName(nm) : M.show(nm), tri }; };
-    const fnOf = (s) => { const { j, minor } = chordAt(s); const rel = (j - k + 12) % 12; if (!minor) return rel === 11 ? ['IV', 'away'] : rel === 0 ? ['I', 'rest'] : rel === 1 ? ['V', 'tense'] : null; return rel === 10 ? ['ii', 'away'] : rel === 11 ? ['vi', 'rest'] : rel === 0 ? ['iii', 'rest'] : null; };
-    const sel = ((c.sel3 | 0) % 24 + 24) % 24; const nbA = (sel + 23) % 24; const nbB = (sel + 1) % 24;
-    if (c.rot3 == null || !Number.isFinite(c.rot3)) c.rot3 = -k * 30;
+    const I0 = 2 * k; // casilla del I
+    const relOf = (s) => { let r = ((s - I0) % 24 + 24) % 24; if (r > 12) r -= 24; return r; };
+    // en la tonalidad: grado, función, nota (de la escala, con la letra correcta) y calidad
+    const IN = { '-3': ['ii', 'away', 1, 'm'], '-2': ['IV', 'away', 3, 'maj'], '-1': ['vi', 'rest', 5, 'm'], 0: ['I', 'rest', 0, 'maj'], 1: ['iii', 'rest', 2, 'm'], 2: ['V', 'tense', 4, 'maj'], 3: ['vii°', 'tense', 6, 'dim'] };
+    const chordAt = (s) => {
+      const j = Math.floor(s / 2); const minorSlot = s % 2 === 1; const pc = minorSlot ? (keyPc(j) + 4) % 12 : keyPc(j);
+      const inn = IN[relOf(s)];
+      if (inn) { const deg = inn[2]; const type = inn[3]; const nm = notes7[deg]; const names = [0, 2, 4].map((x) => notes7[(deg + x) % 7]); return { s, pc, type, nm, deg: inn[0], fn: inn[1], label: M.chordName(nm, type), names }; }
+      const type = minorSlot ? 'm' : 'maj'; const nm = ctxName(pc, minorSlot);
+      const sp = M.spellChord(pc, minorSlot ? [0, 3, 7] : [0, 4, 7], type);
+      const names = sp.root === nm ? sp.names : [nm, M.letterFor(nm, 3, pc + (minorSlot ? 3 : 4)), M.letterFor(nm, 5, pc + 7)].map((x, q) => x || sp.names[q]);
+      return { s, pc, type, nm, deg: null, fn: null, label: M.chordName(nm, type), names };
+    };
+    const ivOf = (ch) => (ch.type === 'dim' ? [0, 3, 6] : ch.type === 'm' ? [0, 3, 7] : [0, 4, 7]);
+    const pcsOf = (ch) => ivOf(ch).map((v) => (ch.pc + v) % 12);
+    let sel = ((c.sel3 | 0) % 24 + 24) % 24;
+    const nbA = (sel + 23) % 24; const nbB = (sel + 1) % 24;
+    if (c.rot3 == null || !Number.isFinite(c.rot3)) c.rot3 = -sel * 15;
     const prevRot = c.rot3;
-    const want = -k * 30; c.rot3 += ((want - c.rot3) % 360 + 540) % 360 - 180;
+    const want = -sel * 15; c.rot3 += ((want - c.rot3) % 360 + 540) % 360 - 180;
     const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return `${(180 + r * Math.cos(a)).toFixed(1)} ${(180 + r * Math.sin(a)).toFixed(1)}`; };
-    const seg24 = (s) => { const minor = s % 2 === 1; const j = Math.floor(s / 2); const cen = j * 30 - 90 + (minor ? 15 : 0); const ro = minor ? 112 : 170; const ri = minor ? 66 : 112; const a0 = cen - 15; const a1 = cen + 15; const lr = (ro + ri) / 2; const la = (cen * Math.PI) / 180; return { d: `M${pt(ri, a0)} L${pt(ro, a0)} A${ro} ${ro} 0 0 1 ${pt(ro, a1)} L${pt(ri, a1)} A${ri} ${ri} 0 0 0 ${pt(ri, a0)}Z`, lx: 180 + lr * Math.cos(la), ly: 180 + lr * Math.sin(la) }; };
-    // ventana escalonada: afuera de −135° a −45°, adentro de −150° a −60°
-    const winPath = `M${pt(64, -150)} L${pt(112, -150)} A112 112 0 0 1 ${pt(112, -135)} L${pt(172, -135)} A172 172 0 0 1 ${pt(172, -45)} L${pt(112, -45)} A112 112 0 0 0 ${pt(112, -60)} L${pt(64, -60)} A64 64 0 0 0 ${pt(64, -150)}Z`;
-    const notes7 = majorNotes(k);
-    const keyName = M.show(ctxName(keyPc(k), false));
-    const segs = Array.from({ length: 24 }, (_, s) => { const ch = chordAt(s); const f = fnOf(s); const g = seg24(s); return `<g class="cseg ${ch.minor ? 'inner' : ''} ${f ? `fn-${f[1]}` : 'out'} ${s === sel ? 'pick' : ''} ${s === nbA || s === nbB ? 'nb' : ''}" role="button" tabindex="0" data-s="${s}" aria-pressed="${s === sel}" aria-label="${esc(ch.label)}${f ? ` (${f[0]}, ${FNL[f[1]]})` : ''}"><path d="${g.d}"/><text x="${g.lx.toFixed(1)}" y="${(g.ly + (ch.minor ? 5 : 6)).toFixed(1)}" class="${ch.minor ? 'cmin' : 'cmaj'}">${esc(ch.label)}</text></g>`; }).join('');
+    const RO = 172; const RI = 100;
+    const seg = (s) => { const cen = s * 15 - 90; const a0 = cen - 7.5; const a1 = cen + 7.5; const lr = (RO + RI) / 2; const la = (cen * Math.PI) / 180; return { d: `M${pt(RI, a0)} L${pt(RO, a0)} A${RO} ${RO} 0 0 1 ${pt(RO, a1)} L${pt(RI, a1)} A${RI} ${RI} 0 0 0 ${pt(RI, a0)}Z`, lx: 180 + lr * Math.cos(la), ly: 180 + lr * Math.sin(la) }; };
+    // lupa fija arriba: acorde elegido + sus dos vecinos (3 casillas)
+    const lensPath = `M${pt(RI - 5, -112.5)} L${pt(RO + 4, -112.5)} A${RO + 4} ${RO + 4} 0 0 1 ${pt(RO + 4, -67.5)} L${pt(RI - 5, -67.5)} A${RI - 5} ${RI - 5} 0 0 0 ${pt(RI - 5, -112.5)}Z`;
+    const it = chordAt(sel); const a = chordAt(nbA); const b2 = chordAt(nbB);
+    const keyName = M.show(notes7[0]);
+    const segs = Array.from({ length: 24 }, (_, s) => { const ch = chordAt(s); const g = seg(s); return `<g class="cseg ${s % 2 ? 'tmin' : 'tmaj'} ${ch.fn ? `fn-${ch.fn}` : 'out'} ${s === sel ? 'pick' : ''} ${s === nbA || s === nbB ? 'nb' : ''}" role="button" tabindex="0" data-s="${s}" aria-pressed="${s === sel}" aria-label="${esc(ch.label)}${ch.fn ? ` (${ch.deg}, ${FNL[ch.fn]})` : ''}"><path d="${g.d}"/><text x="${g.lx.toFixed(1)}" y="${(g.ly + 5).toFixed(1)}" class="${s % 2 ? 'cmin' : 'cmaj'}">${esc(ch.label)}</text></g>`; }).join('');
+    const sigTxt = sig === 0 ? t('noAcc') : sig > 0 ? t('sharps', { n: sig }) : t('flats', { n: -sig });
     box.innerHTML = `<p class="muted">${t('ter.sub')}</p>
       <div class="circle-wrap"><svg viewBox="0 0 360 360" class="circle wheel-svg tw" role="group" aria-label="${t('thirds')}">
         <g class="wheel" style="--rot:${prevRot}deg">${segs}</g>
-        <path d="${winPath}" class="cwindow" aria-hidden="true"/>
-        <circle cx="180" cy="180" r="62" class="ccenter"/>
-        <text x="180" y="176" class="cbig">${esc(keyName)}</text>
-        <text x="180" y="200" class="csmall">${sig === 0 ? t('noAcc') : sig > 0 ? t('sharps', { n: sig }) : t('flats', { n: -sig })}</text>
-        <text x="180" y="220" class="csmall cvii">vii° ${esc(M.chordName(notes7[6], 'dim'))}</text>
+        <path d="${lensPath}" class="cwindow" aria-hidden="true"/>
+        <circle cx="180" cy="180" r="96" class="ccenter"/>
+        <text x="180" y="168" class="cbig">${esc(it.label)}</text>
+        <text x="180" y="194" class="csmall">${esc(it.names.map((n) => M.show(n)).join(' · '))}</text>
+        <text x="180" y="218" class="csmall ${it.fn ? `fn-txt fn-${it.fn}` : ''}">${esc(it.fn ? `${it.deg} · ${keyName} ${t('major')}` : t('ter.outKey', { key: `${keyName} ${t('major')}` }))}</text>
       </svg></div>
-      <div class="wheel-ctl"><button class="icon-btn" data-rot="-1" aria-label="${t('prog.rotLeft')}">↺</button><p class="pg-legend small"><span class="fn-dot fn-rest"></span>${FNL.rest} · <span class="fn-dot fn-away"></span>${FNL.away} · <span class="fn-dot fn-tense"></span>${FNL.tense}</p><button class="icon-btn" data-rot="1" aria-label="${t('prog.rotRight')}">↻</button></div>
+      <div class="wheel-ctl"><button class="icon-btn" data-rot="-1" aria-label="${t('ter.keyPrev')}">↺</button><div class="ter-legend"><p class="small center"><b>${t('ter.key')}: ${esc(keyName)} ${t('major')}</b> · ${sigTxt}</p><p class="pg-legend small"><span class="fn-dot fn-rest"></span>${FNL.rest} · <span class="fn-dot fn-away"></span>${FNL.away} · <span class="fn-dot fn-tense"></span>${FNL.tense}</p></div><button class="icon-btn" data-rot="1" aria-label="${t('ter.keyNext')}">↻</button></div>
       <p class="muted small center">${t('ter.hint')}</p>
       <section class="card info" aria-live="polite"></section>`;
     const wheel = $('.wheel', box);
@@ -1604,38 +1653,33 @@
       if (!dragged) return;
       wheel.classList.remove('dragging');
       let d = angAt(e) - d0.a0; if (d > 180) d -= 360; if (d < -180) d += 360;
-      const nk = (k - Math.round(d / 30) + 1200) % 12;
+      const ns = (sel - Math.round(d / 15) + 2400) % 24;
       setTimeout(() => { dragged = false; }, 0);
-      setKey(nk, d0.r0 + d);
+      c.rot3 = d0.r0 + d; pick(ns);
     };
     svgEl.addEventListener('pointerup', endDrag); svgEl.addEventListener('pointercancel', endDrag);
-    $$('[data-rot]', box).forEach((b) => b.onclick = () => setKey((k + +b.dataset.rot + 12) % 12));
-    function setKey(nk, fromRot) { if (fromRot != null) c.rot3 = fromRot; c.key = nk; save(); thirdsView(box); live(`${M.show(M.keyRoot(keyPc(nk)))} ${t('major')}`); }
-    const midisOf = (ch) => { const r = 48 + ch.pc; return [r, r + (ch.minor ? 3 : 4), r + 7]; };
-    const it = chordAt(sel); const a = chordAt(nbA); const b2 = chordAt(nbB);
-    const shared = (x, y) => x.tri.pcs.filter((q) => y.tri.pcs.includes(q)).map((q) => M.show(x.tri.notes[x.tri.pcs.indexOf(q)])).join(' + ');
-    const f = fnOf(sel);
+    // ↺ ↻ cambian de tonalidad y llevan la lupa a su I
+    $$('[data-rot]', box).forEach((bt) => bt.onclick = () => { c.key = (k + +bt.dataset.rot + 12) % 12; c.sel3 = 2 * c.key; save(); thirdsView(box); live(`${M.show(majorNotes(c.key)[0])} ${t('major')}`); });
+    const midisOf = (ch) => { const r = 48 + ch.pc; return ivOf(ch).map((v) => r + v); };
+    const shared = (x, y) => { const py = pcsOf(y); return pcsOf(x).map((q, i) => (py.includes(q) ? M.show(x.names[i]) : null)).filter(Boolean).join(' + '); };
     const QUAL = ['maj', 'm', 'm', 'maj', 'maj', 'm', 'dim']; const ROM = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
     const chordMidis = (deg) => { const base = 48 + M.pc(notes7[deg]); return [0, 2, 4].map((x) => { let m = 48 + M.pc(notes7[(deg + x) % 7]); while (m < base) m += 12; return m; }); };
-    $('.info', box).innerHTML = `<h2>${esc(it.label)} <small class="muted">${it.minor ? t('minor') : t('major')}</small></h2>
-      <p class="small ${f ? `fn-txt fn-${f[1]}` : 'muted'}">${f ? t('ter.inKey', { deg: f[0], key: `${keyName} ${t('major')}`, fn: FNL[f[1]] }) : t('ter.outKey', { key: `${keyName} ${t('major')}` })}</p>
-      <ul class="notes-line">${it.tri.notes.map((nn, q) => `<li class="note-pill ${q === 0 ? 'is-root' : ''}"><b>${esc(M.show(nn))}</b><small>${['R', it.minor ? '♭3' : '3', '5'][q]}</small></li>`).join('')}</ul>
-      <h3>${t('ter.similar')}</h3>
-      <div class="row2">${[a, b2].map((x) => { const fx = fnOf(x.s); return `<button class="chord-chip ter-sim ${fx ? `fn-${fx[1]}` : ''}" data-s="${x.s}"><b>${esc(x.label)}</b><small>${t('ter.sharesW', { notes: shared(it, x) })}</small></button>`; }).join('')}</div>
+    $('.info', box).innerHTML = `<h3>${t('ter.similar')}</h3>
+      <div class="row2">${[a, b2].map((x, i) => `<button class="chord-chip ter-sim ${x.fn ? `fn-${x.fn}` : ''}" data-s="${x.s}"><b>${i === 0 ? '← ' : ''}${esc(x.label)}${i === 1 ? ' →' : ''}</b><small>${t('ter.sharesW', { notes: shared(it, x) || '—' })}</small></button>`).join('')}</div>
       <div class="row2"><button class="btn primary" id="t-play">🔊 ${t('playChord')}</button><button class="btn ghost" id="t-cmp">⇄ ${t('ter.compare')}</button></div>
       <h3>${t('diatonic')} · ${esc(keyName)} ${t('major')}</h3>
       <div class="chord-row">${notes7.map((n, i) => `<button class="chord-chip fn-${['rest', 'away', 'rest', 'away', 'tense', 'rest', 'tense'][i]}" data-deg="${i}"><small>${ROM[i]}</small><b>${esc(M.chordName(n, QUAL[i]))}</b></button>`).join('')}</div>`;
     $('#t-play').onclick = () => A.strum(midisOf(it));
     $('#t-cmp').onclick = () => { [it, a, it, b2].forEach((x, i) => setTimeout(() => A.strum(midisOf(x)), i * 750)); };
     $$('.info [data-deg]', box).forEach((bt) => bt.onclick = () => A.strum(chordMidis(+bt.dataset.deg)));
-    const pick = (s) => { c.sel3 = s; save(); A.strum(midisOf(chordAt(s))); thirdsView(box); const g = $(`.cseg[data-s="${s}"]`, box); if (g) g.focus({ preventScroll: true }); live(chordAt(s).label); };
+    function pick(s) { c.sel3 = s; save(); A.strum(midisOf(chordAt(s))); thirdsView(box); const g = $(`.cseg[data-s="${s}"]`, box); if (g) g.focus({ preventScroll: true }); live(chordAt(s).label); }
     $$('.ter-sim', box).forEach((bt) => bt.onclick = () => pick(+bt.dataset.s));
     $$('.cseg', box).forEach((g) => {
       g.addEventListener('click', () => { if (!dragged) pick(+g.dataset.s); });
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(+g.dataset.s); }
         const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        if (d) { e.preventDefault(); pick((+g.dataset.s + d + 24) % 24); }
+        if (d) { e.preventDefault(); pick((sel + d + 24) % 24); }
       });
     });
   }
@@ -1687,7 +1731,12 @@
   }
   const progKeyPc = () => M.mod12(S.circle.key * 7 + (S.prog.mode === 'min' ? 9 : 0));
   const progFlat = () => { const pc = progKeyPc(); const nm = M.keyRoot(pc, S.prog.mode === 'min'); return nm.includes('b') || nm === 'F' || nm === 'd' || nm === 'g' || nm === 'c' || nm === 'f'; };
-  const progChordName = (tk) => M.chordName(M.nameOf(M.mod12(progKeyPc() + tk.o), progFlat()), tk.q);
+  // número de grado del cifrado romano (♭VII → 7, ii° → 2…), para escribir la nota con la letra correcta
+  const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
+  const degNum = (d) => ROMAN[(d.match(/[ivIV]+/) || ['i'])[0].toLowerCase()];
+  // nombre del acorde según la tonalidad: la fundamental se escribe por grado (en Fa♯ mayor el vii° es Mi♯°, no Fa°)
+  const progRootName = (tk) => { const minor = S.prog.mode === 'min'; const pc = progKeyPc(); const ton = M.keyRoot(pc, minor); return M.letterFor(ton, degNum(tk.d), pc + tk.o) || M.nameOf(M.mod12(pc + tk.o), progFlat()); };
+  const progChordName = (tk) => M.chordName(progRootName(tk), tk.q);
   const progMidis = (tk) => {
     const ty = M.CHORD_TYPES.find((c) => c[0] === tk.q); const root = 48 + M.mod12(progKeyPc() + tk.o);
     return (ty ? ty[3] : [0, 4, 7]).map((v) => root + v);
@@ -2310,7 +2359,7 @@
   function recOrigin(tab) {
     try {
       if (tab === 'scales') { const sc = M.SCALES[S.scale.id]; const sp = M.spellBest(S.scale.root, sc.iv); return { from: 'scales', title: `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}` }; }
-      if (tab === 'chords') return { from: 'chords', title: M.chordName(M.nameOf(S.chord.root), S.chord.type) };
+      if (tab === 'chords') return { from: 'chords', title: chordLabel(S.chord.root, S.chord.type) };
       if (tab === 'circles' && S.circle.tab === 'prog') { const P = S.prog; return { from: 'prog', title: progKeyName(), prog: { key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat, drum: P.drum || '' } }; }
       if (tab === 'circles') return { from: 'circles', title: t('tabCircles') };
     } catch (e) { /* nada */ }

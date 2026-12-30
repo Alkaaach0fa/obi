@@ -989,3 +989,18 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .m-results mark, .m-topic mark { background: color-mix(in srgb, var(--acc) 45%, transparent); color: inherit; border-radius: 3px; padding: 0 .1em; }
 .m-top { position: sticky; bottom: calc(var(--sb, 0px) + .5rem); margin-left: auto; display: flex; }
 @media (prefers-reduced-motion: reduce) { .m-flash { animation: none; } }
+
+/* =================== OBI 0.2.6.2: Terceras como cadena de 24 =================== */
+.tw .cseg text.cmaj { font-size: 13.5px; } .tw .cseg text.cmin { font-size: 11.5px; letter-spacing: -.03em; }
+.tw .cseg.tmin.out path { fill: color-mix(in srgb, var(--surface2) 70%, var(--bg)); }
+.tw .cseg.tmaj.out path { fill: var(--surface2); }
+.tw .cseg.tmin.fn-rest path, .tw .cseg.tmin.fn-away path, .tw .cseg.tmin.fn-tense path { filter: brightness(.88); }
+.tw .cbig { font-size: 30px; }
+.ter-legend { display: flex; flex-direction: column; align-items: center; gap: .1rem; } .ter-legend p { margin: 0; }
+
+/* =================== OBI 0.2.7: unir posiciones =================== */
+.fretboard .mk.ja > :first-child { stroke: var(--fn-away); stroke-width: 3.5; }
+.fretboard .mk.jb > :first-child { stroke: var(--fn-rest); stroke-width: 3.5; }
+.fretboard .mk.jab > :first-child { stroke: var(--acc); stroke-width: 4; stroke-dasharray: 3 2; }
+.lg-ja { color: color-mix(in srgb, var(--fn-away) 80%, var(--ink)); font-weight: 800; } .lg-jb { color: color-mix(in srgb, var(--fn-rest) 80%, var(--ink)); font-weight: 800; } .lg-jab { color: var(--acc); font-weight: 800; }
+#sc-route-box[hidden] { display: none; }

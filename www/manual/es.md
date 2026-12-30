@@ -77,7 +77,21 @@ En **Posición y capas** eliges cómo dividir el mástil:
 - **3NPS / cajas**: tres notas por cuerda (dos en pentatónicas), ideal para velocidad y legato.
 - **CAGED**: cinco formas (C, A, G, E y D) unidas por la tónica. Solo en guitarra y con afinación estándar o estándar bajada.
 
-Con las flechas pasas de una posición a la siguiente. Los trastes visibles se ajustan en [Mano y mástil](#mano-mastil).
+Con las flechas pasas de una posición a la siguiente. Los trastes visibles se ajustan en [Mano y mástil](#mano-mastil). Para practicar el paso de una posición a otra, usa [Unir posiciones](#unir-posiciones).
+
+## Unir posiciones {#unir-posiciones}
+Saber las posiciones por separado no basta: hay que pasar de una a otra sin cortar la frase. En **Posición y capas**, con un sistema elegido (zonas, 3NPS o CAGED), activa **Unir con la siguiente posición**. [→ scales]
+
+- El mástil muestra dos posiciones contiguas con colores distintos: la elegida (azul) y la siguiente (verde). En CAGED se nombran por su forma (Forma E → Forma D).
+- Las notas que están en las dos son el **puente** (borde punteado): ahí se cambia de posición sin saltos.
+- La última posición se une con la anterior.
+
+En **Recorrido** eliges cómo sonarlas al tocar:
+
+- **Subir y bajar**: sube por la primera posición y baja por la segunda.
+- **Diagonal**: sube empezando en la primera y se pasa a la segunda en una nota puente, como al recorrer el mástil en diagonal. Luego vuelve por el mismo camino.
+
+Mientras suena, el mástil marca cada nota en su cuerda y traste, así ves dónde se hace el cambio.
 
 ## Sobre el acorde {#sobre-acorde}
 En **Posición y capas → Sobre el acorde** eliges un acorde de la tonalidad y el mástil marca sus **notas objetivo** (las del acorde, ideales para los tiempos fuertes) y las **notas a evitar** (medio tono sobre una nota del acorde). Sirve para improvisar sobre una base.
@@ -135,10 +149,17 @@ Las 12 tonalidades mayores van afuera y sus relativas menores adentro. Cada paso
 Abajo están la armadura, la relativa menor y los acordes de la tonalidad, con los mismos colores. Puedes abrir la tonalidad en Escalas.
 
 ## Círculo de terceras {#terceras}
-Los 24 acordes mayores y menores encadenados por terceras: los mayores afuera y los menores adentro, corridos media casilla, de modo que la cadena zigzaguea (Do → Mim → Sol → Sim…). Gira igual que el de quintas, y su ventana escalonada encierra los 6 acordes de la tonalidad con los mismos colores. [→ circles:thirds]
+Los 24 acordes mayores y menores en **una sola cadena de terceras**, alternando mayor y menor: Do · Mim · Sol · Sim · Re · Fa♯m… Cada acorde queda pegado a sus dos [acordes parecidos](#acordes-parecidos). [→ circles:thirds]
+
+- **La lupa**: queda fija arriba y muestra el acorde elegido al centro, con sus dos vecinos. Tocar un acorde lo hace sonar y gira el anillo para llevarlo a la lupa. También puedes arrastrar el anillo.
+- **El centro** muestra el acorde elegido, sus notas y qué grado ocupa en la tonalidad.
+- **Los colores** marcan los 7 acordes de la tonalidad, que forman un arco seguido: ii · IV · vi · I · iii · V · vii°. Así se ve que la armonía de una tonalidad es un tramo continuo de la cadena.
+- **↺ ↻** cambian de tonalidad y llevan la lupa a su I.
+
+Quintas sirve para elegir y comparar tonalidades; Terceras, para recorrer y cambiar acordes.
 
 ## Acordes parecidos {#acordes-parecidos}
-Cada acorde del círculo de terceras comparte **dos notas** con los de al lado. Por eso puedes cambiar uno por otro sin que la canción se desarme (Do por Lam, o Do por Mim). Al tocar un acorde, suena y se marcan sus dos acordes parecidos con las notas que comparten. **Comparar** los hace sonar uno tras otro.
+Cada acorde de la cadena de terceras comparte **dos notas** con los de al lado. Por eso puedes cambiar uno por otro sin que la canción se desarme (Do por Lam, o Do por Mim). Al tocar un acorde, la lupa lo muestra con sus dos acordes parecidos y las notas que comparte con cada uno. **Comparar** los hace sonar uno tras otro.
 
 También los encuentras en [Progresiones](#progresiones): al tocar una casilla, aparecen primero sus acordes parecidos.
 

@@ -45,7 +45,12 @@
   }
   const progKeyPc = () => M.mod12(S.circle.key * 7 + (S.prog.mode === 'min' ? 9 : 0));
   const progFlat = () => { const pc = progKeyPc(); const nm = M.keyRoot(pc, S.prog.mode === 'min'); return nm.includes('b') || nm === 'F' || nm === 'd' || nm === 'g' || nm === 'c' || nm === 'f'; };
-  const progChordName = (tk) => M.chordName(M.nameOf(M.mod12(progKeyPc() + tk.o), progFlat()), tk.q);
+  // número de grado del cifrado romano (♭VII → 7, ii° → 2…), para escribir la nota con la letra correcta
+  const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
+  const degNum = (d) => ROMAN[(d.match(/[ivIV]+/) || ['i'])[0].toLowerCase()];
+  // nombre del acorde según la tonalidad: la fundamental se escribe por grado (en Fa♯ mayor el vii° es Mi♯°, no Fa°)
+  const progRootName = (tk) => { const minor = S.prog.mode === 'min'; const pc = progKeyPc(); const ton = M.keyRoot(pc, minor); return M.letterFor(ton, degNum(tk.d), pc + tk.o) || M.nameOf(M.mod12(pc + tk.o), progFlat()); };
+  const progChordName = (tk) => M.chordName(progRootName(tk), tk.q);
   const progMidis = (tk) => {
     const ty = M.CHORD_TYPES.find((c) => c[0] === tk.q); const root = 48 + M.mod12(progKeyPc() + tk.o);
     return (ty ? ty[3] : [0, 4, 7]).map((v) => root + v);

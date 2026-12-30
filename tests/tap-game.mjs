@@ -41,6 +41,75 @@ for (const st of [{ lang: 'es' }, { lang: 'en' }, { lang: 'es', capo: 3, capoVie
   await p.close();
 }
 console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin capotraste)');
+// 0.2.6.2: auditoría musical en pantalla (notación americana para leer las letras): círculos y Progresiones en las 12 tonalidades
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  p.on('pageerror', (e) => errs.push(`auditoría: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false, notation: 'us' }))); await p.reload(); await p.waitForTimeout(500);
+  const L = 'CDEFGAB';
+  const parse = (txt) => { const m = txt.trim().match(/^([A-G])((?:𝄪|𝄫|♯|♭|#|b)*)/); if (!m) return null; const acc = [...m[2]].reduce((a, c) => a + (c === '♯' || c === '#' ? 1 : c === '♭' || c === 'b' ? -1 : c === '𝄪' ? 2 : c === '𝄫' ? -2 : 0), 0); return { L: m[1], pc: ([0, 2, 4, 5, 7, 9, 11][L.indexOf(m[1])] + acc + 120) % 12 }; };
+  let checks = 0;
+  for (let k = 0; k < 12; k++) {
+    // Quintas: los 6 acordes de la ventana con la letra de su grado
+    await p.evaluate((kk) => { OBI.S.circle.tab = 'fifths'; OBI.S.circle.key = kk; OBI.go('circles'); }, k); await p.waitForTimeout(60);
+    const five = await p.evaluate(() => [...document.querySelectorAll('.circle .cseg[class*="fn-"]')].map((g) => ({ txt: g.querySelector('text').textContent, deg: (g.getAttribute('aria-label').match(/\((\w+°?),/) || [])[1] })));
+    const tonic = parse(await p.$eval('.cbig', (e) => e.textContent));
+    const DEG = { I: [1, 0], ii: [2, 2], iii: [3, 4], IV: [4, 5], V: [5, 7], vi: [6, 9], 'vii°': [7, 11] };
+    five.forEach(({ txt, deg }) => { checks++; const n = parse(txt); const [num, semi] = DEG[deg] || []; if (!n || n.L !== L[(L.indexOf(tonic.L) + num - 1) % 7] || n.pc !== (tonic.pc + semi) % 12) bad(`quintas en ${tonic.L}: ${deg} se escribe "${txt}"`); });
+    if (five.length !== 6) bad(`quintas: la ventana tiene ${five.length} acordes`);
+    // Terceras: los 7 acordes del arco con la letra de su grado
+    await p.evaluate((kk) => { OBI.S.circle.tab = 'thirds'; OBI.S.circle.key = kk; OBI.S.circle.sel3 = 2 * kk; OBI.go('circles'); }, k); await p.waitForTimeout(60);
+    const three = await p.evaluate(() => [...document.querySelectorAll('.tw .cseg[class*="fn-"]')].map((g) => ({ txt: g.querySelector('text').textContent, deg: (g.getAttribute('aria-label').match(/\((\w+°?),/) || [])[1] })));
+    if (three.length !== 7) bad(`terceras: el arco de la tonalidad tiene ${three.length} acordes`);
+    three.forEach(({ txt, deg }) => { checks++; const n = parse(txt); const [num, semi] = DEG[deg] || []; if (!n || n.L !== L[(L.indexOf(tonic.L) + num - 1) % 7] || n.pc !== (tonic.pc + semi) % 12) bad(`terceras en ${tonic.L}: ${deg} se escribe "${txt}"`); if (deg === 'vii°' && !txt.includes('°')) bad(`terceras: el vii° no se escribe disminuido (${txt})`); });
+    // Progresiones: cada ficha en mayor y en menor
+    for (const mode of ['maj', 'min']) {
+      await p.evaluate(([kk, md]) => { OBI.S.circle.tab = 'prog'; OBI.S.circle.key = kk; OBI.S.prog.mode = md; OBI.go('circles'); }, [k, mode]); await p.waitForTimeout(60);
+      const sel = await p.$eval('#pg-key', (e) => e.options[e.selectedIndex].textContent);
+      const ton = parse(sel);
+      const chips = await p.$$eval('.pg-pal:not(.sims) .pg-chip', (x) => x.map((e) => ({ txt: e.querySelector('b').textContent, d: e.dataset.d })));
+      const RN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
+      const SEMI = { maj: { I: 0, ii: 2, iii: 4, IV: 5, V: 7, vi: 9, 'vii°': 11, V7: 7, Imaj7: 0, ii7: 2, vi7: 9, I7: 0, IV7: 5, '♭VII': 10, iv: 5 }, min: { i: 0, 'ii°': 2, '♭III': 3, iv: 5, v: 7, '♭VI': 8, '♭VII': 10, V: 7, V7: 7, i7: 0, iv7: 5 } }[mode];
+      chips.forEach(({ txt, d }) => { checks++; const n = parse(txt); const num = RN[(d.match(/[ivIV]+/) || ['i'])[0].toLowerCase()]; if (!n || n.L !== L[(L.indexOf(ton.L) + num - 1) % 7] || n.pc !== (ton.pc + SEMI[d]) % 12) bad(`progresiones en ${sel}: ${d} se escribe "${txt}"`); });
+    }
+  }
+  // Acordes: título y notas de tipos con alteraciones (Do°, Do°7, Do7♭9) en notación americana
+  for (const [root, type, want] of [[0, 'dim', 'C · Eb · Gb'], [0, 'dim7', 'C · Eb · Gb · Bbb'], [0, '7b9', 'C · E · G · Bb · Db'], [6, 'maj', 'F# · A# · C#'], [1, 'maj', 'Db · F · Ab']]) {
+    await p.evaluate(([r, ty]) => { Object.assign(OBI.S.chord, { mode: 'ref', root: r, type: ty, bass: 'root' }); OBI.go('chords'); }, [root, type]); await p.waitForTimeout(80);
+    const got = await p.$$eval('#ch-info .notes-line .note-pill b', (x) => x.map((e) => e.textContent).join(' · '));
+    const norm = (s2) => s2.replace(/♯/g, '#').replace(/♭/g, 'b').replace(/𝄫/g, 'bb');
+    checks++; if (norm(got) !== want) bad(`acordes: ${type} en ${root} muestra ${got} (debería ser ${want})`);
+  }
+  await p.close();
+  console.log(`  ✓ auditoría en pantalla: ${checks} nombres revisados en Quintas, Terceras, Progresiones y Acordes`);
+}
+// 0.2.7: unir posiciones (3NPS y CAGED): colores por posición, puente, recorridos y la última se une con la anterior
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  p.on('pageerror', (e) => errs.push(`unir posiciones: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false, scale: { root: 9, id: 'aeolian', sys: '3nps', pos: 0, join: true, route: 'updown', view: 'notes', over: 'none', dir: 'updown' } }))); await p.reload(); await p.waitForTimeout(500);
+  await p.evaluate(() => OBI.go('scales')); await p.waitForTimeout(400);
+  const st = await p.evaluate(() => ({ a: document.querySelectorAll('#sc-board .mk.ja').length, b: document.querySelectorAll('#sc-board .mk.jb').length, ab: document.querySelectorAll('#sc-board .mk.jab').length, lbl: document.querySelector('#pg-lbl').textContent }));
+  if (!st.a || !st.b || !st.ab || !/1 → .*2/.test(st.lbl)) bad(`unir posiciones: ${JSON.stringify(st)}`);
+  // recorrido: subir por la 1 y bajar por la 2 (todas las notas suenan dentro de sus posiciones y sin repetir altura seguida)
+  await p.evaluate(() => { OBI.S.metro.bpm = 200; document.querySelector('#sc-play').click(); }); await p.waitForTimeout(1800);
+  if (!(await p.evaluate(() => OBI_AUDIO.Seq.playing && !!document.querySelector('#sc-board .mk.on.ja, #sc-board .mk.on.jab')))) bad('unir posiciones: el recorrido no suena o no marca la posición');
+  await p.evaluate(() => document.querySelector('#sc-play').click()); await p.waitForTimeout(150);
+  // la última posición se une con la anterior
+  await p.evaluate(() => { const n = document.querySelector('#sc-pos').options.length - 2; OBI.S.scale.pos = n; OBI.go('scales'); }); await p.waitForTimeout(300);
+  const last = await p.evaluate(() => ({ lbl: document.querySelector('#pg-lbl').textContent, n: document.querySelector('#sc-pos').options.length - 1 }));
+  if (!new RegExp(`${last.n - 1}.*${last.n}`).test(last.lbl)) bad(`unir posiciones: la última no se une con la anterior (${last.lbl})`);
+  // diagonal y CAGED
+  await p.evaluate(() => { Object.assign(OBI.S.scale, { sys: 'caged', pos: 1, route: 'diag', root: 7, id: 'ionian' }); OBI.go('scales'); }); await p.waitForTimeout(300);
+  const cg = await p.evaluate(() => ({ ab: document.querySelectorAll('#sc-board .mk.jab').length, hint: document.querySelector('#sc-route-hint').textContent }));
+  if (!cg.ab || !cg.hint) bad(`unir posiciones: CAGED en diagonal ${JSON.stringify(cg)}`);
+  await p.evaluate(() => document.querySelector('#sc-play').click()); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('#sc-play').click());
+  // con "Todo el mástil" no se puede unir
+  await p.evaluate(() => { OBI.S.scale.sys = 'all'; OBI.S.scale.pos = -1; OBI.go('scales'); }); await p.waitForTimeout(200);
+  if (!(await p.evaluate(() => document.querySelector('#sc-join').disabled && !document.querySelector('#sc-board .mk.ja')))) bad('unir posiciones: con todo el mástil no debería poder unirse');
+  await p.close();
+  console.log('  ✓ unir posiciones (3NPS y CAGED, puente, subir y bajar, diagonal, última con la anterior)');
+}
 // 0.2.6.1: manual (enlaces internos válidos, búsqueda sin tildes, Ir a la pantalla)
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -165,7 +234,7 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   if (await p.evaluate(() => OBI.S.circle.key) !== 0) bad('círculo: ↻ no gira a la tonalidad siguiente');
   // 0.2.5.1: Terceras que giran (misma ventana por función) y acordes parecidos
   await p.evaluate(() => { OBI.S.circle.tab = 'thirds'; OBI.go('circles'); }); await p.waitForTimeout(300);
-  for (let k = 0; k < 12; k++) { await p.click('[data-rot="1"]'); await p.waitForTimeout(60); const ok = await p.evaluate(() => document.querySelectorAll('.tw .cseg').length === 24 && document.querySelectorAll('.tw .cseg.fn-rest').length === 3 && document.querySelectorAll('.tw .cseg.fn-away').length === 2 && document.querySelectorAll('.tw .cseg.fn-tense').length === 1); if (!ok) bad(`terceras: la ventana no marca bien la tonalidad ${k}`); }
+  for (let k = 0; k < 12; k++) { await p.click('[data-rot="1"]'); await p.waitForTimeout(60); const ok = await p.evaluate(() => document.querySelectorAll('.tw .cseg').length === 24 && document.querySelectorAll('.tw .cseg.fn-rest').length === 3 && document.querySelectorAll('.tw .cseg.fn-away').length === 2 && document.querySelectorAll('.tw .cseg.fn-tense').length === 2); if (!ok) bad(`terceras: el arco no marca bien la tonalidad ${k}`); }
   await p.click('.tw .cseg[data-s="5"]'); await p.waitForTimeout(100);
   if (!(await p.evaluate(() => OBI.S.circle.sel3 === 5 && document.querySelectorAll('.tw .cseg.nb').length === 2 && document.querySelectorAll('.ter-sim').length === 2))) bad('terceras: tocar un acorde no marca sus acordes parecidos');
   await p.click('.ter-sim'); await p.waitForTimeout(100);

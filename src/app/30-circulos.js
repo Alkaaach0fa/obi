@@ -47,8 +47,10 @@
     const winLbls = '';
     // empates enarmónicos (Fa♯/Sol♭, Re♯m/Mi♭m): en tonalidades con bemoles se escriben con bemoles y viceversa
     const ctxName = (pc, minor) => { const base = M.keyRoot(pc, minor); const alt = M.keyAlt(pc, minor); if (!alt) return base; if (sig < 0 && base.includes('#')) return alt; if (sig > 0 && base.includes('b')) return alt; return base; };
-    const keyName = (i) => M.show(ctxName(keyPc(i), false));
-    const minLbl = (i) => M.minorName(ctxName((keyPc(i) + 9) % 12, true));
+    // dentro de la ventana, cada acorde se escribe con la letra de su grado en la tonalidad (en Fa♯ mayor el V es Do♯, no Re♭)
+    const inWin = (i, minor) => { const rel = (i - k + 12) % 12; if (!minor) return rel === 0 ? notes7[0] : rel === 11 ? notes7[3] : rel === 1 ? notes7[4] : null; return rel === 0 ? notes7[5] : rel === 11 ? notes7[1] : rel === 1 ? notes7[2] : null; };
+    const keyName = (i) => M.show(inWin(i, false) || ctxName(keyPc(i), false));
+    const minLbl = (i) => M.minorName(inWin(i, true) || ctxName((keyPc(i) + 9) % 12, true));
     const altOf = (i, minor) => { const a = M.keyAlt(minor ? (keyPc(i) + 9) % 12 : keyPc(i), minor); return a ? (minor ? M.minorName(a) : M.show(a)) : null; };
     box.innerHTML = `<p class="muted">${t('fifthsSub')}</p>
       <div class="circle-wrap"><svg viewBox="0 0 360 360" class="circle wheel-svg" role="group" aria-label="${t('fifths')}">
@@ -119,41 +121,59 @@
       });
     });
   }
-  // 0.2.5.1: Terceras con el mismo lenguaje que Quintas. Afuera van los 12 mayores (en orden de quintas) y adentro,
-  // corridos media casilla, los 12 menores: la cadena zigzaguea Do → Mim → Sol → Sim… y cada acorde comparte dos notas
-  // con los de al lado. El círculo gira; la ventana escalonada encierra los 6 acordes de la tonalidad (IV · I · V afuera,
-  // ii · vi · iii adentro) coloreados por función. Tocar un acorde lo hace sonar y marca sus dos acordes parecidos.
+  /* 0.2.6.2: Terceras como cadena de acordes (no como mapa de tonalidades, que es Quintas).
+     Un solo anillo de 24 casillas que alterna mayor y menor: Do · Mim · Sol · Sim · Re… cada acorde queda pegado a sus dos
+     acordes parecidos (comparten dos notas). Los 7 acordes de la tonalidad forman un arco continuo coloreado por función
+     (ii · IV · vi · I · iii · V · vii°), con el vii° en su lugar de la cadena. Arriba hay una lupa fija: el acorde elegido
+     al centro y sus dos vecinos. Tocar un acorde lo hace sonar y gira el anillo para dejarlo en la lupa; el centro muestra
+     el acorde, no la tonalidad. ↺ ↻ cambian de tonalidad. */
   function thirdsView(box) {
     const c = S.circle;
     const k = c.key;
     TIP_LIVE.circles3 = () => circLive(k);
     const sig = keySig(k);
+    const notes7 = majorNotes(k);
     const FNL = { rest: t('prog.fnRest'), away: t('prog.fnAway'), tense: t('prog.fnTense') };
     const ctxName = (pc, minor) => { const base = M.keyRoot(pc, minor); const alt = M.keyAlt(pc, minor); if (!alt) return base; if (sig < 0 && base.includes('#')) return alt; if (sig > 0 && base.includes('b')) return alt; return base; };
-    // índice de la cadena: 2j = mayor j (orden de quintas), 2j+1 = menor que está entre el mayor j y el j+1 (una 3.ª mayor arriba)
-    const chordAt = (s) => { const j = Math.floor(s / 2); const minor = s % 2 === 1; const pc = minor ? (keyPc(j) + 4) % 12 : keyPc(j); const nm = ctxName(pc, minor); const tri = M.triad(minor ? nm[0].toLowerCase() + nm.slice(1) : nm); return { s, j, minor, pc, nm, label: minor ? M.minorName(nm) : M.show(nm), tri }; };
-    const fnOf = (s) => { const { j, minor } = chordAt(s); const rel = (j - k + 12) % 12; if (!minor) return rel === 11 ? ['IV', 'away'] : rel === 0 ? ['I', 'rest'] : rel === 1 ? ['V', 'tense'] : null; return rel === 10 ? ['ii', 'away'] : rel === 11 ? ['vi', 'rest'] : rel === 0 ? ['iii', 'rest'] : null; };
-    const sel = ((c.sel3 | 0) % 24 + 24) % 24; const nbA = (sel + 23) % 24; const nbB = (sel + 1) % 24;
-    if (c.rot3 == null || !Number.isFinite(c.rot3)) c.rot3 = -k * 30;
+    const I0 = 2 * k; // casilla del I
+    const relOf = (s) => { let r = ((s - I0) % 24 + 24) % 24; if (r > 12) r -= 24; return r; };
+    // en la tonalidad: grado, función, nota (de la escala, con la letra correcta) y calidad
+    const IN = { '-3': ['ii', 'away', 1, 'm'], '-2': ['IV', 'away', 3, 'maj'], '-1': ['vi', 'rest', 5, 'm'], 0: ['I', 'rest', 0, 'maj'], 1: ['iii', 'rest', 2, 'm'], 2: ['V', 'tense', 4, 'maj'], 3: ['vii°', 'tense', 6, 'dim'] };
+    const chordAt = (s) => {
+      const j = Math.floor(s / 2); const minorSlot = s % 2 === 1; const pc = minorSlot ? (keyPc(j) + 4) % 12 : keyPc(j);
+      const inn = IN[relOf(s)];
+      if (inn) { const deg = inn[2]; const type = inn[3]; const nm = notes7[deg]; const names = [0, 2, 4].map((x) => notes7[(deg + x) % 7]); return { s, pc, type, nm, deg: inn[0], fn: inn[1], label: M.chordName(nm, type), names }; }
+      const type = minorSlot ? 'm' : 'maj'; const nm = ctxName(pc, minorSlot);
+      const sp = M.spellChord(pc, minorSlot ? [0, 3, 7] : [0, 4, 7], type);
+      const names = sp.root === nm ? sp.names : [nm, M.letterFor(nm, 3, pc + (minorSlot ? 3 : 4)), M.letterFor(nm, 5, pc + 7)].map((x, q) => x || sp.names[q]);
+      return { s, pc, type, nm, deg: null, fn: null, label: M.chordName(nm, type), names };
+    };
+    const ivOf = (ch) => (ch.type === 'dim' ? [0, 3, 6] : ch.type === 'm' ? [0, 3, 7] : [0, 4, 7]);
+    const pcsOf = (ch) => ivOf(ch).map((v) => (ch.pc + v) % 12);
+    let sel = ((c.sel3 | 0) % 24 + 24) % 24;
+    const nbA = (sel + 23) % 24; const nbB = (sel + 1) % 24;
+    if (c.rot3 == null || !Number.isFinite(c.rot3)) c.rot3 = -sel * 15;
     const prevRot = c.rot3;
-    const want = -k * 30; c.rot3 += ((want - c.rot3) % 360 + 540) % 360 - 180;
+    const want = -sel * 15; c.rot3 += ((want - c.rot3) % 360 + 540) % 360 - 180;
     const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return `${(180 + r * Math.cos(a)).toFixed(1)} ${(180 + r * Math.sin(a)).toFixed(1)}`; };
-    const seg24 = (s) => { const minor = s % 2 === 1; const j = Math.floor(s / 2); const cen = j * 30 - 90 + (minor ? 15 : 0); const ro = minor ? 112 : 170; const ri = minor ? 66 : 112; const a0 = cen - 15; const a1 = cen + 15; const lr = (ro + ri) / 2; const la = (cen * Math.PI) / 180; return { d: `M${pt(ri, a0)} L${pt(ro, a0)} A${ro} ${ro} 0 0 1 ${pt(ro, a1)} L${pt(ri, a1)} A${ri} ${ri} 0 0 0 ${pt(ri, a0)}Z`, lx: 180 + lr * Math.cos(la), ly: 180 + lr * Math.sin(la) }; };
-    // ventana escalonada: afuera de −135° a −45°, adentro de −150° a −60°
-    const winPath = `M${pt(64, -150)} L${pt(112, -150)} A112 112 0 0 1 ${pt(112, -135)} L${pt(172, -135)} A172 172 0 0 1 ${pt(172, -45)} L${pt(112, -45)} A112 112 0 0 0 ${pt(112, -60)} L${pt(64, -60)} A64 64 0 0 0 ${pt(64, -150)}Z`;
-    const notes7 = majorNotes(k);
-    const keyName = M.show(ctxName(keyPc(k), false));
-    const segs = Array.from({ length: 24 }, (_, s) => { const ch = chordAt(s); const f = fnOf(s); const g = seg24(s); return `<g class="cseg ${ch.minor ? 'inner' : ''} ${f ? `fn-${f[1]}` : 'out'} ${s === sel ? 'pick' : ''} ${s === nbA || s === nbB ? 'nb' : ''}" role="button" tabindex="0" data-s="${s}" aria-pressed="${s === sel}" aria-label="${esc(ch.label)}${f ? ` (${f[0]}, ${FNL[f[1]]})` : ''}"><path d="${g.d}"/><text x="${g.lx.toFixed(1)}" y="${(g.ly + (ch.minor ? 5 : 6)).toFixed(1)}" class="${ch.minor ? 'cmin' : 'cmaj'}">${esc(ch.label)}</text></g>`; }).join('');
+    const RO = 172; const RI = 100;
+    const seg = (s) => { const cen = s * 15 - 90; const a0 = cen - 7.5; const a1 = cen + 7.5; const lr = (RO + RI) / 2; const la = (cen * Math.PI) / 180; return { d: `M${pt(RI, a0)} L${pt(RO, a0)} A${RO} ${RO} 0 0 1 ${pt(RO, a1)} L${pt(RI, a1)} A${RI} ${RI} 0 0 0 ${pt(RI, a0)}Z`, lx: 180 + lr * Math.cos(la), ly: 180 + lr * Math.sin(la) }; };
+    // lupa fija arriba: acorde elegido + sus dos vecinos (3 casillas)
+    const lensPath = `M${pt(RI - 5, -112.5)} L${pt(RO + 4, -112.5)} A${RO + 4} ${RO + 4} 0 0 1 ${pt(RO + 4, -67.5)} L${pt(RI - 5, -67.5)} A${RI - 5} ${RI - 5} 0 0 0 ${pt(RI - 5, -112.5)}Z`;
+    const it = chordAt(sel); const a = chordAt(nbA); const b2 = chordAt(nbB);
+    const keyName = M.show(notes7[0]);
+    const segs = Array.from({ length: 24 }, (_, s) => { const ch = chordAt(s); const g = seg(s); return `<g class="cseg ${s % 2 ? 'tmin' : 'tmaj'} ${ch.fn ? `fn-${ch.fn}` : 'out'} ${s === sel ? 'pick' : ''} ${s === nbA || s === nbB ? 'nb' : ''}" role="button" tabindex="0" data-s="${s}" aria-pressed="${s === sel}" aria-label="${esc(ch.label)}${ch.fn ? ` (${ch.deg}, ${FNL[ch.fn]})` : ''}"><path d="${g.d}"/><text x="${g.lx.toFixed(1)}" y="${(g.ly + 5).toFixed(1)}" class="${s % 2 ? 'cmin' : 'cmaj'}">${esc(ch.label)}</text></g>`; }).join('');
+    const sigTxt = sig === 0 ? t('noAcc') : sig > 0 ? t('sharps', { n: sig }) : t('flats', { n: -sig });
     box.innerHTML = `<p class="muted">${t('ter.sub')}</p>
       <div class="circle-wrap"><svg viewBox="0 0 360 360" class="circle wheel-svg tw" role="group" aria-label="${t('thirds')}">
         <g class="wheel" style="--rot:${prevRot}deg">${segs}</g>
-        <path d="${winPath}" class="cwindow" aria-hidden="true"/>
-        <circle cx="180" cy="180" r="62" class="ccenter"/>
-        <text x="180" y="176" class="cbig">${esc(keyName)}</text>
-        <text x="180" y="200" class="csmall">${sig === 0 ? t('noAcc') : sig > 0 ? t('sharps', { n: sig }) : t('flats', { n: -sig })}</text>
-        <text x="180" y="220" class="csmall cvii">vii° ${esc(M.chordName(notes7[6], 'dim'))}</text>
+        <path d="${lensPath}" class="cwindow" aria-hidden="true"/>
+        <circle cx="180" cy="180" r="96" class="ccenter"/>
+        <text x="180" y="168" class="cbig">${esc(it.label)}</text>
+        <text x="180" y="194" class="csmall">${esc(it.names.map((n) => M.show(n)).join(' · '))}</text>
+        <text x="180" y="218" class="csmall ${it.fn ? `fn-txt fn-${it.fn}` : ''}">${esc(it.fn ? `${it.deg} · ${keyName} ${t('major')}` : t('ter.outKey', { key: `${keyName} ${t('major')}` }))}</text>
       </svg></div>
-      <div class="wheel-ctl"><button class="icon-btn" data-rot="-1" aria-label="${t('prog.rotLeft')}">↺</button><p class="pg-legend small"><span class="fn-dot fn-rest"></span>${FNL.rest} · <span class="fn-dot fn-away"></span>${FNL.away} · <span class="fn-dot fn-tense"></span>${FNL.tense}</p><button class="icon-btn" data-rot="1" aria-label="${t('prog.rotRight')}">↻</button></div>
+      <div class="wheel-ctl"><button class="icon-btn" data-rot="-1" aria-label="${t('ter.keyPrev')}">↺</button><div class="ter-legend"><p class="small center"><b>${t('ter.key')}: ${esc(keyName)} ${t('major')}</b> · ${sigTxt}</p><p class="pg-legend small"><span class="fn-dot fn-rest"></span>${FNL.rest} · <span class="fn-dot fn-away"></span>${FNL.away} · <span class="fn-dot fn-tense"></span>${FNL.tense}</p></div><button class="icon-btn" data-rot="1" aria-label="${t('ter.keyNext')}">↻</button></div>
       <p class="muted small center">${t('ter.hint')}</p>
       <section class="card info" aria-live="polite"></section>`;
     const wheel = $('.wheel', box);
@@ -171,38 +191,33 @@
       if (!dragged) return;
       wheel.classList.remove('dragging');
       let d = angAt(e) - d0.a0; if (d > 180) d -= 360; if (d < -180) d += 360;
-      const nk = (k - Math.round(d / 30) + 1200) % 12;
+      const ns = (sel - Math.round(d / 15) + 2400) % 24;
       setTimeout(() => { dragged = false; }, 0);
-      setKey(nk, d0.r0 + d);
+      c.rot3 = d0.r0 + d; pick(ns);
     };
     svgEl.addEventListener('pointerup', endDrag); svgEl.addEventListener('pointercancel', endDrag);
-    $$('[data-rot]', box).forEach((b) => b.onclick = () => setKey((k + +b.dataset.rot + 12) % 12));
-    function setKey(nk, fromRot) { if (fromRot != null) c.rot3 = fromRot; c.key = nk; save(); thirdsView(box); live(`${M.show(M.keyRoot(keyPc(nk)))} ${t('major')}`); }
-    const midisOf = (ch) => { const r = 48 + ch.pc; return [r, r + (ch.minor ? 3 : 4), r + 7]; };
-    const it = chordAt(sel); const a = chordAt(nbA); const b2 = chordAt(nbB);
-    const shared = (x, y) => x.tri.pcs.filter((q) => y.tri.pcs.includes(q)).map((q) => M.show(x.tri.notes[x.tri.pcs.indexOf(q)])).join(' + ');
-    const f = fnOf(sel);
+    // ↺ ↻ cambian de tonalidad y llevan la lupa a su I
+    $$('[data-rot]', box).forEach((bt) => bt.onclick = () => { c.key = (k + +bt.dataset.rot + 12) % 12; c.sel3 = 2 * c.key; save(); thirdsView(box); live(`${M.show(majorNotes(c.key)[0])} ${t('major')}`); });
+    const midisOf = (ch) => { const r = 48 + ch.pc; return ivOf(ch).map((v) => r + v); };
+    const shared = (x, y) => { const py = pcsOf(y); return pcsOf(x).map((q, i) => (py.includes(q) ? M.show(x.names[i]) : null)).filter(Boolean).join(' + '); };
     const QUAL = ['maj', 'm', 'm', 'maj', 'maj', 'm', 'dim']; const ROM = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
     const chordMidis = (deg) => { const base = 48 + M.pc(notes7[deg]); return [0, 2, 4].map((x) => { let m = 48 + M.pc(notes7[(deg + x) % 7]); while (m < base) m += 12; return m; }); };
-    $('.info', box).innerHTML = `<h2>${esc(it.label)} <small class="muted">${it.minor ? t('minor') : t('major')}</small></h2>
-      <p class="small ${f ? `fn-txt fn-${f[1]}` : 'muted'}">${f ? t('ter.inKey', { deg: f[0], key: `${keyName} ${t('major')}`, fn: FNL[f[1]] }) : t('ter.outKey', { key: `${keyName} ${t('major')}` })}</p>
-      <ul class="notes-line">${it.tri.notes.map((nn, q) => `<li class="note-pill ${q === 0 ? 'is-root' : ''}"><b>${esc(M.show(nn))}</b><small>${['R', it.minor ? '♭3' : '3', '5'][q]}</small></li>`).join('')}</ul>
-      <h3>${t('ter.similar')}</h3>
-      <div class="row2">${[a, b2].map((x) => { const fx = fnOf(x.s); return `<button class="chord-chip ter-sim ${fx ? `fn-${fx[1]}` : ''}" data-s="${x.s}"><b>${esc(x.label)}</b><small>${t('ter.sharesW', { notes: shared(it, x) })}</small></button>`; }).join('')}</div>
+    $('.info', box).innerHTML = `<h3>${t('ter.similar')}</h3>
+      <div class="row2">${[a, b2].map((x, i) => `<button class="chord-chip ter-sim ${x.fn ? `fn-${x.fn}` : ''}" data-s="${x.s}"><b>${i === 0 ? '← ' : ''}${esc(x.label)}${i === 1 ? ' →' : ''}</b><small>${t('ter.sharesW', { notes: shared(it, x) || '—' })}</small></button>`).join('')}</div>
       <div class="row2"><button class="btn primary" id="t-play">🔊 ${t('playChord')}</button><button class="btn ghost" id="t-cmp">⇄ ${t('ter.compare')}</button></div>
       <h3>${t('diatonic')} · ${esc(keyName)} ${t('major')}</h3>
       <div class="chord-row">${notes7.map((n, i) => `<button class="chord-chip fn-${['rest', 'away', 'rest', 'away', 'tense', 'rest', 'tense'][i]}" data-deg="${i}"><small>${ROM[i]}</small><b>${esc(M.chordName(n, QUAL[i]))}</b></button>`).join('')}</div>`;
     $('#t-play').onclick = () => A.strum(midisOf(it));
     $('#t-cmp').onclick = () => { [it, a, it, b2].forEach((x, i) => setTimeout(() => A.strum(midisOf(x)), i * 750)); };
     $$('.info [data-deg]', box).forEach((bt) => bt.onclick = () => A.strum(chordMidis(+bt.dataset.deg)));
-    const pick = (s) => { c.sel3 = s; save(); A.strum(midisOf(chordAt(s))); thirdsView(box); const g = $(`.cseg[data-s="${s}"]`, box); if (g) g.focus({ preventScroll: true }); live(chordAt(s).label); };
+    function pick(s) { c.sel3 = s; save(); A.strum(midisOf(chordAt(s))); thirdsView(box); const g = $(`.cseg[data-s="${s}"]`, box); if (g) g.focus({ preventScroll: true }); live(chordAt(s).label); }
     $$('.ter-sim', box).forEach((bt) => bt.onclick = () => pick(+bt.dataset.s));
     $$('.cseg', box).forEach((g) => {
       g.addEventListener('click', () => { if (!dragged) pick(+g.dataset.s); });
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(+g.dataset.s); }
         const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        if (d) { e.preventDefault(); pick((+g.dataset.s + d + 24) % 24); }
+        if (d) { e.preventDefault(); pick((sel + d + 24) % 24); }
       });
     });
   }

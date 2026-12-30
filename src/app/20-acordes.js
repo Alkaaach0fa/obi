@@ -1,17 +1,9 @@
   /* =========================== Acordes =========================== */
   const VOICING_CATS = [['all', 'vcAll'], ['open', 'vcOpen'], ['barre', 'vcBarre'], ['triad', 'vcTriad'], ['drop2', 'vcDrop2'], ['drop3', 'vcDrop3'], ['hendrix', 'vcHendrix']];
   // Nombres bien escritos de las notas del acorde
-  function chordSpelling(rootPc, iv) {
-    const minorish = iv.includes(3) && !iv.includes(4);
-    const sp = M.spellBest(rootPc, minorish ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 10]);
-    const flat = sp.root.includes('b') || sp.root === 'F';
-    const names = iv.map((v) => {
-      const p = M.mod12(rootPc + v);
-      const deg = { 0: 0, 2: 1, 14: 1, 13: 1, 15: 1, 3: 2, 4: 2, 5: 3, 17: 3, 18: 3, 6: 4, 7: 4, 8: 4, 9: 5, 21: 5, 20: 5, 10: 6, 11: 6 }[v];
-      const cand = sp.notes[deg];
-      return cand && M.pc(cand) === p ? cand : M.nameOf(p, flat);
-    });
-    return { root: sp.root, names, flat };
+  function chordSpelling(rootPc, iv, type = S.chord.type) {
+    const sp = M.spellChord(rootPc, iv, type);
+    return { root: sp.root, names: sp.names, flat: sp.root.includes('b') || sp.root === 'F' };
   }
 
   /* ---------- Acordes: Consulta | Detector ---------- */
@@ -72,7 +64,7 @@
         if (D.picks.length) scrollToFret($('.board-scroll', box), Math.min(...D.picks.map((p) => p.f)));
       }
     };
-    const label = (r) => `${M.chordName(nm(r.root), r.type)}${D.bass && r.inv !== 0 ? `/${M.show(nm(r.bassPc))}` : ''}`;
+    const label = (r) => `${chordLabel(r.root, r.type)}${D.bass && r.inv !== 0 ? `/${M.show(nm(r.bassPc))}` : ''}`;
     const drawRes = () => {
       const res = $('#cd-res'); const ms = midis();
       const pcs = [...new Set(ms.map(M.mod12))];
@@ -85,7 +77,7 @@
         const near = TH.detectChords(pcs).filter((c) => M.ID_TYPES.includes(c.type)).slice(0, 2);
         res.innerHTML = `<h2>${t('ui.sinCoincidenciaExacta')}</h2><p class="small">${notes}</p>
           <p class="muted small">${t('ui.noEsUnaTriadaNi')}</p>
-          ${near.length ? `<p class="small">${t('ui.loMasCercano')}: <b>${near.map((c) => esc(M.chordName(nm(c.root), c.type))).join(' · ')}</b></p>` : ''}`;
+          ${near.length ? `<p class="small">${t('ui.loMasCercano')}: <b>${near.map((c) => esc(chordLabel(c.root, c.type))).join(' · ')}</b></p>` : ''}`;
         return;
       }
       const top = list[0]; const alts = list.slice(1, 3);
@@ -189,7 +181,7 @@
     const draw = () => {
       const ty = curType();
       const iv = ty[3];
-      const { root: rootName, names, flat } = chordSpelling(c0.root, iv);
+      const { root: rootName, names, flat } = chordSpelling(c0.root, iv, c0.type);
       fillBass(iv, names);
       const bassPc = bassPcOf(iv);
       const pcs = iv.map((v) => M.mod12(c0.root + v));
@@ -211,7 +203,7 @@
       const use = TH.chordUse(c0.type, S.lang);
       $('#ch-pk-name').textContent = `${title} · ${S.lang === 'en' ? ty[2] : ty[1]}`;
       $('#ch-pk-notes').textContent = names.map((n) => M.show(n)).join(' · ');
-      $('#ch-info').innerHTML = `<h2>${esc(title)} <small class="muted">${esc(S.lang === 'en' ? ty[2] : ty[1])}</small></h2>${capoLine(c0.root, (pc) => M.chordName(M.nameOf(pc), c0.type))}
+      $('#ch-info').innerHTML = `<h2>${esc(title)} <small class="muted">${esc(S.lang === 'en' ? ty[2] : ty[1])}</small></h2>${capoLine(c0.root, (pc) => chordLabel(pc, c0.type))}
         <ul class="notes-line">${iv.map((v, k) => `<li class="note-pill ${v === 0 ? 'is-root' : ''}"><b>${esc(M.show(names[k]))}</b><small>${M.chordDegree(v, c0.type)}</small></li>`).join('')}${bassName && !pcs.includes(bassPc) ? `<li class="note-pill"><b>${esc(bassName)}</b><small>${t('bassNote')}</small></li>` : ''}</ul>
         ${use ? `<details class="use-d"><summary>💡 ${t('ui.dondeSeUsa')}</summary><p class="use small"><span>${esc(use)}</span></p></details>` : ''}`;
       // voicings
@@ -235,7 +227,7 @@
           const roots = v.frets.map((f, j) => (f >= 0 && M.mod12(tun[j] + f) === M.mod12(c0.root) ? j + 1 : 0)).filter(Boolean);
           const desc = v.frets.slice().reverse().map((f) => (f < 0 ? 'x' : f)).join('-');
           const INV = [t('ui.fundamental'), t('ui.n1AInv'), t('ui.n2AInv'), t('ui.n3AInv')];
-          const invTxt = v.inv >= 0 ? INV[v.inv] : `/${M.show(M.nameOf(v.bassPc))}`;
+          const invTxt = v.inv >= 0 ? INV[v.inv] : `/${M.show(M.nameOf(v.bassPc, flat))}`;
           const extra = `${invTxt}${v.barre ? ` · ${t('ui.cejilla')} ${v.barre.fret}` : ''}`;
           // 2.4.1: solo se dibujan de inmediato los primeros diagramas; el resto al acercarse al deslizar
           const dia = i < VC_EAGER ? M.chordDiagram(v.frets, v.labels, { lefty: S.lefty, title: desc, rootStrings: roots, fingers: v.fingers, barre: v.barre, capo: capoN(), capoLbl: t('capo.diag', { n: capoN() }) }) : '<span class="cd-ph" aria-hidden="true"></span>';

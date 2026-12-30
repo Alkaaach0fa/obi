@@ -330,7 +330,7 @@ window.OBI_AUDIO = (() => {
     { id: 'cumbia', group: 'latin', sig: '2/4', beats: 2, sub: 4, bars: 1, bpm: 95, p: { m: 'X.xxX.xx', k: 'x.......', x: '....x...', g: '..o...o.' } },
     { id: 'bolero', group: 'latin', beats: 4, sub: 4, bars: 1, bpm: 90, p: { m: 'x.o.x.o.x.o.x.o.', x: '....x.......x...', g: '..o.....o.o.....', G: '............x.x.', k: 'x.......x.......' } },
     { id: 'bossa', group: 'latin', sig: '2/4', beats: 2, sub: 4, bars: 2, bpm: 120, p: { k: 'x..xx..x|x..xx..x', h: 'o.o.o.o.|o.o.o.o.', x: 'x..x..x.|..x..x..' } },
-    { id: 'salsa', group: 'latin', sig: '2/2', cut: true, beats: 2, sub: 8, bars: 2, bpm: 90, p: { v: 'x.....x.....x...|....x...x.......', b: 'X...x...X...x...|X...x...X...x...', g: '............x.x.|............x.x.', G: '....o...........|....o...........', k: '......x.......x.|......x.......x.' } },
+    { id: 'salsa', group: 'latin', sig: '2/2', cut: true, beats: 2, sub: 8, bars: 2, bpm: 90, p: { v: 'x.....x.....x...|....x...x.......', b: 'X...x...X...x...|X...x...X...x...', g: '............x.x.|............x.x.', G: '....o...........|....o...........', k: '......x.....x...|......x.....x...' } },
     { id: 'funk', group: 'groove', beats: 4, sub: 4, bars: 1, bpm: 100, p: { k: 'x..x..x...x..x..', s: '....X..o.o..X..o', h: 'XoxoXoxoXoxoXoxo' } },
     { id: 'shuffle', group: 'groove', sig: '12/8', beats: 4, sub: 3, bars: 1, bpm: 100, p: { h: 'x.xx.xx.xx.x', k: 'x.....x.....', s: '...X.....X..' } },
     { id: 'reggae', group: 'groove', sig: '12/8', beats: 4, sub: 3, bars: 1, bpm: 75, p: { h: 'x.ox.ox.ox.o', k: '......x.....', x: '......X.....' } },

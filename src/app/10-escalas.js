@@ -172,6 +172,8 @@
         <label class="field"><span>${t('system')}</span><select id="sc-sys"><option value="all">${t('allNeck')}</option><option value="zones">${t('sysZones')}</option><option value="caged">CAGED</option><option value="3nps">${t('sys3nps')}</option></select></label>
         <label class="field"><span>${t('position')}</span><select id="sc-pos"></select></label>
         <p class="muted small" id="sc-sysmsg" role="status"></p>
+        <label class="field check switch"><input type="checkbox" role="switch" id="sc-join" ${sc0.join ? 'checked' : ''}><span>${t('join.toggle')}</span></label>
+        <div id="sc-route-box"><h3 class="lbl">${t('join.route')}</h3><div id="sc-route">${seg([['updown', t('join.updown')], ['diag', t('join.diag')]], sc0.route || 'updown', t('join.route'))}</div><p class="muted small" id="sc-route-hint"></p></div>
         <label class="field"><span>${t('overChord')}</span><select id="sc-over"></select></label>
         ${fretSelect('sc-frets')}`)}
       ${sheetSrc('play', t('ui.reproducir'), `
@@ -201,7 +203,7 @@
     };
     const fillOver = (sc, sp) => {
       const sel = $('#sc-over');
-      const chords = TH.diatonicChords(sc.iv);
+      const chords = sc.id === 'bluesMin9' ? [] : TH.diatonicChords(sc.iv);
       sel.innerHTML = `<option value="none">${t('overNone')}</option>${chords.map((c) => `<option value="${c.d}">${c.rom} · ${esc(M.show(sp.notes[c.d]))}${esc(c.sym.replace('maj7', 'maj7').replace('°7', '°7'))}</option>`).join('')}`;
       sel.disabled = !chords.length;
       sel.value = chords.length && sc0.over !== 'none' && chords[+sc0.over] ? String(sc0.over) : 'none';
@@ -215,18 +217,31 @@
       msg.textContent = sc0.sys === 'caged' && !positions ? (isBass() ? t('cagedBass') : t('cagedNeedsStd')) : sc0.sys === '3nps' ? t('npsHint') : sc0.sys === 'caged' ? t('cagedHint') : '';
       fillPos(positions);
       const pos = positions && sc0.pos >= 0 ? positions[sc0.pos] : null;
+      // 0.2.7: unir posiciones. Se muestran dos posiciones contiguas (la elegida y la siguiente; la última se une con la
+      // anterior). Las notas que comparten son el "puente": ahí se cambia de una a otra sin saltos.
+      const canJoin = !!(pos && positions.length > 1);
+      const pair = canJoin && sc0.join ? (sc0.pos < positions.length - 1 ? [sc0.pos, sc0.pos + 1] : [sc0.pos - 1, sc0.pos]) : null;
+      const joinA = pair ? positions[pair[0]] : null; const joinB = pair ? positions[pair[1]] : null;
+      $('#sc-join').disabled = !canJoin; $('#sc-join').checked = !!sc0.join && canJoin;
+      $('#sc-route-box').hidden = !pair;
+      // nombre de cada posición: la forma en CAGED (Forma E), el número en las demás (Posición 2)
+      const pName = (i) => (positions[i].shape ? t('join.shapeN', { s: positions[i].shape }) : t('join.posN', { n: i + 1 }));
+      if (pair) $('#sc-route-hint').textContent = t(sc0.route === 'diag' ? 'join.diagHint' : 'join.updownHint', { a: pName(pair[0]), b: pName(pair[1]) });
       const chords = fillOver(sc, sp);
       const over = sc0.over !== 'none' && chords[+sc0.over] ? chords[+sc0.over] : null;
       const ta = over ? TH.targetAvoid(sc0.root, sc.iv, over) : null;
-      if (pos) { const keys = new Set(pos.cells.map((c) => `${c.s}-${c.f}`)); marks.forEach((m) => { m.dim = !keys.has(`${m.s}-${m.f}`); }); }
+      if (pair) {
+        const ka = new Set(joinA.cells.map((c) => `${c.s}-${c.f}`)); const kb = new Set(joinB.cells.map((c) => `${c.s}-${c.f}`));
+        marks.forEach((m) => { const k = `${m.s}-${m.f}`; const a = ka.has(k); const b = kb.has(k); m.dim = !a && !b; m.cls = a && b ? 'jab' : a ? 'ja' : b ? 'jb' : ''; });
+      } else if (pos) { const keys = new Set(pos.cells.map((c) => `${c.s}-${c.f}`)); marks.forEach((m) => { m.dim = !keys.has(`${m.s}-${m.f}`); }); }
       if (ta) marks.forEach((m) => { m.tgt = ta.tgt.includes(m.pc); m.avoid = ta.avoid.includes(m.pc); });
-      current = { sc, marks, sp, pos };
+      current = { sc, marks, sp, pos, joinA, joinB };
       const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
       const use = TH.scaleUse(sc, S.lang);
       $('#sc-pk-name').textContent = name;
       $('#sc-pk-notes').textContent = sp.notes.map((n) => M.show(n)).join(' · ');
       $('#sc-info').innerHTML = `<h2 class="with-star"><span>${esc(name)}</span>${starBtn(favHasSc(sc0.root, sc0.id), 'id="sc-star"')}</h2><p class="muted">${esc(M.groupName(sc.group, S.lang))} · ${sc.iv.length} ${S.lang === 'en' ? 'notes' : 'notas'}</p>
-        ${capoLine(M.pc(sp.root), (pc) => `${M.show(M.nameOf(pc))} ${M.scaleName(sc, S.lang)}`)}
+        ${capoLine(M.pc(sp.root), (pc) => `${M.show(M.spellBest(pc, sc.iv).root)} ${M.scaleName(sc, S.lang)}`)}
         ${sc.styles.length && S.show.styles !== false ? `<div class="sty-tags" aria-label="${t('ui2.styles')}">${sc.styles.map((k) => `<button class="sty-tag" data-sty-open="${k}" aria-label="${esc(`${t('ui2.searchStyle')}: ${M.styleName(k, S.lang)}`)}">${esc(M.styleName(k, S.lang))}</button>`).join('')}</div>` : ''}
         <ul class="notes-line" aria-label="${t('notes')}">${sc.iv.map((v, k) => `<li class="note-pill ${v === 0 ? 'is-root' : ''}"><b>${esc(M.show(sp.notes[k]))}</b><small>${M.INTERVALS[v]}</small></li>`).join('')}</ul>
         <p class="small">${t('formula')}: <b>${M.formula(sc.iv, S.lang)}</b></p>
@@ -239,15 +254,15 @@
       $('#sc-hf').onclick = () => { closeSheet(); harmonicField(sc0.root, sc, sp); };
       const pg = $('#sc-pager');
       pg.hidden = !positions || !positions.length;
-      if (!pg.hidden) $('#pg-lbl').textContent = pos ? pos.label : t('allPositions');
+      if (!pg.hidden) $('#pg-lbl').textContent = pair ? `${pName(pair[0])} → ${pName(pair[1])}` : pos ? pos.label : t('allPositions');
       if (!det.on) {
         const fb = board(marks, { what: name });
         $('#sc-board').innerHTML = fb.svg;
         $('#sc-board').dataset.tapmode = '';
         bindBoardTaps($('#sc-board'));
-        if (pos) scrollToFret($('#sc-board'), pos.a);
+        if (pos) scrollToFret($('#sc-board'), pair ? Math.min(joinA.a, joinB.a) : pos.a);
       }
-      $('#sc-legend').innerHTML = ta ? `<span class="lg-tgt">◎ ${t('legendTarget', { chord: esc(`${M.show(sp.notes[over.d])}${over.sym}`) })}</span> · <span class="lg-avoid">⊘ ${t('legendAvoid')}</span>` : '';
+      $('#sc-legend').innerHTML = pair ? `<span class="lg-ja">● ${esc(pName(pair[0]))}</span> · <span class="lg-jb">● ${esc(pName(pair[1]))}</span> · <span class="lg-jab">◎ ${t('join.bridge')}</span>` : ta ? `<span class="lg-tgt">◎ ${t('legendTarget', { chord: esc(`${M.show(sp.notes[over.d])}${over.sym}`) })}</span> · <span class="lg-avoid">⊘ ${t('legendAvoid')}</span>` : '';
       $('#sc-list').innerHTML = positionsList(pos ? marks.filter((m) => !m.dim) : marks);
       $('#sc-share').onclick = () => SH.shareCard({ title: name, lines: [sp.notes.map((n) => M.show(n)).join(' · '), `${t('formula')}: ${M.formula(sc.iv, S.lang)}`, `${t('tuning')}: ${tuningText()}${pos ? ` · ${pos.label}` : ''}`], svg: $('#sc-board svg'), file: `OBI ${name}`, t });
       $('#sc-copy').onclick = () => SH.copyText(`${name}\n${t('notes')}: ${sp.notes.map((n) => M.show(n)).join(' ')}\n${t('degrees')}: ${sc.iv.map((v) => M.INTERVALS[v]).join(' ')}\n${t('formula')}: ${M.formula(sc.iv, S.lang)}\n${t('tuning')}: ${tuningText()}${pos ? `\n${t('position')}: ${pos.label}` : ''}${use ? `\n${use}` : ''}\n— OBI`, t);
@@ -263,6 +278,8 @@
     $('#pg-next').onclick = () => stepPos(1);
     $('#sc-sys').onchange = (e) => { sc0.sys = e.target.value; sc0.pos = e.target.value === 'all' ? -1 : 0; stopPlay(); draw(); };
     $('#sc-pos').onchange = (e) => { sc0.pos = +e.target.value; stopPlay(); draw(); };
+    $('#sc-join').onchange = (e) => { sc0.join = e.target.checked; stopPlay(); draw(); live(sc0.join ? $('#pg-lbl').textContent : t('join.off')); };
+    bindRadios($('#sc-route'), '[data-v]', (b) => { sc0.route = b.dataset.v; $$('#sc-route [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); stopPlay(); draw(); });
     $('#sc-over').onchange = (e) => { sc0.over = e.target.value; draw(); };
     $('#sc-dir').onchange = (e) => { sc0.dir = e.target.value; save(); };
     $('#sc-frets').onchange = (e) => { S.frets = +e.target.value; save(); stopPlay(); draw(); };
@@ -295,7 +312,7 @@
         const chordTones = (c) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct ? new Set(ct[3].map((v) => M.mod12(c.root + v))).size : pcs.length; };
         html += `<div class="det-head"><h3>${t('detScales')}</h3>${seg([['common', t('ui.masComunes')], ['all', t('ui.todas')]], all ? 'all' : 'common', t('ui.filtroDeEscalas'))}</div>
           <div class="res-chips">${scs.map((r, i) => { const sc = M.SCALES[r.id]; return `<button class="chip res" data-sc="${i}" aria-label="${esc(`${M.show(M.spellBest(r.root, sc.iv).root)} ${M.scaleName(sc, S.lang)}: ${sc.iv.length} ${t('ui.notas')}, ${pcs.length}/${pcs.length} ${t('ui.coinciden')}`)}">${r.common ? '<span class="star" aria-hidden="true">★</span> ' : ''}${esc(M.show(M.spellBest(r.root, sc.iv).root))} ${esc(M.scaleName(sc, S.lang))}<small>${sc.iv.length} ${t('ui.notas')} · ${pcs.length}/${pcs.length} ✓${r.exact ? ` · ${t('ui.exacta')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>
-          <h3>${t('detChords')}</h3><div class="res-chips">${chs.map((c, i) => { const n = chordTones(c); const hit = pcs.filter((p) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct && ct[3].some((v) => M.mod12(c.root + v) === p); }).length; return `<button class="chip res" data-ch="${i}">${esc(M.chordName(M.nameOf(c.root), c.type))}<small>${n} ${t('ui.notas')} · ${hit}/${pcs.length} ✓${c.kind === 'exact' ? ` · ${t('ui.exacto')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
+          <h3>${t('detChords')}</h3><div class="res-chips">${chs.map((c, i) => { const n = chordTones(c); const hit = pcs.filter((p) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct && ct[3].some((v) => M.mod12(c.root + v) === p); }).length; return `<button class="chip res" data-ch="${i}">${esc(chordLabel(c.root, c.type))}<small>${n} ${t('ui.notas')} · ${hit}/${pcs.length} ✓${c.kind === 'exact' ? ` · ${t('ui.exacto')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
         detBox.innerHTML = html;
         bindRadios($('.det-head', detBox), '[data-v]', (b) => { S.scale.detAll = b.dataset.v === 'all'; save(); drawDet(); $(`.det-head [data-v="${b.dataset.v}"]`, detBox).focus(); });
         // al tocar una tarjeta se sale del detector y se carga la escala / el acorde en el mástil
@@ -362,9 +379,24 @@
     let bpm = S.metro.bpm;
     const playBtn = $('#sc-play');
     function stopPlay() { A.Seq.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.classList.remove('on'); playBtn.firstElementChild.textContent = '▶'; $$('#sc-board .mk.on').forEach((m) => m.classList.remove('on')); Wake.update(); }
+    // recorrido de dos posiciones unidas: "Subir en una y bajar en la otra" o "Diagonal" (sube cambiando de posición en el puente)
+    function joinPath() {
+      const { joinA: A1, joinB: B1 } = current;
+      const uniq = (cells) => { const seen = new Set(); return cells.slice().sort((x, y) => x.m - y.m).filter((c) => (seen.has(c.m) ? false : seen.add(c.m))); };
+      const ua = uniq(A1.cells); const ub = uniq(B1.cells);
+      if (sc0.route !== 'diag') return [...ua, ...ub.slice().reverse()];
+      // diagonal: del grave de la primera al agudo de la segunda; cambia de posición en la nota puente del medio
+      const shared = ua.filter((c) => ub.some((d) => d.m === c.m)).map((c) => c.m);
+      const pivot = shared.length ? shared[Math.floor(shared.length / 2)] : Infinity;
+      const lo = Math.min(ua[0].m, ub[0].m); const hi = Math.max(ua[ua.length - 1].m, ub[ub.length - 1].m);
+      const up = [];
+      for (let m = lo; m <= hi; m++) { const a = ua.find((c) => c.m === m); const b = ub.find((c) => c.m === m); const pick = m < pivot ? (a || b) : (b || a); if (pick) up.push(pick); }
+      return [...up, ...up.slice(0, -1).reverse()];
+    }
     function scalePath() {
       const { sc, pos } = current;
       const tun = tuning();
+      if (current.joinA && sc0.dir !== 'arp') return joinPath();
       let notes;
       if (pos) {
         const seen = new Set(); notes = [];
@@ -479,7 +511,7 @@
 
   function harmonicField(rootPc, sc, sp) {
     const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
-    const chords = TH.diatonicChords(sc.iv);
+    const chords = sc.id === 'bluesMin9' ? [] : TH.diatonicChords(sc.iv); // la blues con 9.ª no es diatónica (♭5 y 5)
     const m = modal(`<h2 class="sheet-title">${t('ui.campoArmonico')}</h2><p class="muted small">${esc(name)} · ${esc(tuningName())}</p><div class="hf-seg"></div><div class="hf-list" role="list"></div>`, { label: t('ui.campoArmonico'), cls: 'sheet' });
     const list = m.el.querySelector('.hf-list');
     if (!chords.length) {
@@ -498,10 +530,12 @@
         const type = chordTypeFor(tones);
         const names = tones.map((_, k) => M.show(sp.notes[(c.d + 2 * k) % 7]));
         // un solo cifrado para tríadas y tétradas (el mismo de la pantalla Acordes)
-        const sym = M.chordSymbol(type || ({ 'maj7♯5': 'maj7s5', '°7': 'dim7' }[c.sym] || 'maj'));
-        const romBase = c.rom.replace(/[°+]/g, '');
-        const rom = tet ? `${romBase} ${sym}` : (sym ? `${romBase} ${sym}` : romBase);
-        return { c, tones, pcRoot, type, names, title: M.chordName(sp.notes[c.d], type || 'maj'), rom };
+        const sym = type ? M.chordSymbol(type) : (tet ? c.sym : c.triSym);
+        const romBase = c.rom.replace(/°\(𝄫3\)|\(♭5\)|[°+?]/g, '');
+        const rom = sym ? `${romBase} ${sym}` : romBase;
+        // sin cifrado común (p. ej. 3.ª disminuida y 5.ª disminuida): se muestran sus notas y no se abre en Acordes
+        const title = type ? M.chordName(sp.notes[c.d], type) : `${M.show(sp.notes[c.d])}${sym || ''}${c.named ? '' : ` (${t('ui2.noCommonName')})`}`;
+        return { c, tones, pcRoot, type, names, title, rom };
       });
       list.innerHTML = items.map((it, i) => `<div class="hf-item" role="listitem">
           <b class="hf-rom" aria-label="${t('ui.grado')} ${esc(it.rom)}">${esc(it.rom)}</b>

@@ -35,7 +35,7 @@
   function recOrigin(tab) {
     try {
       if (tab === 'scales') { const sc = M.SCALES[S.scale.id]; const sp = M.spellBest(S.scale.root, sc.iv); return { from: 'scales', title: `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}` }; }
-      if (tab === 'chords') return { from: 'chords', title: M.chordName(M.nameOf(S.chord.root), S.chord.type) };
+      if (tab === 'chords') return { from: 'chords', title: chordLabel(S.chord.root, S.chord.type) };
       if (tab === 'circles' && S.circle.tab === 'prog') { const P = S.prog; return { from: 'prog', title: progKeyName(), prog: { key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat, drum: P.drum || '' } }; }
       if (tab === 'circles') return { from: 'circles', title: t('tabCircles') };
     } catch (e) { /* nada */ }

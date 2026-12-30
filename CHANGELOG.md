@@ -2,6 +2,25 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.7 — 30 dic 2026
+### Unir posiciones (Escalas)
+- En Posición y capas, con zonas, 3NPS o CAGED: "Unir con la siguiente posición". El mástil muestra dos posiciones contiguas con colores distintos y marca el puente (las notas que están en las dos). En CAGED se nombran por su forma (Forma E → Forma D); la última se une con la anterior.
+- Recorrido: "Subir y bajar" (sube por la primera y baja por la segunda) o "Diagonal" (sube y se pasa a la segunda en una nota puente). El mástil marca cada nota en su cuerda y traste mientras suena.
+
+### Círculos
+- Terceras rediseñado: ya no repite el círculo de quintas. Un solo anillo de 24 casillas que alterna mayor y menor (Do · Mim · Sol · Sim…), con una lupa fija arriba (acorde elegido y sus dos acordes parecidos), el centro dedicado al acorde y los 7 acordes de la tonalidad como un arco continuo coloreado por función, con el vii° en su lugar.
+- Quintas: los acordes de la ventana se escriben con la letra de su grado (en Fa♯ mayor el V es Do♯, antes aparecía Re♭).
+
+### Auditoría musical
+- Ortografía por grado en toda la app. Acordes: Do° = Do · Mi♭ · Sol♭ (antes Fa♯), Do°7 con Si𝄫, Do7♭9 con Re♭, ♭13 y ♯11 con su letra. Escalas de 5, 6, 8 o más notas: la blues en La lleva Mi♭ (antes Re♯), tonos enteros con ♯4 ♯5 ♯6, bebop y disminuidas por grado.
+- Progresiones: cada acorde se escribe según su grado en la tonalidad (en Fa♯ mayor el vii° es Mi♯°, antes Fa°).
+- La enarmonía automática usa el mismo criterio en Escalas, Acordes y Círculos (en empate, sostenidos; antes Escalas escribía Sol♭ mayor y Círculos Fa♯ mayor).
+- Campo armónico: calidades reales en escalas exóticas (nuevo tipo de acorde "Mayor ♭5"; las tríadas sin cifrado común se indican como tales). La blues con 9.ª ya no ofrece campo armónico (no es diatónica).
+- Detector de acordes: reconoce también novenas, oncenas, trecenas y alterados completos (antes solo tríadas y séptimas).
+- Man gong es la pentatónica blues **menor** (decía mayor); la Ritusen se encuentra también como blues mayor.
+- Ampolletas corregidas (distorsión y séptimas, cuerda al aire como bordón). Salsa: el bajo del tumbao va en el 2 y y en el 4.
+- Pruebas nuevas: auditoría del motor (1236 escalas, 24 tonalidades, 456 acordes, intervalos, detector y cadena de terceras) y auditoría en pantalla (473 nombres en Quintas, Terceras, Progresiones y Acordes en las 12 tonalidades).
+
 ## 0.2.6.1 — 30 dic 2026
 - Metrónomo sin golpes saltados: los golpes se preparan en el reloj de audio con 1 s de anticipación (antes 0,12 s), así los tirones del teléfono (Bluetooth, grabación, otra app) no los atrasan. Si un golpe no alcanza a prepararse, se omite en vez de sonar corrido; el pulso nunca se desplaza. Lo mismo en Progresiones. Prueba nueva: con el teléfono congelado 700 ms a 300 BPM no se omite ningún golpe (con el búfer anterior se omitían 12).
 - Los cambios en marcha (acentos, tempo, compás, subdivisión, ritmo) entran en el compás siguiente; la celda editada queda marcada con borde punteado hasta que el cambio suena. Detener y volumen siguen siendo inmediatos.

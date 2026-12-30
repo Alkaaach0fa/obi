@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Metrónomo sin golpes saltados (búfer de 1 s), cambios que entran al compás siguiente, cuenta inicial con baquetas y ritmos con su compás real. Grabar práctica desde Escalas, Acordes y Progresiones. Nuevo Manual de OBI en Ajustes, con búsqueda e índice."
+          body: "OBI ${{ env.OBI_VER }} — Unir posiciones en Escalas (puente, subir y bajar, diagonal). Círculo de terceras rediseñado como cadena de 24 acordes. Auditoría musical completa: ortografía por grado en escalas, acordes y progresiones, detector ampliado a novenas, oncenas y trecenas."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

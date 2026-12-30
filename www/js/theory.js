@@ -74,10 +74,14 @@ window.OBI_THEORY = (() => {
     return iv.map((_, d) => {
       const tones = [0, 2, 4, 6].map((k) => iv[(d + k) % 7] + (d + k >= 7 ? 12 : 0) - iv[d]);
       const third = tones[1]; const fifth = tones[2]; const sev = tones[3];
-      let q = third === 4 ? (fifth === 8 ? '+' : '') : fifth === 6 ? '°' : 'm';
-      let sym = third === 4 ? (fifth === 8 ? 'maj7♯5' : sev === 11 ? 'maj7' : '7') : fifth === 6 ? (sev === 9 ? '°7' : 'm7♭5') : sev === 11 ? 'm(maj7)' : 'm7';
-      const rom = third === 3 ? ROMAN[d].toLowerCase() : ROMAN[d];
-      return { d, rel: iv[d], tones, rom: rom + (q === '°' ? '°' : q === '+' ? '+' : ''), sym };
+      // 0.2.6.2: calidad según la 3.ª y la 5.ª reales (en escalas exóticas aparecen mayor ♭5 y tríadas con 3.ª disminuida)
+      const TQ = { '4,7': ['', 'U'], '3,7': ['', 'l'], '3,6': ['°', 'l'], '4,8': ['+', 'U'], '4,6': ['(♭5)', 'U'], '2,6': ['°(𝄫3)', 'l'] };
+      const tq = TQ[`${third},${fifth}`] || ['?', third >= 4 ? 'U' : 'l'];
+      const sym = third === 4 ? (fifth === 8 ? (sev === 11 ? 'maj7♯5' : '7♯5') : fifth === 6 ? (sev === 11 ? 'maj7♭5' : '7♭5') : sev === 11 ? 'maj7' : '7')
+        : third === 3 ? (fifth === 6 ? (sev === 9 ? '°7' : 'm7♭5') : sev === 11 ? 'm(maj7)' : 'm7') : '';
+      const rom = (tq[1] === 'U' ? ROMAN[d] : ROMAN[d].toLowerCase()) + tq[0];
+      const named = !!TQ[`${third},${fifth}`] && third !== 2;
+      return { d, rel: iv[d], tones, rom, sym, named, triSym: tq[0] };
     });
   }
   // Devuelve pcs objetivo (tonos del acorde) y a evitar (nota de la escala medio tono sobre un tono del acorde)

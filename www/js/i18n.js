@@ -770,9 +770,9 @@ window.OBI_I18N = (() => {
     "circles3": {
       "t": "Círculo de terceras",
       "b": [
-        "Los acordes van encadenados de tercera en tercera: los mayores afuera y los menores adentro. Cada uno comparte dos notas con los de al lado.",
+        "Los acordes van encadenados de tercera en tercera, alternando mayor y menor. Cada uno comparte dos notas con los de al lado.",
         "Para cambiar un acorde sin que la canción se desarme, usa uno de al lado: {n:C} por {m:A} (su relativo menor) o por {m:E}.",
-        "La ventana marca los acordes de la tonalidad que queda arriba, con los mismos colores que en Quintas."
+        "Los 7 acordes de la tonalidad forman un arco seguido, con los mismos colores que en Quintas, y el vii° en su lugar de la cadena."
       ],
       "a": [
         "Para armonizar una melodía: si la nota está en dos acordes vecinos, sirve cualquiera de los dos.",
@@ -785,12 +785,12 @@ window.OBI_I18N = (() => {
       "b": [
         "El rombo marca la tónica. Comenzar y terminar en ella hace que la escala suene resuelta.",
         "Domina una posición antes de recorrer todo el mástil.",
-        "Deja sonar la cuerda grave al aire mientras tocas: así se percibe el color de cada nota."
+        "Si la tónica es una cuerda al aire, déjala sonar mientras tocas (o activa el bordón): así se percibe el color de cada nota."
       ],
       "a": [
         "Dórico y eólico difieren en una sola nota, la 6.ª. Tócalos uno después del otro para notar el cambio.",
         "Al improvisar, apoya las notas del acorde en los tiempos fuertes y usa las demás como notas de paso.",
-        "Tres notas por cuerda favorece el legato rápido; el sistema CAGED, la ubicación de los acordes."
+        "Tres notas por cuerda favorece el legato rápido; el sistema CAGED, la ubicación de los acordes. Con “Unir posiciones” practicas el paso de una a otra."
       ]
     },
     "chords": {
@@ -812,7 +812,7 @@ window.OBI_I18N = (() => {
         "El 7 pide resolver; el maj7 suena luminoso y sereno; el m7, más relajado."
       ],
       "a": [
-        "Con mucha distorsión conviene omitir la 5.ª: el acorde se oye más definido.",
+        "Con mucha distorsión, menos notas suenan más claras: en las séptimas, prueba la forma sin 5.ª (fundamental, 3.ª y 7.ª).",
         "Un acorde 7 resuelve con naturalidad hacia el acorde situado una quinta abajo: {n:G}7 → {n:C}."
       ]
     },
@@ -902,9 +902,9 @@ window.OBI_I18N = (() => {
     "circles3": {
       "t": "Circle of thirds",
       "b": [
-        "Chords are chained a third apart: majors outside, minors inside. Each one shares two notes with its neighbors.",
+        "Chords are chained a third apart, alternating major and minor. Each one shares two notes with its neighbors.",
         "To swap a chord without derailing the song, use a neighbor: {n:C} for {m:A} (its relative minor) or {m:E}.",
-        "The window marks the chords of the key at the top, in the same colors as Fifths."
+        "The 7 chords of the key form one unbroken arc, in the same colors as Fifths, with vii° in its place in the chain."
       ],
       "a": [
         "To harmonize a melody: if the note is in two neighboring chords, either one works.",
@@ -917,12 +917,12 @@ window.OBI_I18N = (() => {
       "b": [
         "The diamond marks the root. Starting and ending on it makes the scale sound resolved.",
         "Master one position before covering the whole neck.",
-        "Let the low open string ring while you play: it brings out the colour of each note."
+        "If the root is an open string, let it ring while you play (or turn on the drone): it brings out the colour of each note."
       ],
       "a": [
         "Dorian and Aeolian differ by a single note, the 6th. Play one after the other to hear the change.",
         "When improvising, place chord tones on the strong beats and use the others as passing notes.",
-        "Three notes per string favours fast legato; the CAGED system helps you locate chords."
+        "Three notes per string favours fast legato; the CAGED system helps you locate chords. “Join positions” trains moving from one to the next."
       ]
     },
     "chords": {
@@ -944,7 +944,7 @@ window.OBI_I18N = (() => {
         "A 7 chord wants to resolve; maj7 sounds bright and calm; m7, more relaxed."
       ],
       "a": [
-        "With heavy distortion, leaving out the 5th keeps the chord clearer.",
+        "With heavy distortion, fewer notes sound clearer: for sevenths, try the shape without the 5th (root, 3rd and 7th).",
         "A 7 chord resolves naturally to the chord a fifth below: {n:G}7 → {n:C}."
       ]
     },
@@ -1111,12 +1111,12 @@ window.OBI_I18N = (() => {
     tpl: { pop: 'Pop · I–V–vi–IV', ballad: 'Ballad · I–vi–IV–V', canon: 'Canon', rock: 'Rock · I–♭VII–IV', blues: '12-bar blues', jazz: 'Jazz · ii–V–I', bolero: 'Bolero', cumbia: 'Cumbia · i–iv–V', andaluza: 'Andalusian cadence', metal: 'Metal · i–♭VI–♭VII' },
   };
   // 0.2.5.1: Terceras con rueda que gira y acordes parecidos
-  S.es.ter = { sub: 'Los 24 acordes mayores y menores, encadenados por terceras. Gira el círculo para elegir tonalidad y toca un acorde para ver sus acordes parecidos.',
-    hint: 'Gira el círculo (arrastra o usa ↺ ↻). Afuera van los mayores y adentro los menores; los de al lado comparten dos notas.',
-    similar: 'Acordes parecidos', sharesW: 'comparte {notes}', compare: 'Comparar', inKey: '{deg} en {key} · {fn}', outKey: 'Fuera de {key}', simHint: 'Acordes parecidos (comparten dos notas)' };
-  S.en.ter = { sub: 'All 24 major and minor triads, chained by thirds. Turn the circle to pick a key and tap a chord to see its similar chords.',
-    hint: 'Turn the circle (drag or use ↺ ↻). Majors sit outside and minors inside; neighbors share two notes.',
-    similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)' };
+  S.es.ter = { sub: 'Los 24 acordes mayores y menores en una sola cadena de terceras: cada uno comparte dos notas con los de al lado. Toca un acorde para verlo con sus acordes parecidos.',
+    hint: 'Arrastra el anillo o toca un acorde para llevarlo a la lupa de arriba. Los colores marcan los 7 acordes de la tonalidad; ↺ ↻ cambian de tonalidad.',
+    similar: 'Acordes parecidos', sharesW: 'comparte {notes}', compare: 'Comparar', inKey: '{deg} en {key} · {fn}', outKey: 'Fuera de {key}', simHint: 'Acordes parecidos (comparten dos notas)', key: 'Tonalidad', keyPrev: 'Tonalidad anterior', keyNext: 'Tonalidad siguiente' };
+  S.en.ter = { sub: 'All 24 major and minor triads in a single chain of thirds: each one shares two notes with its neighbors. Tap a chord to see it with its similar chords.',
+    hint: 'Drag the ring or tap a chord to bring it into the lens at the top. Colors mark the 7 chords of the key; ↺ ↻ change the key.',
+    similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)', key: 'Key', keyPrev: 'Previous key', keyNext: 'Next key' };
   // 0.2.6: ritmos de batería y grabar práctica
   S.es.rhy = { title: 'Ritmo', click: 'Clic', clickSub: 'Metrónomo clásico', hint: 'Al elegir un ritmo se propone su tempo; lo puedes cambiar. El volumen del pulso controla la batería.',
     suggested: '≈ {n} BPM', half: '(a la blanca)', countIn: 'Cuenta inicial', backing: 'Acompañamiento', none: 'Ninguno',
@@ -1132,6 +1132,14 @@ window.OBI_I18N = (() => {
   S.en.rec = { title: 'Record practice', start: 'Record', stop: 'Stop', withMetro: 'Include the metronome in the recording', withSound: 'Include the app sound (metronome, scale, progression)', recording: 'Recording', takesHere: 'Takes from this section', seeAll: 'See all takes (Metronome)', openProg: 'Open progression', btWarn: 'A Bluetooth speaker or headphones seem to be connected. While recording, Android may switch them to call mode (worse sound, dropouts). To record, use wired headphones or the phone speaker.',
     hint: 'Headphones give a cleaner take. Takes are stored only on this phone; each can last up to 10 minutes.', take: 'Take {n}', empty: 'No takes yet.',
     play: 'Listen', share: 'Share', del: 'Delete', confirmDel: 'Delete?', saved: 'Take saved', noMic: 'Could not use the microphone.', unsupported: 'This device can’t record.' };
+  // 0.2.7: unir posiciones
+  S.es.join = { toggle: 'Unir con la siguiente posición', route: 'Recorrido', updown: 'Subir y bajar', diag: 'Diagonal', posN: 'Posición {n}', shapeN: 'Forma {s}', bridge: 'Puente (en las dos)', off: 'Una sola posición',
+    updownHint: 'Sube por {a} y baja por {b}: así se aprende a pasar de una a otra.', diagHint: 'Sube empezando en {a} y pásate a {b} en una nota puente, como al recorrer el mástil en diagonal.' };
+  S.en.join = { toggle: 'Join with the next position', route: 'Route', updown: 'Up and down', diag: 'Diagonal', posN: 'Position {n}', shapeN: '{s} shape', bridge: 'Bridge (in both)', off: 'Single position',
+    updownHint: 'Go up through {a} and down through {b}: the way to learn moving from one to the other.', diagHint: 'Go up starting in {a} and switch to {b} on a bridge note, like crossing the neck diagonally.' };
+  // 0.2.6.2: auditoría musical
+  Object.assign(S.es.ui2, { noCommonName: 'sin cifrado común' });
+  Object.assign(S.en.ui2, { noCommonName: 'no common symbol' });
   // 0.2.6.1: manual
   S.es.man = { title: 'Manual de OBI', sub: 'Todas las funciones, con búsqueda e índice', search: 'Buscar en el manual', searchPh: 'Buscar: capotraste, cuenta inicial, zurdo…', index: 'Índice', goTo: 'Ir a la pantalla', loading: 'Cargando…', results: '{n} temas encontrados', none: 'Sin resultados. Prueba con otra palabra.', error: 'No se pudo abrir el manual.' };
   S.en.man = { title: 'OBI manual', sub: 'Every feature, with search and index (Spanish for now)', search: 'Search the manual', searchPh: 'Search: capo, count-in, left-handed…', index: 'Contents', goTo: 'Go to screen', loading: 'Loading…', results: '{n} topics found', none: 'No results. Try another word.', error: 'Could not open the manual.' };
