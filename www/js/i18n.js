@@ -874,7 +874,7 @@ window.OBI_I18N = (() => {
       ]
     },
     "practice": {
-      "t": "Práctica",
+      "t": "Aprendizaje",
       "b": [
         "Excelente significa que acertaste rápido; Buena, que acertaste tras pensarlo. Ambas cuentan.",
         "Cinco minutos diarios rinden más que una hora a la semana."
@@ -1006,7 +1006,7 @@ window.OBI_I18N = (() => {
       ]
     },
     "practice": {
-      "t": "Practice",
+      "t": "Learning",
       "b": [
         "Excellent means you answered correctly and quickly; Good, correctly after some thought. Both count.",
         "Five minutes a day achieve more than an hour once a week."
@@ -1074,13 +1074,13 @@ window.OBI_I18N = (() => {
   S.es.capo = { title: 'Capotraste', short: 'Capotraste en el {n}', fret: 'traste', none: 'Sin capotraste', remove: 'Quitar', less: 'Bajar el capotraste un traste', more: 'Subir el capotraste un traste',
     viewShape: 'Ver formas', viewReal: 'Ver sonido real', soundsAs: 'suena como', shapeIs: 'se digita como',
     helpNone: 'El capotraste (cejilla móvil) sube todas las cuerdas a la vez. Elige el traste para ver acordes y escalas con él. El afinador no cambia: se afina sin capotraste.',
-    helpShape: 'Ves las formas que digitas, como si el capotraste fuera la cejuela; todo suena {n} semitonos más agudo. El afinador y Práctica no cambian.',
-    helpReal: 'Ves lo que suena: los nombres son reales y los trastes se cuentan desde el capotraste, dibujado en el mástil. El afinador y Práctica no cambian.' };
+    helpShape: 'Ves las formas que digitas, como si el capotraste fuera la cejuela; todo suena {n} semitonos más agudo. El afinador y Aprendizaje no cambian.',
+    helpReal: 'Ves lo que suena: los nombres son reales y los trastes se cuentan desde el capotraste, dibujado en el mástil. El afinador y Aprendizaje no cambian.' };
   S.en.capo = { title: 'Capo', short: 'Capo on {n}', fret: 'fret', none: 'No capo', remove: 'Remove', less: 'Move the capo down one fret', more: 'Move the capo up one fret',
     viewShape: 'Show shapes', viewReal: 'Show real sound', soundsAs: 'sounds as', shapeIs: 'played as',
     helpNone: 'Put the capo on a fret to see chords and scales with it. The tuner does not change: tune without the capo.',
-    helpShape: 'You see the shapes you play, as if the capo were the nut; everything sounds {n} semitones higher. The tuner and Practice do not change.',
-    helpReal: 'You see what sounds: real note names, frets counted from the capo, which is drawn on the neck. The tuner and Practice do not change.' };
+    helpShape: 'You see the shapes you play, as if the capo were the nut; everything sounds {n} semitones higher. The tuner and Learning do not change.',
+    helpReal: 'You see what sounds: real note names, frets counted from the capo, which is drawn on the neck. The tuner and Learning do not change.' };
   S.es.showset = { title: 'Qué mostrar', sub: 'Pestañas y elementos en pantalla', hiddenN: '{n} pestaña(s) oculta(s)', intro: 'Oculta lo que no usas para que OBI quede más directo. Todo se puede volver a activar.',
     tabs: 'Pestañas', tabsHint: 'Siempre queda al menos una pestaña. Ajustes está siempre disponible con el engranaje.', keepOne: 'Debe quedar al menos una pestaña.',
     screen: 'En pantalla', numbers: 'Números de los trastes', inlays: 'Marcas del mástil (puntos)', names: 'Nombre de las cuerdas al aire', styles: 'Etiquetas de estilo en Escalas', use: '“Dónde se usa” en Escalas', stopBtn: 'Botón flotante “Detener sonido”', rec: 'Botón 🎙 Grabar práctica (Escalas, Acordes y Círculos)' };
@@ -1112,10 +1112,10 @@ window.OBI_I18N = (() => {
   };
   // 0.2.5.1: Terceras con rueda que gira y acordes parecidos
   S.es.ter = { sub: 'Los 24 acordes mayores y menores en una sola cadena de terceras: cada uno comparte dos notas con los de al lado. Toca un acorde para verlo con sus acordes parecidos.',
-    hint: 'Arrastra el anillo o toca un acorde para llevarlo a la lupa de arriba. Los colores marcan los 7 acordes de la tonalidad; ↺ ↻ cambian de tonalidad.',
+    hint: 'Arrastra el anillo o usa ↺ ↻ para cambiar de tonalidad: la ventana de arriba muestra sus 7 acordes, con colores por función. Toca cualquier acorde para verlo con sus acordes parecidos.',
     similar: 'Acordes parecidos', sharesW: 'comparte {notes}', compare: 'Comparar', inKey: '{deg} en {key} · {fn}', outKey: 'Fuera de {key}', simHint: 'Acordes parecidos (comparten dos notas)', key: 'Tonalidad', keyPrev: 'Tonalidad anterior', keyNext: 'Tonalidad siguiente' };
   S.en.ter = { sub: 'All 24 major and minor triads in a single chain of thirds: each one shares two notes with its neighbors. Tap a chord to see it with its similar chords.',
-    hint: 'Drag the ring or tap a chord to bring it into the lens at the top. Colors mark the 7 chords of the key; ↺ ↻ change the key.',
+    hint: 'Drag the ring or use ↺ ↻ to change the key: the window at the top shows its 7 chords, colored by function. Tap any chord to see it with its similar chords.',
     similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)', key: 'Key', keyPrev: 'Previous key', keyNext: 'Next key' };
   // 0.2.6: ritmos de batería y grabar práctica
   S.es.rhy = { title: 'Ritmo', click: 'Clic', clickSub: 'Metrónomo clásico', hint: 'Al elegir un ritmo se propone su tempo; lo puedes cambiar. El volumen del pulso controla la batería.',
@@ -1133,13 +1133,13 @@ window.OBI_I18N = (() => {
     hint: 'Headphones give a cleaner take. Takes are stored only on this phone; each can last up to 10 minutes.', take: 'Take {n}', empty: 'No takes yet.',
     play: 'Listen', share: 'Share', del: 'Delete', confirmDel: 'Delete?', saved: 'Take saved', noMic: 'Could not use the microphone.', unsupported: 'This device can’t record.' };
   // 0.3: Aprendizaje
-  S.es.learn = { title: 'Aprendizaje', btnSub: 'Lecciones cortas de música · {a}/{b} hechas', sub: '{n} lecciones de 3 a 5 minutos: explicación breve, ejercicios y un tip. Cada repetición trae ejercicios nuevos.', progress: '{a} de {b} lecciones hechas', esOnly: 'Lessons are in Spanish for now.',
-    base: 'Base', music: 'Teoría musical', review: 'A repasar', start: 'Empezar', next: 'Siguiente', finish: 'Ver resultado', again: 'Repetir', nextLesson: 'Siguiente lección', backList: 'Volver a las lecciones', exOf: 'Ejercicio {a} de {b}',
+  S.es.learn = { title: 'Aprendizaje', lessons: 'Lecciones', btnSub: 'Lecciones cortas de música · {a}/{b} hechas', sub: '{n} lecciones de 3 a 5 minutos: explicación breve, ejercicios y un tip. Cada repetición trae ejercicios nuevos.', progress: '{a} de {b} lecciones hechas', esOnly: 'Lessons are in Spanish for now.',
+    base: 'Base', music: 'Teoría musical', review: 'A repasar', start: 'Empezar', cont: 'Continuar', next: 'Siguiente', finish: 'Ver resultado', again: 'Repetir', nextLesson: 'Siguiente lección', backList: 'Volver a las lecciones', exOf: 'Ejercicio {a} de {b}',
     listen: 'Escuchar de nuevo', tryAgain: 'Casi. Prueba otra vez.', left: 'Faltan {n}', check: 'Comprobar', markWrong: 'Aún no: faltan {miss} y sobran {extra}. Prueba otra vez.',
     micStart: 'Tocar en la guitarra', micStop: 'Dejar de escuchar', micOr: 'o toca la nota en el mástil', micListening: 'Escuchando… toca la nota y déjala sonar', micHeard: 'Escucho', micNo: 'No se pudo usar el micrófono; toca la nota en el mástil.',
     rStart: 'Empezar', rTap: 'Toca aquí', rCount: 'Cuenta: escucha el compás y empieza en el 1.', rLeft: 'Faltan {n} toques', rResult: 'tu pareja: ±{s} ms; vas {b} ms {dir} (el teléfono suma algo de retardo)', rEarly: 'adelantado', rLate: 'atrasado' };
-  S.en.learn = { title: 'Learning', btnSub: 'Short music lessons · {a}/{b} done', sub: '{n} lessons of 3 to 5 minutes: a short explanation, exercises and a tip. Each repetition brings new exercises.', progress: '{a} of {b} lessons done', esOnly: 'Lessons are in Spanish for now.',
-    base: 'Basics', music: 'Music theory', review: 'Review', start: 'Start', next: 'Next', finish: 'See result', again: 'Repeat', nextLesson: 'Next lesson', backList: 'Back to lessons', exOf: 'Exercise {a} of {b}',
+  S.en.learn = { title: 'Learning', lessons: 'Lessons', btnSub: 'Short music lessons · {a}/{b} done', sub: '{n} lessons of 3 to 5 minutes: a short explanation, exercises and a tip. Each repetition brings new exercises.', progress: '{a} of {b} lessons done', esOnly: 'Lessons are in Spanish for now.',
+    base: 'Basics', music: 'Music theory', review: 'Review', start: 'Start', cont: 'Continue', next: 'Next', finish: 'See result', again: 'Repeat', nextLesson: 'Next lesson', backList: 'Back to lessons', exOf: 'Exercise {a} of {b}',
     listen: 'Listen again', tryAgain: 'Almost. Try again.', left: '{n} left', check: 'Check', markWrong: 'Not yet: {miss} missing and {extra} extra. Try again.',
     micStart: 'Play it on the guitar', micStop: 'Stop listening', micOr: 'or tap the note on the neck', micListening: 'Listening… play the note and let it ring', micHeard: 'I hear', micNo: 'Could not use the microphone; tap the note on the neck.',
     rStart: 'Start', rTap: 'Tap here', rCount: 'Count-in: listen to the bar and start on 1.', rLeft: '{n} taps left', rResult: 'evenness: ±{s} ms; you are {b} ms {dir} (the phone adds some delay)', rEarly: 'early', rLate: 'late' };

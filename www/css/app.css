@@ -1029,3 +1029,16 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 @keyframes padHit { from { background: color-mix(in srgb, var(--acc) 40%, var(--surface2)); } to { background: var(--surface2); } }
 .ls-end h2 { margin-top: 0; } .ls-next { margin-top: .6rem; }
 @media (prefers-reduced-motion: reduce) { .tap-pad.hit { animation: none; } .learn-prog i { transition: none; } }
+
+/* =================== OBI 0.3.1: círculos sin resaltado táctil =================== */
+.circle, .circle .cseg, .wheel-svg, .fretboard .fb-hit { -webkit-tap-highlight-color: transparent; }
+.circle .cseg { outline: none; }
+
+/* =================== OBI 0.3.1: iconos del manual, tarjetas de lección, área de Aprendizaje =================== */
+.m-ic { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; min-width: 1.6em; margin-right: .35em; color: var(--acc); font-size: 1em; line-height: 1; vertical-align: -.15em; }
+.m-ic svg { width: 1.15em; height: 1.15em; }
+.m-sec > h2 .m-ic { width: 1.5em; } .m-index summary .m-ic { color: var(--acc); }
+.ls-text h3 { margin: 0 0 .4rem; font-size: 1.12rem; } .ls-text p { line-height: 1.55; margin: .45rem 0; }
+.ls-demos { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
+.ls-demo-board { margin: .5rem 0; }
+.area-seg { margin-bottom: .6rem; } .area-seg .seg button { font-weight: 900; }

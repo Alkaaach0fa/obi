@@ -3,6 +3,23 @@
      # Sección {#id} · ## Tema {#id} [→ ruta] · párrafos · "- " viñetas · "1. " pasos · **negrita** · [texto](#id) · "> " nota.
      Búsqueda instantánea sin tildes ni mayúsculas, índice desplegable, enlaces internos e "Ir a la pantalla". */
   let MANUAL = null;
+  // 0.3.1: iconos del manual, los mismos de la app: el de cada pestaña para las secciones y el de cada botón para los temas
+  const M_SEC_IC = { escalas: 'scales', acordes: 'chords', circulos: 'circles', practica: 'practice', afinador: 'tuner', metronomo: 'metro', ajustes: 'gear' };
+  const M_SEC_EMO = { inicio: '🧭', grabar: '🎙' };
+  const M_TOP_IC = {
+    'que-es': '🎸', navegacion: '🧭', instrumento: '🎸', capotraste: '🗜', ampolletas: '💡', 'detener-sonido': '■', favoritos: '★', compartir: '⤴',
+    'elegir-escala': 'search', estilos: '🏷', 'ver-escala': '👁', posiciones: '◎', 'unir-posiciones': '⇄', 'sobre-acorde': '🎯', 'tocar-escala': '▶', 'intervalos-escala': '📏', 'campo-armonico': '🎼', 'detector-escalas': 'search', 'vista-horizontal': 'expand',
+    'consulta-acordes': 'chords', inversiones: '↕', 'posiciones-acorde': '▦', 'escalas-compatibles': '🔗', 'detector-acordes': 'search',
+    quintas: 'circles', terceras: '◐', 'acordes-parecidos': '≈', progresiones: '▤', plantillas: '📋', 'tocar-progresion': '▶',
+    aprendizaje: '📘', 'practica-general': '🎯', intervalos: '📏', oido: '👂', 'nombra-nota': '🔤', 'toca-nota': '🎮', reto: '⚡',
+    afinar: 'tuner', 'modos-afinador': '⚙', referencia: '🔊', frecuencia: '🎚', 'modo-sensible': '🎤', microfono: '🎤',
+    tempo: 'metro', compas: '𝄞', acentos: '●', ritmos: '🥁', 'cuenta-inicial': '🥢', 'practica-metronomo': '🎯', 'sonido-metronomo': '🔊', sesiones: '💾', bluetooth: '📶', widget: '📱',
+    'grabar-como': '🎙', tomas: '📼', 'grabar-bluetooth': '📶',
+    notacion: '🔤', apariencia: '🎨', 'que-mostrar': '👁', 'mano-mastil': '✋', sonido: '🔊', pantalla: '🔆', accesibilidad: 'a11y', datos: '📊', respaldo: '💾', 'borrar-ajustes': '↺', acerca: 'ℹ',
+  };
+  const mIc = (v) => (!v ? '' : ICON[v] ? `<span class="m-ic" aria-hidden="true">${icon(v, 20)}</span>` : `<span class="m-ic" aria-hidden="true">${v}</span>`);
+  const secIc = (id) => mIc(M_SEC_IC[id] || M_SEC_EMO[id]);
+  const topIc = (id) => mIc(M_TOP_IC[id]);
   const mNorm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function mParse(md) {
     const secs = []; let sec = null; let top = null; let list = null;
@@ -34,7 +51,7 @@
   function mGo(route) {
     const [tab, sub] = route.split(':');
     if (tab === 'circles' && sub) S.circle.tab = sub;
-    if (tab === 'practice' && sub) S.pr.tab = sub;
+    if (tab === 'practice') { if (sub === 'learn' || !sub) S.pr.area = 'learn'; else { S.pr.area = 'prac'; S.pr.tab = sub; } }
     if (tab === 'chords') S.chord.mode = sub === 'det' ? 'det' : 'ref';
     save();
     go(tab);
@@ -49,9 +66,9 @@
     let secs;
     try { secs = await mLoad(); } catch (e) { body.innerHTML = `<p class="note-card">${t('man.error')}</p>`; return; }
     const all = secs.flatMap((s) => s.topics.map((tp) => ({ ...tp, sec: s })));
-    const topicHtml = (tp) => `<article class="m-topic" id="m-${tp.id}"><h3>${esc(tp.title)}</h3>${tp.html}${tp.go ? `<button class="btn ghost small m-go" data-mgo="${tp.go}">↗ ${t('man.goTo')}</button>` : ''}</article>`;
-    const index = `<nav class="m-index" aria-label="${esc(t('man.index'))}"><h3 class="lbl">${t('man.index')}</h3>${secs.map((s) => `<details><summary>${esc(s.title)}</summary><ul>${s.topics.map((tp) => `<li><a href="#m-${tp.id}" data-mlink="${tp.id}">${esc(tp.title)}</a></li>`).join('')}</ul></details>`).join('')}</nav>`;
-    const doc = secs.map((s) => `<section class="m-sec" id="m-${s.id}"><h2>${esc(s.title)}</h2>${s.topics.map(topicHtml).join('')}</section>`).join('');
+    const topicHtml = (tp) => `<article class="m-topic" id="m-${tp.id}"><h3>${topIc(tp.id)}${esc(tp.title)}</h3>${tp.html}${tp.go ? `<button class="btn ghost small m-go" data-mgo="${tp.go}">↗ ${t('man.goTo')}</button>` : ''}</article>`;
+    const index = `<nav class="m-index" aria-label="${esc(t('man.index'))}"><h3 class="lbl">${t('man.index')}</h3>${secs.map((s) => `<details><summary>${secIc(s.id)}${esc(s.title)}</summary><ul>${s.topics.map((tp) => `<li><a href="#m-${tp.id}" data-mlink="${tp.id}">${topIc(tp.id)}${esc(tp.title)}</a></li>`).join('')}</ul></details>`).join('')}</nav>`;
+    const doc = secs.map((s) => `<section class="m-sec" id="m-${s.id}"><h2>${secIc(s.id)}${esc(s.title)}</h2>${s.topics.map(topicHtml).join('')}</section>`).join('');
     const showDoc = () => { body.innerHTML = index + doc; bind(); };
     const scrollTo = (id) => { const el = $(`#m-${id}`, box); if (!el) return; el.scrollIntoView({ block: 'start', behavior: S.calm ? 'auto' : 'smooth' }); el.classList.remove('m-flash'); void el.offsetWidth; el.classList.add('m-flash'); };
     function bind() {
@@ -64,7 +81,7 @@
       const hits = all.map((tp) => { const tt = mNorm(tp.title); const tx = mNorm(tp.text); if (!terms.every((w) => tt.includes(w) || tx.includes(w))) return null; return { tp, score: terms.filter((w) => tt.includes(w)).length * 10 + terms.reduce((a, w) => a + (tx.split(w).length - 1), 0) }; }).filter(Boolean).sort((a, b) => b.score - a.score);
       const mark = (txt) => { let out = esc(txt); terms.forEach((w) => { const re = new RegExp(`(${[...w].map((c) => `${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\u0300-\\u036f]*`).join('')})`, 'gi'); out = out.normalize('NFD').replace(re, '<mark>$1</mark>').normalize('NFC'); }); return out; };
       const snip = (tp) => { const tx = tp.text.trim(); const i = mNorm(tx).indexOf(terms[0]); const a = Math.max(0, i - 50); return (a > 0 ? '…' : '') + tx.slice(a, a + 150) + (a + 150 < tx.length ? '…' : ''); };
-      body.innerHTML = `<p class="small muted" aria-live="polite">${hits.length ? t('man.results', { n: hits.length }) : t('man.none')}</p><ul class="m-results">${hits.map(({ tp }) => `<li><a href="#m-${tp.id}" data-mlink="${tp.id}"><b>${mark(tp.title)}</b><small>${esc(tp.sec.title)}</small><span>${mark(snip(tp))}</span></a></li>`).join('')}</ul>`;
+      body.innerHTML = `<p class="small muted" aria-live="polite">${hits.length ? t('man.results', { n: hits.length }) : t('man.none')}</p><ul class="m-results">${hits.map(({ tp }) => `<li><a href="#m-${tp.id}" data-mlink="${tp.id}"><b>${topIc(tp.id)}${mark(tp.title)}</b><small>${esc(tp.sec.title)}</small><span>${mark(snip(tp))}</span></a></li>`).join('')}</ul>`;
       bind();
     };
     let qt = 0;

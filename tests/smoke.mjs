@@ -28,8 +28,8 @@ for (const lang of ['es', 'en']) {
   for (const v of ['scales', 'chords', 'circles', 'tuner', 'metro', 'practice', 'settings']) await go(`OBI.go('${v}')`);
   await go("OBI.S.chord.mode='det'; OBI.go('chords')");
   await go("OBI.S.circle.tab='thirds'; OBI.go('circles')");
-  for (const tab of ['int', 'ear', 'read', 'pocket']) await go(`OBI.S.pr.tab='${tab}'; OBI.go('practice')`);
-  for (const im of ['ref', 'det', 'quiz']) await go(`OBI.S.pr.tab='int'; OBI.S.pr.im='${im}'; OBI.go('practice')`);
+  for (const tab of ['int', 'ear', 'read', 'pocket']) await go(`OBI.S.pr.area='prac'; OBI.S.pr.tab='${tab}'; OBI.go('practice')`);
+  for (const im of ['ref', 'det', 'quiz']) await go(`OBI.S.pr.area='prac'; OBI.S.pr.tab='int'; OBI.S.pr.im='${im}'; OBI.go('practice')`);
   // sonido realista: activar, esperar la carga y tocar una nota con muestras
   await go("OBI.S.realSound=true; localStorage.setItem('obi.v2', JSON.stringify(OBI.S)); OBI.go('scales')");
   await page.waitForTimeout(2500);

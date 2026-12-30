@@ -50,17 +50,22 @@
 
   VIEWS.practice = () => {
     const P = S.pr;
-    view.innerHTML = `<header class="page-head compact row"><h1>${t('ui.practica')}</h1><span class="top-spacer"></span>${headTools('practice')}</header>
-      <button class="learn-btn ${P.tab === 'learn' ? 'on' : ''}" id="pr-learn" aria-pressed="${P.tab === 'learn'}"><span aria-hidden="true">📘</span><span><b>${t('learn.title')}</b><small>${t('learn.btnSub', { a: Object.keys((S.learn && S.learn.done) || {}).length, b: LESSONS.length })}</small></span><span class="caret" aria-hidden="true">›</span></button>
-      <div id="pr-tabs" class="tabs4">${seg([['int', t('ui.intervalos')], ['ear', t('ui.oido')], ['read', t('ui.lectura')], ['pocket', `⚡ ${t('blitz')}`]], P.tab, t('ui.practica'))}</div>
+    // 0.3.1: la pestaña es Aprendizaje, con dos apartados: Lecciones y Práctica (Intervalos, Oído, Lectura y Reto)
+    if (P.tab === 'learn') { P.area = 'learn'; P.tab = 'int'; }
+    if (!P.area) P.area = 'learn';
+    const learnA = P.area === 'learn';
+    const doneN = Object.keys((S.learn && S.learn.done) || {}).length;
+    view.innerHTML = `<header class="page-head compact row"><h1>${t('learn.title')}</h1><span class="top-spacer"></span>${headTools('practice')}</header>
+      <div id="pr-area" class="area-seg">${seg([['learn', `📘 ${t('learn.lessons')} · ${doneN}/${LESSONS.length}`], ['prac', `🎯 ${t('ui.practica')}`]], P.area, t('learn.title'))}</div>
+      ${learnA ? '' : `<div id="pr-tabs" class="tabs4">${seg([['int', t('ui.intervalos')], ['ear', t('ui.oido')], ['read', t('ui.lectura')], ['pocket', `⚡ ${t('blitz')}`]], P.tab, t('ui.practica'))}</div>`}
       <div class="ctx-row">${instrumentBar({ noCapo: true })}</div>
       <div id="pr-box"></div>`;
-    bindRadios($('#pr-tabs'), '[data-v]', (b) => { P.tab = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#pr-tabs [data-v="${P.tab}"]`).focus(); });
-    $('#pr-learn').onclick = () => { P.tab = 'learn'; save(); teardown(); VIEWS.practice(); };
+    bindRadios($('#pr-area'), '[data-v]', (b) => { P.area = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#pr-area [data-v="${P.area}"]`).focus(); });
+    if (!learnA) bindRadios($('#pr-tabs'), '[data-v]', (b) => { P.tab = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#pr-tabs [data-v="${P.tab}"]`).focus(); });
     bindInstrument(view, () => { teardown(); VIEWS.practice(); });
     cleanup.push(() => { pTimers.forEach(clearTimeout); pTimers.length = 0; });
     const box = $('#pr-box');
-    if (P.tab === 'learn') learnView(box); else if (P.tab === 'int') intervalsView(box); else if (P.tab === 'ear') earView(box); else if (P.tab === 'pocket') pocketView(box); else readView(box);
+    if (learnA) learnView(box); else if (P.tab === 'int') intervalsView(box); else if (P.tab === 'ear') earView(box); else if (P.tab === 'pocket') pocketView(box); else readView(box);
   };
 
 

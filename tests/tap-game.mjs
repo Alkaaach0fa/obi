@@ -94,9 +94,9 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
       OBI.S.notation = notation; window.OBI_MUSIC.setNotation(notation);
       const out = []; const BAD = /undefined|null|NaN|\[object|\{[A-G]/;
       OBI.LESSONS.forEach((ls) => {
-        if (BAD.test(JSON.stringify(ls.intro)) && /undefined|NaN/.test(JSON.stringify(ls.intro))) out.push(`${ls.id}: intro`);
         for (let n = 0; n < 40; n++) {
-          const exs = ls.ex();
+          const all = ls.build(); const exs = all.filter((x) => x.t !== 'text');
+          all.filter((x) => x.t === 'text').forEach((x) => { const tx = [x.h, ...x.p].join(' '); if (/undefined|null|NaN|\[object/.test(tx)) out.push(`${ls.id}: explicación rota «${tx.slice(0, 100)}»`); });
           if (exs.length < 4) out.push(`${ls.id}: solo ${exs.length} ejercicios`);
           exs.forEach((ex, i) => {
             const txt = [ex.q, ex.why, ...(ex.opts || [])].join(' | ');
@@ -115,12 +115,13 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   let lessonsDone = 0;
   for (let li = 0; li < 14; li++) {
     await p.evaluate(() => { OBI.S.pr.tab = 'learn'; OBI.go('practice'); }); await p.waitForTimeout(150);
-    await p.click(`.lesson-row >> nth=${li}`); await p.waitForTimeout(120);
+    await p.evaluate((idx) => { const ls = OBI.LESSONS[idx]; const orig = ls.build; ls.build = () => { const e = orig(); window.__exs = e; ls.build = orig; return e; }; window.__tun = OBI.baseTuning(); }, li);
+    await p.click(`.lesson-row >> nth=${li}`); await p.waitForTimeout(150);
     // ejercicios: se fija la semilla respondiendo según los datos que la lección generó (se interceptan con el botón Empezar)
-    await p.evaluate((idx) => { const ls = OBI.LESSONS[idx]; const orig = ls.ex; ls.ex = () => { const e = orig(); window.__exs = e; ls.ex = orig; return e; }; }, li);
-    await p.click('#ls-start'); await p.waitForTimeout(150); await p.evaluate(() => { window.__tun = OBI.baseTuning(); });
+    // (la lección se interceptó antes de abrirla para conocer sus ejercicios)
     const n = await p.evaluate(() => window.__exs.length);
     for (let k = 0; k < n; k++) {
+      if (await p.evaluate((kk) => window.__exs[kk].t === 'text', k)) { await p.click('#ls-next'); await p.waitForTimeout(60); continue; }
       const ex = await p.evaluate((kk) => { const e = window.__exs[kk]; return { t: e.t, ok: e.ok, pcs: e.pcs || (e.pc != null ? [e.pc] : []), strings: e.strings, from: e.from ?? 0, to: e.to ?? 12, all: e.all }; }, k);
       if (ex.t === 'quiz') await p.click(`.ls-opt[data-k="${ex.ok}"]`);
       else if (ex.t === 'find' || ex.t === 'mic' || ex.t === 'mark') {
@@ -309,6 +310,11 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   // 0.2.5.1: Terceras que giran (misma ventana por función) y acordes parecidos
   await p.evaluate(() => { OBI.S.circle.tab = 'thirds'; OBI.go('circles'); }); await p.waitForTimeout(300);
   for (let k = 0; k < 12; k++) { await p.click('[data-rot="1"]'); await p.waitForTimeout(60); const ok = await p.evaluate(() => document.querySelectorAll('.tw .cseg').length === 24 && document.querySelectorAll('.tw .cseg.fn-rest').length === 3 && document.querySelectorAll('.tw .cseg.fn-away').length === 2 && document.querySelectorAll('.tw .cseg.fn-tense').length === 2); if (!ok) bad(`terceras: el arco no marca bien la tonalidad ${k}`); }
+  // 0.3.1: tocar un acorde fuera de la tonalidad no mueve el anillo: los 7 acordes de color siguen en la ventana de arriba
+  await p.evaluate(() => { OBI.S.circle.key = 0; OBI.S.circle.sel3 = 0; OBI.go('circles'); }); await p.waitForTimeout(700);
+  await p.click('.tw .cseg[data-s="13"]'); await p.waitForTimeout(800);
+  const win = await p.evaluate(() => { const svg = document.querySelector('.tw').getBoundingClientRect(); const cy = svg.top + svg.height / 2; const cx = svg.left + svg.width / 2; return [...document.querySelectorAll('.tw .cseg[class*="fn-"] text')].map((tx) => { const r = tx.getBoundingClientRect(); return { up: r.top + r.height / 2 < cy - 20, dx: Math.abs(r.left + r.width / 2 - cx) / (svg.width / 2) }; }); });
+  if (win.length !== 7 || win.some((w) => !w.up)) bad(`terceras: tras tocar un acorde fuera de la tonalidad, los colores salen de la ventana ${JSON.stringify(win)}`);
   await p.click('.tw .cseg[data-s="5"]'); await p.waitForTimeout(100);
   if (!(await p.evaluate(() => OBI.S.circle.sel3 === 5 && document.querySelectorAll('.tw .cseg.nb').length === 2 && document.querySelectorAll('.ter-sim').length === 2))) bad('terceras: tocar un acorde no marca sus acordes parecidos');
   await p.click('.ter-sim'); await p.waitForTimeout(100);
@@ -359,7 +365,7 @@ for (const cfg of SETS) {
     p.on('pageerror', (e) => errs.push(`${cfg.tid} ${cfg.mode} ${vname}: ${e.message}`));
     await p.clock.install();
     await p.goto(BASE);
-    await p.evaluate((c) => { localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, lang: 'es', theme: c.theme, inst: /b$/.test(c.tid) ? 'bass' : 'guitar', tuningId: c.tid, frets: c.frets || 22, lefty: !!c.lefty, lowTop: !!c.lowTop, realSound: false, pr: { tab: 'read', rd: { mode: 'tap' }, tap: { strs: c.strs, from: c.from, to: c.to, nat: c.nat, ask: c.ask, mode: c.mode, hideOpen: !!c.hideOpen, sound: true, sfx: true } } })); }, { ...cfg, theme });
+    await p.evaluate((c) => { localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, lang: 'es', theme: c.theme, inst: /b$/.test(c.tid) ? 'bass' : 'guitar', tuningId: c.tid, frets: c.frets || 22, lefty: !!c.lefty, lowTop: !!c.lowTop, realSound: false, pr: { area: 'prac', tab: 'read', rd: { mode: 'tap' }, tap: { strs: c.strs, from: c.from, to: c.to, nat: c.nat, ask: c.ask, mode: c.mode, hideOpen: !!c.hideOpen, sound: true, sfx: true } } })); }, { ...cfg, theme });
     await p.reload(); await p.clock.runFor(1200);
     await p.evaluate(() => OBI.go('practice')); await p.clock.runFor(300);
     const label = `${cfg.tid} cuerdas[${cfg.strs.join(',')}] ${cfg.from}–${cfg.to} ${cfg.nat ? 'nat' : 'todas'} ${cfg.ask} ${cfg.mode} · ${vname} · ${theme}`;

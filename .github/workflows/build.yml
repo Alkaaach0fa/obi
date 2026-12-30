@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Aprendizaje: 14 lecciones cortas de música dentro de Práctica (notas del mástil, intervalos, tríadas, pentatónica, tonalidades, ritmo, círculo de quintas, escala mayor, relativa, armaduras, séptimas, cadencias, inversiones y modos), con ejercicios de oído, mástil, ritmo y micrófono opcional."
+          body: "OBI ${{ env.OBI_VER }} — La pestaña Práctica pasa a llamarse Aprendizaje, con Lecciones y Práctica dentro. Lecciones reescritas por partes, con ejemplos para escuchar y ver en el mástil. Círculos reparados (Terceras con ventana fija de la tonalidad, sin resaltado al tocar). Iconos en el manual."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

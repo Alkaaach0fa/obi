@@ -1,4 +1,4 @@
-/* OBI 0.3.0 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.3.1 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.3.0';
+  const VERSION = '0.3.1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -387,7 +387,7 @@
   // 0.2.4.14: pestañas que el usuario ocultó en Ajustes → Qué mostrar (siempre queda al menos una)
   const visibleTabs = () => { const v = TABS.filter((x) => !(S.hiddenTabs || []).includes(x)); return v.length ? v : TABS; };
   const TAB_LABEL = { scales: 'tabScales', chords: 'tabChords', circles: 'tabCircles', tuner: 'tabTuner', metro: 'tabMetro' };
-  const tabLabel = (id) => (id === 'practice' ? t('ui.practica') : id === 'metro' ? t('ui.metronomo') : t(TAB_LABEL[id]));
+  const tabLabel = (id) => (id === 'practice' ? t('learn.title') : id === 'metro' ? t('ui.metronomo') : t(TAB_LABEL[id]));
   function teardown() { cleanup.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); cleanup = []; A.stopAll(); A.Metro.listeners.clear(); if (TU.active) TU.stop(); }
   const NAV = []; // pantallas visitadas, para el botón/gesto Atrás de Android
   function go(tab, push = true) {

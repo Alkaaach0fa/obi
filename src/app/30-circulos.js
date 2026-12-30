@@ -112,7 +112,7 @@
     $('#c-open').onclick = () => { openScale(keyPc(k), 'ionian'); };
     $('#c-open-m').onclick = () => { openScale((keyPc(k) + 9) % 12, 'aeolian'); };
     $$('.cseg', box).forEach((g) => {
-      const pick = () => { if (dragged) return; setKey(+g.dataset.k); $(`.cseg[data-k="${c.key}"]`, box).focus(); };
+      const pick = () => { if (dragged) return; setKey(+g.dataset.k); };
       g.addEventListener('click', pick);
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
@@ -152,14 +152,15 @@
     const pcsOf = (ch) => ivOf(ch).map((v) => (ch.pc + v) % 12);
     let sel = ((c.sel3 | 0) % 24 + 24) % 24;
     const nbA = (sel + 23) % 24; const nbB = (sel + 1) % 24;
-    if (c.rot3 == null || !Number.isFinite(c.rot3)) c.rot3 = -sel * 15;
+    // 0.3.1: el anillo gira solo con la tonalidad (su I queda al centro de la ventana fija de arriba); tocar un acorde no lo mueve
+    if (c.rot3 == null || !Number.isFinite(c.rot3)) c.rot3 = -I0 * 15;
     const prevRot = c.rot3;
-    const want = -sel * 15; c.rot3 += ((want - c.rot3) % 360 + 540) % 360 - 180;
+    const want = -I0 * 15; c.rot3 += ((want - c.rot3) % 360 + 540) % 360 - 180;
     const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return `${(180 + r * Math.cos(a)).toFixed(1)} ${(180 + r * Math.sin(a)).toFixed(1)}`; };
     const RO = 172; const RI = 100;
     const seg = (s) => { const cen = s * 15 - 90; const a0 = cen - 7.5; const a1 = cen + 7.5; const lr = (RO + RI) / 2; const la = (cen * Math.PI) / 180; return { d: `M${pt(RI, a0)} L${pt(RO, a0)} A${RO} ${RO} 0 0 1 ${pt(RO, a1)} L${pt(RI, a1)} A${RI} ${RI} 0 0 0 ${pt(RI, a0)}Z`, lx: 180 + lr * Math.cos(la), ly: 180 + lr * Math.sin(la) }; };
-    // lupa fija arriba: acorde elegido + sus dos vecinos (3 casillas)
-    const lensPath = `M${pt(RI - 5, -112.5)} L${pt(RO + 4, -112.5)} A${RO + 4} ${RO + 4} 0 0 1 ${pt(RO + 4, -67.5)} L${pt(RI - 5, -67.5)} A${RI - 5} ${RI - 5} 0 0 0 ${pt(RI - 5, -112.5)}Z`;
+    // ventana fija arriba: los 7 acordes de la tonalidad (ii · IV · vi · I · iii · V · vii°), 7 casillas de 15°
+    const lensPath = `M${pt(RI - 5, -142.5)} L${pt(RO + 4, -142.5)} A${RO + 4} ${RO + 4} 0 0 1 ${pt(RO + 4, -37.5)} L${pt(RI - 5, -37.5)} A${RI - 5} ${RI - 5} 0 0 0 ${pt(RI - 5, -142.5)}Z`;
     const it = chordAt(sel); const a = chordAt(nbA); const b2 = chordAt(nbB);
     const keyName = M.show(notes7[0]);
     const segs = Array.from({ length: 24 }, (_, s) => { const ch = chordAt(s); const g = seg(s); return `<g class="cseg ${s % 2 ? 'tmin' : 'tmaj'} ${ch.fn ? `fn-${ch.fn}` : 'out'} ${s === sel ? 'pick' : ''} ${s === nbA || s === nbB ? 'nb' : ''}" role="button" tabindex="0" data-s="${s}" aria-pressed="${s === sel}" aria-label="${esc(ch.label)}${ch.fn ? ` (${ch.deg}, ${FNL[ch.fn]})` : ''}"><path d="${g.d}"/><text x="${g.lx.toFixed(1)}" y="${(g.ly + 5).toFixed(1)}" class="${s % 2 ? 'cmin' : 'cmaj'}">${esc(ch.label)}</text></g>`; }).join('');
@@ -191,9 +192,9 @@
       if (!dragged) return;
       wheel.classList.remove('dragging');
       let d = angAt(e) - d0.a0; if (d > 180) d -= 360; if (d < -180) d += 360;
-      const ns = (sel - Math.round(d / 15) + 2400) % 24;
+      const nk = (k - Math.round(d / 30) + 1200) % 12;
       setTimeout(() => { dragged = false; }, 0);
-      c.rot3 = d0.r0 + d; pick(ns);
+      c.rot3 = d0.r0 + d; c.key = nk; c.sel3 = 2 * nk; save(); thirdsView(box); live(`${M.show(majorNotes(nk)[0])} ${t('major')}`);
     };
     svgEl.addEventListener('pointerup', endDrag); svgEl.addEventListener('pointercancel', endDrag);
     // ↺ ↻ cambian de tonalidad y llevan la lupa a su I
@@ -210,14 +211,15 @@
     $('#t-play').onclick = () => A.strum(midisOf(it));
     $('#t-cmp').onclick = () => { [it, a, it, b2].forEach((x, i) => setTimeout(() => A.strum(midisOf(x)), i * 750)); };
     $$('.info [data-deg]', box).forEach((bt) => bt.onclick = () => A.strum(chordMidis(+bt.dataset.deg)));
-    function pick(s) { c.sel3 = s; save(); A.strum(midisOf(chordAt(s))); thirdsView(box); const g = $(`.cseg[data-s="${s}"]`, box); if (g) g.focus({ preventScroll: true }); live(chordAt(s).label); }
+    // tocar un acorde: suena y queda elegido en su lugar (el foco solo se mueve con teclado, así no aparece el borde al tocar)
+    function pick(s, kb) { c.sel3 = s; save(); A.strum(midisOf(chordAt(s))); thirdsView(box); if (kb) { const g = $(`.cseg[data-s="${s}"]`, box); if (g) g.focus({ preventScroll: true }); } live(chordAt(s).label); }
     $$('.ter-sim', box).forEach((bt) => bt.onclick = () => pick(+bt.dataset.s));
     $$('.cseg', box).forEach((g) => {
       g.addEventListener('click', () => { if (!dragged) pick(+g.dataset.s); });
       g.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(+g.dataset.s); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(+g.dataset.s, true); }
         const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        if (d) { e.preventDefault(); pick((sel + d + 24) % 24); }
+        if (d) { e.preventDefault(); pick((sel + d + 24) % 24, true); }
       });
     });
   }

@@ -1,19 +1,19 @@
 # Primeros pasos {#inicio}
 
 ## Qué es OBI {#que-es}
-OBI es una caja de herramientas para guitarra y bajo. Reúne escalas, acordes, círculos de quintas y terceras, progresiones, práctica, afinador y metrónomo en una sola app que funciona **sin conexión**, sin publicidad y sin cuentas.
+OBI es una caja de herramientas para guitarra y bajo. Reúne escalas, acordes, círculos de quintas y terceras, progresiones, lecciones de música, práctica, afinador y metrónomo en una sola app que funciona **sin conexión**, sin publicidad y sin cuentas.
 
 Todo lo que configuras (instrumento, afinación, tema, favoritos, estadísticas, tomas grabadas) se guarda solo en tu teléfono. Para llevarlo a otro equipo, usa el [respaldo de datos](#respaldo).
 
 ## Cómo moverse por la app {#navegacion}
-La barra inferior tiene las pestañas principales: **Escalas**, **Acordes**, **Práctica**, **Círculos**, **Afinador** y **Metrónomo**. Ajustes está en el engranaje de arriba.
+La barra inferior tiene las pestañas principales: **Escalas**, **Acordes**, **Aprendizaje**, **Círculos**, **Afinador** y **Metrónomo**. Ajustes está en el engranaje de arriba.
 
 - Las opciones menos usadas se abren en **hojas** que suben desde abajo. Se cierran con la ✕, tocando fuera o con el gesto Atrás de Android.
 - Con el teléfono en horizontal, la barra lateral muestra solo los iconos para dejar más espacio al mástil.
 - Puedes ocultar las pestañas que no uses en [Qué mostrar](#que-mostrar).
 
 ## Instrumento y afinación {#instrumento}
-La barra del instrumento aparece arriba en Escalas, Acordes, Afinador y Práctica. Al tocarla se abre la hoja **Instrumento**:
+La barra del instrumento aparece arriba en Escalas, Acordes, Afinador y Aprendizaje. Al tocarla se abre la hoja **Instrumento**:
 
 - **Guitarra o bajo**: guitarra de 6, 7 u 8 cuerdas; bajo de 4, 5 o 6 cuerdas.
 - **Afinación**: hay 47 afinaciones agrupadas en estándar y descensos, drop, abiertas y otras. Marca con ★ las que uses más para que aparezcan primero.
@@ -27,11 +27,11 @@ El capotraste se pone en la hoja **Instrumento** (solo guitarra). Cuando está p
 - **Ver formas**: el mástil muestra las formas como las digitas, con el capotraste dibujado en la cejuela. Lo que suena sale transpuesto, igual que en la guitarra real. Bajo el nombre se indica cómo suena.
 - **Ver sonido real**: el mástil se corre hasta el capotraste y muestra las notas que realmente suenan. Bajo el nombre se indica qué forma se digita.
 
-Los diagramas de acordes llevan la etiqueta **Capo N**. El [afinador](#afinador) y la [práctica](#practica) siempre trabajan sin capotraste, porque son ejercicios sobre el instrumento.
+Los diagramas de acordes llevan la etiqueta **Capo N**. El [afinador](#afinador) y [Aprendizaje](#practica) siempre trabajan sin capotraste, porque son ejercicios sobre el instrumento.
 
 > En español se llama capotraste para no confundirlo con los acordes con **cejilla**, que es otra cosa: un dedo apretando todas las cuerdas.
 
-## Ampolletas 💡 {#ampolletas}
+## Ampolletas {#ampolletas}
 Cada sección tiene una ampolleta arriba a la derecha con ideas para tocar: lo básico primero y, más abajo, consejos avanzados. Algunas usan la tonalidad o el acorde que tienes en pantalla. Se pueden ocultar en [Qué mostrar](#que-mostrar).
 
 ## Detener sonido {#detener-sonido}
@@ -151,15 +151,14 @@ Abajo están la armadura, la relativa menor y los acordes de la tonalidad, con l
 ## Círculo de terceras {#terceras}
 Los 24 acordes mayores y menores en **una sola cadena de terceras**, alternando mayor y menor: Do · Mim · Sol · Sim · Re · Fa♯m… Cada acorde queda pegado a sus dos [acordes parecidos](#acordes-parecidos). [→ circles:thirds]
 
-- **La lupa**: queda fija arriba y muestra el acorde elegido al centro, con sus dos vecinos. Tocar un acorde lo hace sonar y gira el anillo para llevarlo a la lupa. También puedes arrastrar el anillo.
-- **El centro** muestra el acorde elegido, sus notas y qué grado ocupa en la tonalidad.
-- **Los colores** marcan los 7 acordes de la tonalidad, que forman un arco seguido: ii · IV · vi · I · iii · V · vii°. Así se ve que la armonía de una tonalidad es un tramo continuo de la cadena.
-- **↺ ↻** cambian de tonalidad y llevan la lupa a su I.
+- **La ventana**: queda fija arriba y encierra los 7 acordes de la tonalidad, que forman un tramo seguido de la cadena: ii · IV · vi · I · iii · V · vii°, con los colores por función. Así se ve que la armonía de una tonalidad es un tramo continuo de la cadena.
+- **Cambiar de tonalidad**: arrastra el anillo o usa ↺ ↻; al soltar se ajusta a la tonalidad más cercana.
+- **Tocar un acorde** lo hace sonar y lo elige en su lugar, sin mover el anillo: se marcan sus dos vecinos y el centro muestra sus notas y qué grado ocupa en la tonalidad.
 
 Quintas sirve para elegir y comparar tonalidades; Terceras, para recorrer y cambiar acordes.
 
 ## Acordes parecidos {#acordes-parecidos}
-Cada acorde de la cadena de terceras comparte **dos notas** con los de al lado. Por eso puedes cambiar uno por otro sin que la canción se desarme (Do por Lam, o Do por Mim). Al tocar un acorde, la lupa lo muestra con sus dos acordes parecidos y las notas que comparte con cada uno. **Comparar** los hace sonar uno tras otro.
+Cada acorde de la cadena de terceras comparte **dos notas** con los de al lado. Por eso puedes cambiar uno por otro sin que la canción se desarme (Do por Lam, o Do por Mim). Al tocar un acorde, se marcan sus dos acordes parecidos y abajo aparecen las notas que comparte con cada uno. **Comparar** los hace sonar uno tras otro.
 
 También los encuentras en [Progresiones](#progresiones): al tocar una casilla, aparecen primero sus acordes parecidos.
 
@@ -183,20 +182,24 @@ Hay 10 plantillas para empezar: Pop, Balada, Canon, Rock (I–♭VII–IV), Blue
 
 La casilla que está sonando se marca. Puedes **guardar** hasta 20 progresiones con su tonalidad, tempo, rasgueo y acompañamiento. Para no perder una idea, también puedes [grabarte](#grabar): la toma guarda la progresión completa.
 
-# Práctica {#practica}
+# Aprendizaje {#practica}
 
-## Aprendizaje {#aprendizaje}
-El botón **📘 Aprendizaje**, arriba en Práctica, abre 14 lecciones cortas de 3 a 5 minutos. Cada una tiene una explicación breve, de 4 a 5 ejercicios y un tip final, con un botón para ir a la herramienta donde seguir practicando. [→ practice:learn]
+## Lecciones {#aprendizaje}
+La pestaña **Aprendizaje** tiene dos apartados: **📘 Lecciones** y **🎯 Práctica**. Las lecciones enseñan; la práctica sirve para repetir y afianzar. [→ practice:learn]
+
+Hay 14 lecciones cortas, de 3 a 5 minutos:
 
 - **Base**: las notas del mástil, los intervalos que más se usan, tríadas mayores y menores, la pentatónica menor, los acordes de una tonalidad, ritmo (negras, corcheas y tresillos) y el círculo de quintas.
 - **Teoría musical**: la escala mayor, la menor natural y la relativa, armaduras, acordes con séptima, funciones y cadencias, inversiones y los modos.
+
+Cada lección avanza por tarjetas: una explicación corta (muchas con un ejemplo para escuchar o ver en el mástil), uno o dos ejercicios, la siguiente explicación, y así. Al final hay un tip y un botón para ir a la herramienta donde seguir practicando.
 
 Los ejercicios son de varios tipos: preguntas, de oído (con **Escuchar de nuevo**), buscar notas en el mástil, marcar las notas de un acorde y tocar al ritmo del metrónomo (OBI mide qué tan parejo tocas y si vas adelantado o atrasado). En algunos puedes tocar la nota en tu guitarra con el **micrófono**, de forma opcional; si no, la tocas en el mástil.
 
 Cada ejercicio se califica como **Excelente** (a la primera), **Buena** (tras un error) o **A repasar** (se muestra la respuesta). Al terminar, la lección queda marcada con su mejor resultado. Cada repetición trae ejercicios nuevos.
 
-## Cómo funciona la práctica {#practica-general}
-Además de [Aprendizaje](#aprendizaje), Práctica tiene cuatro módulos: [Intervalos](#intervalos), [Oído](#oido), [Lectura](#nombra-nota) y [Reto](#reto). Las respuestas se califican con refuerzo positivo: **Excelente** si acertaste rápido, **Buena** si acertaste tras pensarlo, y **A repasar** si fallaste, sin castigo. [→ practice]
+## Práctica {#practica-general}
+El apartado **🎯 Práctica** de Aprendizaje tiene cuatro módulos: [Intervalos](#intervalos), [Oído](#oido), [Lectura](#nombra-nota) y [Reto](#reto). Las respuestas se califican con refuerzo positivo: **Excelente** si acertaste rápido, **Buena** si acertaste tras pensarlo, y **A repasar** si fallaste, sin castigo. [→ practice]
 
 OBI lleva un registro de lo que más te cuesta (notas, posiciones e intervalos) y, con **Reforzar debilidades**, te pregunta más por eso. Se activa con 20 respuestas, cuando ya hay datos suficientes.
 

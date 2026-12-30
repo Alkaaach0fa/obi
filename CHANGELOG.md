@@ -2,6 +2,14 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.3.1 — 30 dic 2026
+- La pestaña Práctica pasa a llamarse **Aprendizaje**, con dos apartados: 📘 Lecciones y 🎯 Práctica (Intervalos, Oído, Lectura y Reto). Se conservan el progreso y los ajustes.
+- Lecciones reescritas: cada una avanza por tarjetas (explicación corta → ejercicio → siguiente explicación…), con lenguaje más claro y cada término definido al aparecer (por ejemplo, "notas juntas, una directamente al lado de la otra, sin traste entre ellas"). Ejemplos para escuchar (mayor y menor, los cuatro intervalos, las cuatro cadencias, maj7/7/m7, inversiones, dórico y eólico…) y para ver y tocar en el mástil (notas naturales, la caja 1, la escala mayor en una cuerda).
+- Círculo de terceras reparado: ahora funciona como Quintas. Ventana fija arriba con los 7 acordes de la tonalidad coloreados por función; el anillo solo gira al cambiar de tonalidad (arrastre o ↺ ↻); tocar un acorde lo elige en su lugar, sin mover el anillo ni sacar los colores de la ventana.
+- Quintas y Terceras: sin el recuadro de resaltado que Android dibujaba al tocar una casilla; el foco solo se mueve con teclado.
+- Manual: iconos en secciones, índice, temas y resultados de búsqueda (los mismos de la app). Secciones actualizadas para Aprendizaje y el nuevo Terceras.
+- Pruebas: la de Terceras verifica en pantalla que, tras tocar un acorde fuera de la tonalidad, los 7 colores siguen dentro de la ventana; la de lecciones revisa también las explicaciones.
+
 ## 0.3.0 — 30 dic 2026
 - Aprendizaje (nuevo), dentro de Práctica: botón 📘 Aprendizaje con 14 lecciones de 3 a 5 minutos. Cada una: explicación breve, 4 a 5 ejercicios y un tip final con "Ir a la herramienta".
   - Base: Las notas del mástil · Los intervalos que más se usan · Tríadas: mayor y menor · La pentatónica menor · Los acordes de una tonalidad · Ritmo: dividir el pulso · El círculo de quintas.
