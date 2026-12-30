@@ -241,7 +241,7 @@ window.OBI_AUDIO = (() => {
      El compás se arma por adelantado: eventos {t (en pulsos), kind, b (pulso), s (golpe dentro del pulso)}. */
   let clickSound = 'click';
   // kind: accent | beat | weak (pulso débil en compases /8) | sub | ghost | poly
-  function scheduleClick(bus, nodes, when, kind, gap = 0.5) {
+  function scheduleClick(bus, nodes, when, kind, gap = 0.5, bar) {
     const g = ctx.createGain();
     g.connect(bus);
     let src;
@@ -280,7 +280,7 @@ window.OBI_AUDIO = (() => {
       g.gain.exponentialRampToValueAtTime(0.001, when + dec);
       src.connect(g); src.start(when); src.stop(when + dec + 0.01);
     }
-    const item = { src, g };
+    const item = { src, g, bar };
     nodes.add(item);
     src.onended = () => { nodes.delete(item); try { g.disconnect(); } catch (e) { /* nada */ } };
   }
@@ -290,14 +290,15 @@ window.OBI_AUDIO = (() => {
      Un solo búfer de ruido blanco se reutiliza para platillos, caja y guacharaca. */
   let noiseBuf = null;
   const noise = () => { if (!noiseBuf) { const n = ctx.sampleRate; noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return noiseBuf; };
-  function drumHit(bus, nodes, v, when, vel = 0.8) {
+  function drumHit(bus, nodes, v, when, vel = 0.8, bar) {
     const out = ctx.createGain(); out.gain.value = vel * 0.85; out.connect(bus);
-    const add = (src, end) => { src.start(when, src.buffer ? Math.random() * 0.5 : undefined); src.stop(when + end); const it = { src, g: out }; if (nodes) nodes.add(it); src.onended = () => { if (nodes) nodes.delete(it); }; };
+    const add = (src, end) => { src.start(when, src.buffer ? Math.random() * 0.5 : undefined); src.stop(when + end); const it = { src, g: out, bar }; if (nodes) nodes.add(it); src.onended = () => { if (nodes) nodes.delete(it); }; };
     const env = (node, peak, dec, a = 0.001) => { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(peak, when + a); g.gain.exponentialRampToValueAtTime(0.0001, when + dec); node.connect(g); g.connect(out); return g; };
     const osc = (type, f0, f1, dec, peak) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, when); if (f1) o.frequency.exponentialRampToValueAtTime(f1, when + dec * 0.6); env(o, peak, dec); add(o, dec + 0.02); };
     const nz = (type, freq, q, dec, peak) => { const b = ctx.createBufferSource(); b.buffer = noise(); const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; b.connect(f); env(f, peak, dec); add(b, dec + 0.02); };
     switch (v) {
       case 'k': osc('sine', 150, 42, 0.34, 1.1); osc('triangle', 900, 120, 0.02, 0.25); break; // bombo
+      case 'w': osc('triangle', 2100, 1500, 0.035, 0.55); nz('bandpass', 3800, 3, 0.04, 0.5); break; // baquetas (cuenta inicial)
       case 'K': osc('sine', 140, 55, 0.13, 0.85); osc('triangle', 1400, 200, 0.015, 0.3); break; // bombo corto (doble bombo)
       case 's': osc('triangle', 210, 160, 0.09, 0.45); nz('bandpass', 2600, 0.7, 0.17, 0.75); break; // caja
       case 'x': osc('square', 1650, 0, 0.025, 0.25); nz('bandpass', 3000, 2, 0.03, 0.35); break; // aro (rim)
@@ -320,21 +321,22 @@ window.OBI_AUDIO = (() => {
   const RHYTHMS = [
     { id: 'ballad', group: 'basic', beats: 4, sub: 4, bars: 1, bpm: 70, p: { h: 'x.o.x.o.x.o.x.o.', k: 'x.......x.x.....', x: '....x.......x...' } },
     { id: 'pop', group: 'basic', beats: 4, sub: 4, bars: 1, bpm: 100, p: { h: 'X.x.X.x.X.x.X.x.', k: 'x.....x.x.......', s: '....x.......x...' } },
-    { id: 'waltz', group: 'basic', beats: 3, sub: 4, bars: 1, bpm: 120, p: { k: 'x...........', h: '....x...x...', s: '....o...o...' } },
+    { id: 'waltz', group: 'basic', sig: '3/4', beats: 3, sub: 4, bars: 1, bpm: 120, p: { k: 'x...........', h: '....x...x...', s: '....o...o...' } },
     { id: 'rock', group: 'rock', beats: 4, sub: 4, bars: 1, bpm: 110, p: { h: 'x.x.x.x.x.x.x.x.', k: 'x.......x.x.....', s: '....X.......X...' } },
     { id: 'punk', group: 'rock', beats: 4, sub: 4, bars: 1, bpm: 180, p: { h: 'x.x.x.x.x.x.x.x.', k: 'x.......x.x.....', s: '....X.......X...' } },
     { id: 'metal', group: 'rock', beats: 4, sub: 4, bars: 1, bpm: 140, p: { K: 'xoxoxoxoxoxoxoxo', s: '....X.......X...', r: 'x...x...x...x...', c: 'o...............' } },
     { id: 'thrash', group: 'rock', beats: 4, sub: 4, bars: 1, bpm: 190, p: { k: 'x...x...x...x...', s: '..X...X...X...X.', c: 'o.o.o.o.o.o.o.o.' } },
     { id: 'doom', group: 'rock', beats: 4, sub: 4, bars: 1, bpm: 60, p: { k: 'x.......x.....x.', s: '........X.......', r: 'x...x...x...x...', c: 'o...............' } },
-    { id: 'cumbia', group: 'latin', beats: 4, sub: 4, bars: 1, bpm: 95, p: { m: 'X.xxX.xxX.xxX.xx', k: 'x.......x.......', x: '....x.......x...', g: '..o...o...o...o.' } },
+    { id: 'cumbia', group: 'latin', sig: '2/4', beats: 2, sub: 4, bars: 1, bpm: 95, p: { m: 'X.xxX.xx', k: 'x.......', x: '....x...', g: '..o...o.' } },
     { id: 'bolero', group: 'latin', beats: 4, sub: 4, bars: 1, bpm: 90, p: { m: 'x.o.x.o.x.o.x.o.', x: '....x.......x...', g: '..o.....o.o.....', G: '............x.x.', k: 'x.......x.......' } },
-    { id: 'bossa', group: 'latin', beats: 4, sub: 4, bars: 1, bpm: 120, p: { k: 'x..xx..xx..xx..x', h: 'o.o.o.o.o.o.o.o.', x: 'x..x..x...x..x..' } },
-    { id: 'salsa', group: 'latin', beats: 4, sub: 4, bars: 2, bpm: 180, p: { v: 'x.....x.....x...|....x...x.......', b: 'X...x...X...x...|X...x...X...x...', g: '............x.x.|............x.x.', G: '....o...........|....o...........', k: '......x.......x.|......x.......x.' } },
+    { id: 'bossa', group: 'latin', sig: '2/4', beats: 2, sub: 4, bars: 2, bpm: 120, p: { k: 'x..xx..x|x..xx..x', h: 'o.o.o.o.|o.o.o.o.', x: 'x..x..x.|..x..x..' } },
+    { id: 'salsa', group: 'latin', sig: '2/2', cut: true, beats: 2, sub: 8, bars: 2, bpm: 90, p: { v: 'x.....x.....x...|....x...x.......', b: 'X...x...X...x...|X...x...X...x...', g: '............x.x.|............x.x.', G: '....o...........|....o...........', k: '......x.......x.|......x.......x.' } },
     { id: 'funk', group: 'groove', beats: 4, sub: 4, bars: 1, bpm: 100, p: { k: 'x..x..x...x..x..', s: '....X..o.o..X..o', h: 'XoxoXoxoXoxoXoxo' } },
-    { id: 'shuffle', group: 'groove', beats: 4, sub: 3, bars: 1, bpm: 100, p: { h: 'x.xx.xx.xx.x', k: 'x.....x.....', s: '...X.....X..' } },
-    { id: 'reggae', group: 'groove', beats: 4, sub: 3, bars: 1, bpm: 75, p: { h: 'x.ox.ox.ox.o', k: '......x.....', x: '......X.....' } },
-    { id: 'ska', group: 'groove', beats: 4, sub: 4, bars: 1, bpm: 160, p: { k: 'x.......x.......', s: '....x.......x...', H: '..x...x...x...x.', h: 'x...x...x...x...' } },
+    { id: 'shuffle', group: 'groove', sig: '12/8', beats: 4, sub: 3, bars: 1, bpm: 100, p: { h: 'x.xx.xx.xx.x', k: 'x.....x.....', s: '...X.....X..' } },
+    { id: 'reggae', group: 'groove', sig: '12/8', beats: 4, sub: 3, bars: 1, bpm: 75, p: { h: 'x.ox.ox.ox.o', k: '......x.....', x: '......X.....' } },
+    { id: 'ska', group: 'groove', sig: '2/2', cut: true, beats: 2, sub: 8, bars: 1, bpm: 80, p: { k: 'x.......x.......', s: '....x.......x...', H: '..x...x...x...x.', h: 'x...x...x...x...' } },
   ];
+  RHYTHMS.forEach((r) => { if (!r.sig) r.sig = `${r.beats}/4`; });
   const VEL = { X: 1, x: 0.75, o: 0.4 };
   // eventos de un compás del ritmo, en pulsos: [{ t, v, vel }]
   function rhythmEvents(rh, bar = 0) {
@@ -364,7 +366,7 @@ window.OBI_AUDIO = (() => {
 
   const Metro = {
     bpm: 80, beats: 4, groups: null, sub: 'q', swing: 2 / 3, accent: true, grid: null, poly: null,
-    mute: null, drop: 0, trainer: null, vol: { beat: 0.85, sub: 0.6 }, running: false, rhythm: null,
+    mute: null, drop: 0, trainer: null, vol: { beat: 0.85, sub: 0.6 }, running: false, rhythm: null, countIn: false, AHEAD: 1.0,
     listeners: new Set(),
     _run: null,
     // Eventos de un compás (en pulsos). barIdx sirve para polirritmia continua y silencios programados.
@@ -405,10 +407,17 @@ window.OBI_AUDIO = (() => {
       }
       return ev.sort((x, y) => x.t - y.t);
     },
-    start() {
+    start(opts = {}) {
       ensure();
       this.stop();
-      const run = { bus: ctx.createGain(), beatBus: ctx.createGain(), subBus: ctx.createGain(), nodes: new Set(), barStart: ctx.currentTime + 0.12, bar: 0, queue: [], timer: 0, alive: true, t0: ctx.currentTime, lastStep: ctx.currentTime };
+      const run = { bus: ctx.createGain(), beatBus: ctx.createGain(), subBus: ctx.createGain(), nodes: new Set(), barStart: ctx.currentTime + 0.12, bar: 0, queue: [], timer: 0, alive: true, t0: ctx.currentTime, lastStep: ctx.currentTime, starts: new Map() };
+      // 0.2.6.1: cuenta inicial con baquetas (un compás) antes del primer compás
+      const count = opts.countIn ?? this.countIn;
+      if (count) {
+        const spb0 = 60 / this.bpm; const nb = this.rhythm ? this.rhythm.beats : this.beats;
+        for (let b = 0; b < nb; b++) run.queue.push({ t: b, kind: 'stick', b, s: 0, when: run.barStart + b * spb0, bar: -1, gap: spb0, count: nb - b });
+        run.barStart += nb * spb0;
+      }
       run.bus.gain.value = 0.9;
       run.beatBus.gain.value = this.vol.beat; run.subBus.gain.value = this.vol.sub;
       run.beatBus.connect(run.bus); run.subBus.connect(run.bus); run.bus.connect(master);
@@ -421,6 +430,7 @@ window.OBI_AUDIO = (() => {
         const evs = this.barEvents(run.bar);
         const dropped = new Set();
         if (this.drop > 0 && !muted) for (let b = 1; b < this.beats; b++) if (Math.random() < this.drop) dropped.add(b);
+        run.starts.set(run.bar, run.barStart);
         evs.forEach((e) => run.queue.push({ ...e, when: run.barStart + e.t * spb, gap: spb / Math.max(1, subOffs(this.sub, this.swing).length), bar: run.bar, muted: muted || (dropped.has(e.b) && e.s === 0) }));
         run.muted = muted;
         run.barStart += this.beats * spb;
@@ -433,22 +443,31 @@ window.OBI_AUDIO = (() => {
           if (up) { this.bpm = Math.min(tr.max, this.bpm + tr.add); const when = run.barStart; at(when, () => { if (run.alive) this.listeners.forEach((l) => l(-1, 0, run.bar, {})); }, 'metro'); }
         }
       };
+      /* 0.2.6.1: búfer de 1 s. Los golpes se dejan listos en el reloj de audio con 1 s de anticipación, así un tirón del
+         teléfono (Bluetooth, grabación, otra app) no alcanza a atrasarlos. Regla estricta: un golpe que no alcanzó a
+         prepararse antes de su momento se omite (nunca suena corrido). Cada golpe se calcula contra el reloj, no contra el
+         anterior: aunque se omita uno, el pulso no se corre. */
       const tick = () => {
         if (!run.alive) return;
-        while (!run.queue.length || run.barStart < ctx.currentTime + 0.25) { loadBar(); if (run.queue.length > 400) break; }
-        while (run.queue.length && run.queue[0].when < ctx.currentTime + 0.12) {
+        const now = ctx.currentTime; const ahead = this.AHEAD;
+        while (!run.queue.length || run.barStart < now + ahead + 0.2) { loadBar(); if (run.queue.length > 2000) break; }
+        while (run.queue.length && run.queue[0].when < now + ahead) {
           const e = run.queue.shift();
-          run.cur = { bar: e.bar, t: e.t, when: e.when };
-          if (e.kind === 'drum') { if (!e.muted && e.when >= ctx.currentTime - 0.01) drumHit(run.beatBus, run.nodes, e.v, e.when, e.vel); continue; }
-          if (e.kind !== 'rest' && !e.muted && e.when >= ctx.currentTime - 0.01) {
+          if (e.bar >= 0) run.cur = { bar: e.bar, t: e.t, when: e.when };
+          const late = e.when < ctx.currentTime;
+          if (late && e.kind !== 'rest') run.skipped = (run.skipped || 0) + 1;
+          if (e.kind === 'stick') { if (!late) drumHit(run.beatBus, run.nodes, 'w', e.when, e.b === 0 ? 1 : 0.8); const c = e.count; at(e.when, () => { if (run.alive) this.listeners.forEach((l) => l(e.b, 0, -1, { kind: 'count', count: c })); }, 'metro'); continue; }
+          if (e.kind === 'drum') { if (!e.muted && !late) drumHit(run.beatBus, run.nodes, e.v, e.when, e.vel, e.bar); continue; }
+          if (e.kind !== 'rest' && !e.muted && !late) {
             const isSub = e.kind === 'sub' || e.kind === 'ghost';
-            scheduleClick(isSub ? run.subBus : run.beatBus, run.nodes, e.when, e.kind, e.gap);
+            scheduleClick(isSub ? run.subBus : run.beatBus, run.nodes, e.when, e.kind, e.gap, e.bar);
           }
           const info = { kind: e.kind, muted: e.muted, t: e.t };
-          at(e.when, () => { if (run.alive) this.listeners.forEach((l) => l(e.b, e.s, e.bar, info)); }, 'metro');
+          const gen = run.gen || 0;
+          at(e.when, () => { if (run.alive && (e.bar < (run.cutFrom ?? Infinity) || gen === (run.gen || 0))) this.listeners.forEach((l) => l(e.b, e.s, e.bar, info)); }, 'metro');
         }
       };
-      run.timer = setInterval(tick, 25);
+      run.timer = setInterval(tick, 50);
       tick();
     },
     setVol(beat, sub) {
@@ -456,17 +475,21 @@ window.OBI_AUDIO = (() => {
       const r = this._run; if (!r) return;
       try { r.beatBus.gain.setTargetAtTime(beat, ctx.currentTime, 0.02); r.subBus.gain.setTargetAtTime(sub, ctx.currentTime, 0.02); } catch (e) { /* nada */ }
     },
-    // Cambios en marcha (tempo, compás, subdivisión, acentos): se rehace lo que falta desde el último golpe enviado
+    /* 0.2.6.1: los cambios en marcha (tempo, compás, subdivisión, acentos, ritmo) entran en el compás siguiente al que suena:
+       ese compás termina como estaba y desde el siguiente se rehace todo lo ya preparado. */
     refresh() {
       const r = this._run; if (!r) return;
-      r.queue = [];
-      const spb = 60 / this.bpm;
-      if (!r.cur) { r.bar = 0; r.barStart = Math.max(ctx.currentTime + 0.05, r.t0 + 0.12); return; }
-      const { bar, t, when } = r.cur;
-      const evs = this.barEvents(bar).filter((e) => e.t > t + 1e-6);
-      evs.forEach((e) => r.queue.push({ ...e, when: when + (e.t - t) * spb, gap: spb / Math.max(1, subOffs(this.sub, this.swing).length), bar, muted: !!r.muted }));
-      r.barStart = when + Math.max(0, this.beats - t) * spb;
-      r.bar = bar + 1;
+      const now = ctx.currentTime;
+      let curBar = -1; r.starts.forEach((st, b) => { if (st <= now + 1e-4 && b > curBar) curBar = b; });
+      const next = curBar + 1;
+      const nextStart = r.starts.get(next);
+      if (nextStart == null) return; // el compás siguiente aún no se prepara: tomará los cambios solo
+      r.queue = r.queue.filter((e) => e.bar <= curBar);
+      r.nodes.forEach((it) => { if (it.bar != null && it.bar >= next) { try { it.src.stop(); } catch (e) { /* nada */ } try { it.g.disconnect(); } catch (e) { /* nada */ } r.nodes.delete(it); } });
+      [...r.starts.keys()].forEach((b) => { if (b >= next) r.starts.delete(b); });
+      r.bar = next; r.barStart = nextStart;
+      // los avisos visuales ya programados para compases rehechos quedan sin efecto
+      r.gen = (r.gen || 0) + 1; r.cutFrom = next;
     },
     stop() {
       const run = this._run;
@@ -566,7 +589,7 @@ window.OBI_AUDIO = (() => {
       const spb = 60 / bpm; let i = 0; let t = ctx.currentTime + 0.12; let last = null; let lastChord = null;
       const tick = () => {
         if (!this.playing) return;
-        while (t < ctx.currentTime + 0.35) {
+        while (t < ctx.currentTime + 1.0) {
           const k = i % steps.length; const st = steps[k];
           if (k === 0 && i > 0 && !loop) { const endT = t; at(endT, () => { if (this.playing) { this.stop(); if (onEnd) onEnd(); } }, 'prog'); clearInterval(this._timer); return; }
           const ch = st && st.midis ? st.midis : null;
@@ -582,9 +605,9 @@ window.OBI_AUDIO = (() => {
               pluck(seq[0], t, { dur: spb, vel: 0.5 }); pluck(seq[2], t + spb / 2, { dur: spb * 0.6, vel: 0.42 });
             }
           }
-          if (drum) { // 0.2.6: batería del tiempo k (los golpes que caen dentro de este pulso)
-            const bb = k % beats; const bar = Math.floor(i / beats);
-            rhythmEvents(drum, bar).forEach((e) => { if (e.t >= bb && e.t < bb + 1) drumHit(progBus(), this._nodes, e.v, t + (e.t - bb) * spb, e.vel * 0.85); });
+          if (drum) { // batería del tiempo i: los golpes del ritmo que caen dentro de este pulso (2/2 cuenta la blanca = 2 tiempos)
+            const f = drum.cut ? 2 : 1; const L = drum.beats * f; const bar = Math.floor(i / L); const w = i % L;
+            rhythmEvents(drum, bar).forEach((e) => { const tt = e.t * f; if (tt >= w && tt < w + 1) drumHit(progBus(), this._nodes, e.v, t + (tt - w) * spb, e.vel * 0.85); });
           } else if (click) scheduleClick(masterClickBus(), [], t, k % beats === 0 ? 'accent' : 'beat', spb);
           if (onStep) { const kk = k; at(t, () => onStep(kk), 'prog'); }
           last = t; t += spb; i++;

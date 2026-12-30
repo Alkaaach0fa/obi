@@ -1,4 +1,4 @@
-/* OBI 0.2.6 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.6.1 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.6';
+  const VERSION = '0.2.6.1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +30,7 @@
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
     circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain', rot: 0 },
     prog: { mode: 'maj', beats: 4, bars: [], bpm: 90, pat: 'bar', loop: true, click: false, view: 'names', len: 4, saved: [], tpl: 'pop', end: 16 },
-    metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [], rhythm: '', recMetro: true },
+    metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [], rhythm: '', recMetro: true, countIn: false, recCount: true },
     click: 'click', tab: 'scales',
     pr: {
       tab: 'int', im: 'ref', ir: 0, is: 7, idir: 'up',
@@ -122,7 +122,7 @@
   const Wake = {
     lock: null,
     async update() {
-      const want = !document.hidden && (S.wake === 'always' || (S.wake === 'active' && (A.Metro.running || A.Seq.playing || TU.active)));
+      const want = !document.hidden && (S.wake === 'always' || (S.wake === 'active' && (A.Metro.running || A.Seq.playing || A.Prog.playing || TU.active || Rec.on)));
       try {
         if (want && !this.lock && 'wakeLock' in navigator) { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); }
         if (!want && this.lock) { await this.lock.release(); this.lock = null; }
@@ -482,7 +482,7 @@
   (() => {
     const cap = window.Capacitor;
     const AppP = cap && cap.isNativePlatform && cap.isNativePlatform() && (cap.Plugins.App || (cap.registerPlugin && cap.registerPlugin('App')));
-    if (AppP && AppP.addListener) AppP.addListener('pause', () => { if (A.playState().any) { A.stopAll(); render(); } });
+    if (AppP && AppP.addListener) AppP.addListener('pause', () => { if (Rec.on) recStop(); if (A.playState().any) { A.stopAll(); render(); } });
   })();
   function render() {
     renderChrome();
@@ -537,7 +537,8 @@
   const starBtn = (on, attrs) => `<button class="star-btn ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}" aria-label="${esc(on ? t('favRemove') : t('favAdd'))}" title="${esc(on ? t('favRemove') : t('favAdd'))}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button>`;
   const setStar = (b, on) => { if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? t('favRemove') : t('favAdd')); b.title = b.getAttribute('aria-label'); const sp = b.querySelector('span'); if (sp) sp.textContent = on ? '★' : '☆'; };
   const favChip = (k) => `<button class="chip fav-chip" data-favs="${k}" aria-haspopup="dialog" aria-label="${esc(t('fav'))}"><span aria-hidden="true">★</span> <span class="fc-txt">${t('fav')}</span> <small>${favList(k).length || ''}</small></button>`;
-  const headTools = (k, fav) => `<div class="head-tools">${fav ? favChip(fav) : ''}${tipBtn(k)}</div>`;
+  const recHeadBtn = (k) => (['scales', 'chords', 'circles'].includes(k) && S.show.rec !== false ? `<button class="tip-btn rec-head ${typeof Rec !== 'undefined' && Rec.on ? 'on' : ''}" data-rec-open="${k}" aria-haspopup="dialog" aria-label="${esc(t('rec.title'))}" title="${esc(t('rec.title'))}"><span aria-hidden="true">🎙</span></button>` : '');
+  const headTools = (k, fav) => `<div class="head-tools">${fav ? favChip(fav) : ''}${recHeadBtn(k)}${tipBtn(k)}</div>`;
   const moveBtns = (i, n) => `<span class="mv-btns"><button class="mv-btn" data-mv="${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t('fav2.up'))}">▲</button><button class="mv-btn" data-mv="${i}:1" ${i === n - 1 ? 'disabled' : ''} aria-label="${esc(t('fav2.down'))}">▼</button></span>`;
   let favPending = null; // posición guardada que hay que marcar al abrir Acordes
   function openFavs(k) {
@@ -1732,7 +1733,7 @@
       <section class="card pg-play">
         <div class="metro-bpm"><button class="icon-btn" data-pb="-5">−5</button><div class="bpm-big"><b id="pg-bpm">${P.bpm}</b><span>BPM</span></div><button class="icon-btn" data-pb="5">+5</button></div>
         <div id="pg-pat">${seg([['bar', t('prog.patBar')], ['beat', t('prog.patBeat')], ['arp', t('prog.patArp')]], P.pat, t('prog.pattern'))}</div>
-        <div class="pg-backrow"><label class="field grow"><span>🥁 ${t('rhy.backing')}</span><select id="pg-drum"><option value="">${t('rhy.none')}</option><option value="click" ${P.drum === 'click' ? 'selected' : ''}>${t('prog.click')}</option>${['basic', 'rock', 'latin', 'groove'].map((g) => `<optgroup label="${esc(t(`rhy.g.${g}`))}">${A.RHYTHMS.filter((r) => r.group === g && r.beats === P.beats).map((r) => `<option value="${r.id}" ${P.drum === r.id ? 'selected' : ''}>${esc(t(`rhy.n.${r.id}`))}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <div class="pg-backrow"><label class="field grow"><span>🥁 ${t('rhy.backing')}</span><select id="pg-drum"><option value="">${t('rhy.none')}</option><option value="click" ${P.drum === 'click' ? 'selected' : ''}>${t('prog.click')}</option>${['basic', 'rock', 'latin', 'groove'].map((g) => `<optgroup label="${esc(t(`rhy.g.${g}`))}">${A.RHYTHMS.filter((r) => r.group === g && P.beats % (r.beats * (r.cut ? 2 : 1)) === 0).map((r) => `<option value="${r.id}" ${P.drum === r.id ? 'selected' : ''}>${esc(t(`rhy.n.${r.id}`))}</option>`).join('')}</optgroup>`).join('')}</select></label>
           <button class="chip ${P.loop ? 'on' : ''}" id="pg-loop" aria-pressed="${!!P.loop}">🔁 ${t('prog.loop')}</button></div>
         <div class="metro-act"><button class="btn ghost" id="pg-save">💾 ${t('prog.save')}</button><button class="play-btn big" id="pg-go" aria-pressed="false" aria-label="${t('play')}"><span aria-hidden="true">▶</span></button><button class="btn ghost" id="pg-clear">${t('prog.clear')}</button></div>
         ${(P.saved || []).length ? `<h3 class="lbl">${t('prog.saved')}</h3><ul class="pg-saved">${P.saved.map((sv, i) => `<li><button class="pg-load" data-load="${i}"><b>${esc(sv.name)}</b><small>${esc(sv.sub || '')}</small></button><button class="icon-btn small" data-del="${i}" aria-label="${t('prog.delete')}: ${esc(sv.name)}">✕</button></li>`).join('')}</ul>` : ''}
@@ -1778,10 +1779,10 @@
       if (!P.bars.flat().some(Boolean)) { toast(t('prog.empty')); return; }
       P.saved = P.saved || [];
       const name = `${progKeyName()} · ${P.bars.flat().filter(Boolean).slice(0, 4).map((d) => d).join('–')}`;
-      P.saved.unshift({ name, sub: `${P.bars.length} ${t('prog.barsShort')} · ${P.bpm} BPM`, key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat });
+      P.saved.unshift({ name, sub: `${P.bars.length} ${t('prog.barsShort')} · ${P.bpm} BPM`, key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat, drum: P.drum || '' });
       P.saved = P.saved.slice(0, 20); re(); toast(t('prog.savedOk'));
     };
-    $$('[data-load]', box).forEach((b) => b.onclick = () => { const sv = P.saved[+b.dataset.load]; S.circle.key = sv.key; Object.assign(P, { mode: sv.mode, bars: sv.bars.map((x) => x.slice()), bpm: sv.bpm, pat: sv.pat, tpl: null, end: sv.bars.length * P.beats }); re(); });
+    $$('[data-load]', box).forEach((b) => b.onclick = () => { const sv = P.saved[+b.dataset.load]; S.circle.key = sv.key; Object.assign(P, { mode: sv.mode, bars: sv.bars.map((x) => x.slice()), bpm: sv.bpm, pat: sv.pat, tpl: null, end: sv.bars.length * P.beats }); if (sv.drum != null) P.drum = sv.drum; re(); });
     $$('[data-del]', box).forEach((b) => b.onclick = () => { P.saved.splice(+b.dataset.del, 1); re(); });
     // reproducción: la casilla que suena se marca; el botón sigue al estado real del sonido
     const go2 = $('#pg-go');
@@ -1790,7 +1791,7 @@
     function startPlay() {
       const flat = P.bars.flat(); if (!flat.some(Boolean)) { toast(t('prog.empty')); return; }
       const steps = flat.map((d) => (d ? { midis: progMidis(tok(P.mode, d)) } : null));
-      const drum = P.drum && P.drum !== 'click' ? A.RHYTHMS.find((r) => r.id === P.drum && r.beats === P.beats) || null : null;
+      const drum = P.drum && P.drum !== 'click' ? A.RHYTHMS.find((r) => r.id === P.drum && P.beats % (r.beats * (r.cut ? 2 : 1)) === 0) || null : null;
       A.Prog.play(steps, P.bpm, { beats: P.beats, pat: P.pat, loop: P.loop, click: P.drum === 'click', drum, onStep: (k) => { allCells.forEach((x, j) => x.classList.toggle('now', j === k)); }, onEnd: () => setBtn(false) });
       setBtn(true); Wake.update();
     }
@@ -2020,6 +2021,7 @@
         <input type="range" id="mt-range" min="30" max="300" value="${ms.bpm}" aria-valuetext="${ms.bpm} ${t('bpm')}">
         <div class="chip-row center">
           <button class="chip big-chip" data-open-sheet="rhy" aria-haspopup="dialog" id="mt-rhychip"></button>
+          <button class="chip big-chip ${ms.countIn ? 'on' : ''}" id="mt-count-chip" aria-pressed="${!!ms.countIn}">🥢 ${t('rhy.countIn')}</button>
           <button class="chip big-chip" data-open-sheet="sig" aria-haspopup="dialog" id="mt-sigchip"></button>
           <button class="chip big-chip" data-open-sheet="sub" aria-haspopup="dialog" id="mt-subchip"></button>
           <button class="chip big-chip" data-open-sheet="prac" aria-haspopup="dialog">🎯 ${t('ui.practica')}</button>
@@ -2031,7 +2033,7 @@
         <p class="muted small">${t('rhy.hint')}</p>
         <div class="rhy-pick" id="mt-rhys" role="radiogroup" aria-label="${t('rhy.title')}">
           <div class="subgroup"><div class="rhy-row"><button role="radio" class="rhy-btn ${!ms.rhythm ? 'on' : ''}" aria-checked="${!ms.rhythm}" data-rhy=""><b>${t('rhy.click')}</b><small>${t('rhy.clickSub')}</small></button></div></div>
-          ${RHY_GROUPS.map((g) => `<div class="subgroup"><h4>${t(`rhy.g.${g}`)}</h4><div class="rhy-row">${A.RHYTHMS.filter((r) => r.group === g).map((r) => `<button role="radio" class="rhy-btn ${r.id === ms.rhythm ? 'on' : ''}" aria-checked="${r.id === ms.rhythm}" data-rhy="${r.id}"><b>${esc(t(`rhy.n.${r.id}`))}</b><small>${t('rhy.suggested', { n: r.bpm })}${r.beats !== 4 ? ` · ${r.beats}/4` : ''}</small></button>`).join('')}</div></div>`).join('')}
+          ${RHY_GROUPS.map((g) => `<div class="subgroup"><h4>${t(`rhy.g.${g}`)}</h4><div class="rhy-row">${A.RHYTHMS.filter((r) => r.group === g).map((r) => `<button role="radio" class="rhy-btn ${r.id === ms.rhythm ? 'on' : ''}" aria-checked="${r.id === ms.rhythm}" data-rhy="${r.id}"><b>${esc(t(`rhy.n.${r.id}`))}</b><small>${r.sig} · ${t('rhy.suggested', { n: r.bpm })}${r.cut ? ` ${t('rhy.half')}` : ''}</small></button>`).join('')}</div></div>`).join('')}
         </div>`)}
       ${sheetSrc('sig', `${t('timeSig')} · ${t('poly')}`, `
         <label class="field"><span>${t('timeSig')}</span><select id="mt-sig">${SIGS.map((x) => `<option value="${x}" ${x === ms.sig ? 'selected' : ''}>${sigLabel(x)}</option>`).join('')}</select></label>
@@ -2110,7 +2112,7 @@
         gr[b][k] = next === 'rest' ? 0 : next === 'acc' ? (accDef ? 1 : 2) : (accDef ? 3 : 1);
         ms.grids[key] = gr; save();
         MT.grid = gr; MT.refresh(); drawGrid();
-        const nb = gridEl.querySelector(`[data-b="${b}"][data-s="${k}"]`); if (nb) nb.focus();
+        const nb = gridEl.querySelector(`[data-b="${b}"][data-s="${k}"]`); if (nb) { nb.focus(); if (MT.running) nb.classList.add('pend'); }
       });
       $('#mt-unit').textContent = g.den === 8 ? t('unitEighth') : '';
     };
@@ -2125,7 +2127,7 @@
       const sc = $('#mt-sigchip'); if (!sc) return;
       const rh = rhythmOf(ms.rhythm);
       const rc = $('#mt-rhychip');
-      rc.innerHTML = `🥁 ${esc(rh ? t(`rhy.n.${rh.id}`) : t('rhy.click'))} <span aria-hidden="true">▾</span>`;
+      rc.innerHTML = `🥁 ${esc(rh ? `${t(`rhy.n.${rh.id}`)} · ${rh.sig}` : t('rhy.click'))} <span aria-hidden="true">▾</span>`;
       rc.setAttribute('aria-label', `${t('rhy.title')}: ${rh ? t(`rhy.n.${rh.id}`) : t('rhy.click')}`);
       sc.hidden = !!rh; $('#mt-subchip').hidden = !!rh;
       sc.innerHTML = `${esc(sigLabel(ms.sig))}${ms.poly ? ` · ${ms.poly}` : ''} <span aria-hidden="true">▾</span>`;
@@ -2189,6 +2191,10 @@
     const polyDot = $('#mt-poly');
     MT.listeners.add((b, k, bar, info) => {
       if (b < 0) { setBpm(MT.bpm); return; }
+      // cuenta inicial: el número de la cuenta aparece dentro de la casilla de cada tiempo
+      if (info && info.kind === 'count') { $$('.mcell.on, .mcell.cnt', gridEl).forEach((c) => { c.classList.remove('on', 'cnt'); c.textContent = ''; }); const c = gridEl.querySelector(`[data-b="${b}"][data-s="0"]`); if (c) { c.classList.add('on', 'cnt'); c.textContent = info.count; } return; }
+      $$('.mcell.cnt', gridEl).forEach((c) => { c.classList.remove('cnt'); c.textContent = ''; });
+      if (b === 0 && k === 0) $$('.mcell.pend', gridEl).forEach((c) => c.classList.remove('pend'));
       if (k === -1) { polyDot.hidden = false; polyDot.classList.remove('flash'); void polyDot.offsetWidth; polyDot.classList.add('flash'); return; }
       gridEl.classList.toggle('muted', !!(info && info.muted && k === 0));
       $$('.mcell.on', gridEl).forEach((c) => c.classList.remove('on'));
@@ -2198,7 +2204,7 @@
     const goBtn = $('#mt-go');
     const setUi = (on) => { goBtn.classList.toggle('on', on); goBtn.setAttribute('aria-pressed', on); goBtn.setAttribute('aria-label', on ? t('stop') : t('play')); goBtn.firstElementChild.textContent = on ? '■' : '▶'; if (!on) { $$('.mcell.on', gridEl).forEach((c) => c.classList.remove('on')); gridEl.classList.remove('muted'); } };
     goBtn.onclick = tapGuard(() => {
-      if (MT.running) { MT.stop(); setUi(false); } else { applyMetro(ms); MT.start(); setUi(true); setTimeout(checkNotes, 400); }
+      if (MT.running) { MT.stop(); setUi(false); $$('.mcell.cnt', gridEl).forEach((c) => { c.classList.remove('cnt'); c.textContent = ''; }); } else { applyMetro(ms); MT.start({ countIn: !!ms.countIn }); setUi(true); setTimeout(checkNotes, 400); }
       Wake.update();
     });
     // 0.2.4.9: el botón sigue al estado real (si algo lo detiene desde fuera, vuelve a ▶)
@@ -2214,84 +2220,12 @@
       if (MT.bpm >= 160 && ms.sub !== 'q' && ms.vol[1] > 0.7) notes.push(`👂 ${t('fatigueWarn')}`);
       box.innerHTML = notes.map((n) => `<p class="note-card" role="status">${esc(n)}</p>`).join('');
     };
-    recView($('#mt-rec'), () => { if (!MT.running) goBtn.click(); });
+    $('#mt-count-chip').onclick = (e) => { ms.countIn = !ms.countIn; save(); e.currentTarget.classList.toggle('on', ms.countIn); e.currentTarget.setAttribute('aria-pressed', ms.countIn); };
+    recView($('#mt-rec'), () => { if (!MT.running) { applyMetro(ms); MT.start({ countIn: ms.recCount !== false }); setUi(true); Wake.update(); } });
     document.addEventListener('keydown', onSpace);
     function onSpace(e) { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); goBtn.click(); } }
     cleanup.push(() => { document.removeEventListener('keydown', onSpace); MT.stop(); Wake.update(); });
   };
-
-  /* ---------- 0.2.6: Grabar práctica ----------
-     Graba el micrófono (sin procesar: sin cancelación de eco ni control de volumen, para que suene natural). Si se incluye
-     el metrónomo, su sonido se mezcla dentro de la toma con un retardo igual a la latencia del equipo (salida + entrada),
-     así el pulso y lo que tocas quedan alineados. Las tomas se guardan solo en este dispositivo (IndexedDB). */
-  const Takes = (() => {
-    let dbp = null;
-    const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('obi-takes', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
-    const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const x = d.transaction('takes', mode); const st = x.objectStore('takes'); const out = fn(st); x.oncomplete = () => res(out && out.result !== undefined ? out.result : out); x.onerror = () => rej(x.error); }); };
-    return {
-      all: async () => { try { return ((await tx('readonly', (st) => st.getAll())) || []).sort((a, b) => b.id - a.id); } catch (e) { return []; } },
-      put: (o) => tx('readwrite', (st) => st.put(o)),
-      del: (id) => tx('readwrite', (st) => st.delete(id)),
-    };
-  })();
-  const Rec = { on: false, mr: null, stream: null, nodes: [], t0: 0, timer: 0 };
-  const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const recMime = () => { if (!window.MediaRecorder) return null; for (const m of ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* nada */ } } return ''; };
-  function recStopAll() {
-    clearInterval(Rec.timer);
-    if (Rec.mr && Rec.mr.state !== 'inactive') { try { Rec.mr.stop(); } catch (e) { /* nada */ } }
-    Rec.nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* nada */ } }); Rec.nodes = [];
-    if (Rec.stream) Rec.stream.getTracks().forEach((tr) => tr.stop());
-    Rec.stream = null; Rec.on = false;
-  }
-  function recView(box, startMetro) {
-    const ms = S.metro; let playing = null; let audio = null; let armDel = null;
-    const ok = recMime() !== null && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    const draw = async () => {
-      const list = await Takes.all();
-      if (!box.isConnected) return;
-      box.innerHTML = `<div class="rec-head"><h2>🎙 ${t('rec.title')}</h2><span class="top-spacer"></span><span class="rec-time" id="rec-time" aria-live="off">${Rec.on ? fmtDur((performance.now() - Rec.t0) / 1000) : ''}</span></div>
-        ${ok ? `<button class="btn rec-btn ${Rec.on ? 'on' : ''}" id="rec-go" aria-pressed="${Rec.on}"><span class="rec-dot" aria-hidden="true"></span>${Rec.on ? t('rec.stop') : t('rec.start')}</button>
-        <label class="field check switch"><input type="checkbox" id="rec-metro" ${ms.recMetro !== false ? 'checked' : ''} ${Rec.on ? 'disabled' : ''}><span>${t('rec.withMetro')}</span></label>
-        <p class="muted small">${t('rec.hint')}</p>` : `<p class="note-card small">${t('rec.unsupported')}</p>`}
-        ${list.length ? `<ul class="take-list">${list.map((tk, i) => `<li class="take"><button class="icon-btn" data-tplay="${tk.id}" aria-label="${t('rec.play')}: ${esc(t('rec.take', { n: list.length - i }))}">${playing === tk.id ? '■' : '▶'}</button>
-          <div class="take-info"><b>${esc(t('rec.take', { n: list.length - i }))}</b><small>${esc([`${tk.bpm} ${t('bpm')}`, tk.rhythm ? t(`rhy.n.${tk.rhythm}`) : null, fmtDur(tk.dur || 0), new Date(tk.id).toLocaleDateString(S.lang === 'en' ? 'en' : 'es', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · '))}</small></div>
-          <button class="icon-btn" data-tshare="${tk.id}" aria-label="${t('rec.share')}">⤴</button>
-          <button class="icon-btn ${armDel === tk.id ? 'danger' : ''}" data-tdel="${tk.id}" aria-label="${armDel === tk.id ? t('rec.confirmDel') : t('rec.del')}">${armDel === tk.id ? t('rec.confirmDel') : '✕'}</button></li>`).join('')}</ul>` : `<p class="muted small">${t('rec.empty')}</p>`}`;
-      const go = $('#rec-go', box); if (go) go.onclick = tapGuard(() => (Rec.on ? stop() : start()));
-      const cb = $('#rec-metro', box); if (cb) cb.onchange = (e) => { ms.recMetro = e.target.checked; save(); };
-      $$('[data-tplay]', box).forEach((b) => b.onclick = () => { const id = +b.dataset.tplay; const tk = list.find((x) => x.id === id); if (playing === id) { stopPlay(); draw(); return; } stopPlay(); audio = new Audio(URL.createObjectURL(tk.blob)); audio.onended = () => { stopPlay(); draw(); }; audio.play().catch(() => {}); playing = id; draw(); });
-      $$('[data-tshare]', box).forEach((b) => b.onclick = async () => { const tk = list.find((x) => x.id === +b.dataset.tshare); const ext = /mp4/.test(tk.mime) ? 'm4a' : /ogg/.test(tk.mime) ? 'ogg' : 'webm'; const n = list.length - list.indexOf(tk); await window.OBI_SHARE.shareBlob(tk.blob, `OBI ${window.OBI_SHARE.safeName(t('rec.take', { n }))}.${ext}`, t('rec.title')); });
-      $$('[data-tdel]', box).forEach((b) => b.onclick = async () => { const id = +b.dataset.tdel; if (armDel !== id) { armDel = id; draw(); return; } if (playing === id) stopPlay(); armDel = null; await Takes.del(id); draw(); });
-    };
-    const stopPlay = () => { if (audio) { audio.pause(); URL.revokeObjectURL(audio.src); } audio = null; playing = null; };
-    async function start() {
-      try {
-        A.ensure(); const ac = A.ctx; if (ac.state === 'suspended') await ac.resume();
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-        const dest = ac.createMediaStreamDestination(); const mic = ac.createMediaStreamSource(stream);
-        mic.connect(dest); Rec.nodes = [mic, dest];
-        if (ms.recMetro !== false) {
-          const inLat = (stream.getAudioTracks()[0]?.getSettings?.().latency) || 0.03;
-          const dl = ac.createDelay(1.5); dl.delayTime.value = Math.min(1.4, A.outLatency() + inLat);
-          const g = ac.createGain(); g.gain.value = 0.6;
-          A.master.connect(dl); dl.connect(g); g.connect(dest); Rec.nodes.push(dl, g);
-          startMetro();
-        }
-        const mime = recMime(); const mr = new MediaRecorder(dest.stream, mime ? { mimeType: mime } : undefined);
-        const chunks = []; mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-        const meta = { bpm: A.Metro.bpm || ms.bpm, rhythm: ms.rhythm || '' };
-        mr.onstop = async () => { const dur = (performance.now() - Rec.t0) / 1000; const blob = new Blob(chunks, { type: mr.mimeType || mime || 'audio/webm' }); if (blob.size > 0 && dur >= 0.5) { await Takes.put({ id: Date.now(), dur, mime: blob.type, blob, ...meta }); toast(t('rec.saved')); } draw(); };
-        Rec.stream = stream; Rec.mr = mr; Rec.on = true; Rec.t0 = performance.now();
-        mr.start(1000);
-        Rec.timer = setInterval(() => { const el = $('#rec-time'); const s = (performance.now() - Rec.t0) / 1000; if (el) el.textContent = fmtDur(s); if (s > 600) stop(); }, 250);
-        stopPlay(); draw(); Wake.update();
-      } catch (e) { recStopAll(); toast(t('rec.noMic')); draw(); }
-    }
-    function stop() { recStopAll(); draw(); Wake.update(); }
-    draw();
-    cleanup.push(() => { stopPlay(); if (Rec.on) recStopAll(); });
-  }
 
   /* ---------- Métricas de práctica y refuerzo dirigido ----------
      Todo se guarda sólo en el dispositivo (S.pr.stats). Claves canónicas: nota = clase de altura (0–11),
@@ -2338,6 +2272,186 @@
       ${on && n < MIN_SAMPLES ? `<p class="note-card small">${t('ui2.fewSamples', { n, min: MIN_SAMPLES })}</p>` : on ? `<p class="muted small">${t('ui.mezclaDePractica65Puntos')}</p>` : ''}`;
   };
   const weakList = (items) => (items.length ? `<p class="small weak-line">🎯 ${t('ui.paraReforzar')}: <b>${items.map(esc).join(' · ')}</b></p>` : '');
+
+  /* ---------- 0.2.6.1: Grabar práctica, desde cualquier sección ----------
+     Una sola grabadora para toda la app. Se abre con 🎙 en Escalas, Acordes y Círculos (y con la tarjeta del Metrónomo).
+     Mientras graba, una píldora flotante muestra el tiempo y detiene; la toma sigue aunque se cambie de pestaña.
+     Graba el micrófono sin procesar y, si se quiere, mezcla el sonido de la app (escala, progresión, metrónomo) con un
+     retardo igual a la latencia del equipo (salida + entrada), así lo que suena y lo que tocas quedan alineados.
+     Cada toma recuerda de dónde viene: escala, acorde, progresión completa (para volver a abrirla) o metrónomo.
+     Las tomas se guardan solo en este dispositivo (IndexedDB); cada una dura como máximo 10 minutos. */
+  const Takes = (() => {
+    let dbp = null;
+    const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('obi-takes', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const x = d.transaction('takes', mode); const st = x.objectStore('takes'); const out = fn(st); x.oncomplete = () => res(out && out.result !== undefined ? out.result : out); x.onerror = () => rej(x.error); }); };
+    return {
+      all: async () => { try { return ((await tx('readonly', (st) => st.getAll())) || []).sort((a, b) => b.id - a.id); } catch (e) { return []; } },
+      put: (o) => tx('readwrite', (st) => st.put(o)),
+      del: (id) => tx('readwrite', (st) => st.delete(id)),
+    };
+  })();
+  const REC_MAX = 600; // s
+  const Rec = { on: false, mr: null, stream: null, nodes: [], t0: 0, timer: 0, origin: null, listeners: new Set() };
+  const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const recMime = () => { if (!window.MediaRecorder) return null; for (const m of ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* nada */ } } return ''; };
+  const recSupported = () => recMime() !== null && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const recEmit = () => { Rec.listeners.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); syncRecPill(); $$('.rec-head').forEach((b) => b.classList.toggle('on', Rec.on)); };
+
+  // ¿Salida por Bluetooth? Por el nombre del dispositivo (si el sistema lo informa) o por una latencia de salida alta
+  async function btLikely() {
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      if (devs.some((d) => d.kind === 'audiooutput' && /bluetooth|a2dp|airpods|buds|headset|jbl|bose|sony wh|bt\b/i.test(d.label || ''))) return true;
+    } catch (e) { /* nada */ }
+    return A.ctx ? A.outLatency() > 0.1 : false;
+  }
+
+  // De dónde viene la toma (según la pestaña)
+  function recOrigin(tab) {
+    try {
+      if (tab === 'scales') { const sc = M.SCALES[S.scale.id]; const sp = M.spellBest(S.scale.root, sc.iv); return { from: 'scales', title: `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}` }; }
+      if (tab === 'chords') return { from: 'chords', title: M.chordName(M.nameOf(S.chord.root), S.chord.type) };
+      if (tab === 'circles' && S.circle.tab === 'prog') { const P = S.prog; return { from: 'prog', title: progKeyName(), prog: { key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat, drum: P.drum || '' } }; }
+      if (tab === 'circles') return { from: 'circles', title: t('tabCircles') };
+    } catch (e) { /* nada */ }
+    return { from: 'metro', title: t('tabMetro') };
+  }
+
+  async function recStart(origin, { onMetro } = {}) {
+    const ms = S.metro;
+    try {
+      A.ensure(); const ac = A.ctx; if (ac.state === 'suspended') await ac.resume();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const dest = ac.createMediaStreamDestination(); const mic = ac.createMediaStreamSource(stream);
+      mic.connect(dest); Rec.nodes = [mic, dest];
+      if (ms.recMetro !== false) {
+        const inLat = (stream.getAudioTracks()[0]?.getSettings?.().latency) || 0.03;
+        const dl = ac.createDelay(1.5); dl.delayTime.value = Math.min(1.4, A.outLatency() + inLat);
+        const g = ac.createGain(); g.gain.value = 0.6;
+        A.master.connect(dl); dl.connect(g); g.connect(dest); Rec.nodes.push(dl, g); Rec.tap = dl;
+        if (onMetro) onMetro();
+      }
+      const mime = recMime(); const mr = new MediaRecorder(dest.stream, mime ? { mimeType: mime } : undefined);
+      const chunks = []; mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const meta = { bpm: origin.from === 'prog' ? origin.prog.bpm : (A.Metro.bpm || ms.bpm), rhythm: origin.from === 'metro' ? (ms.rhythm || '') : '', from: origin.from, title: origin.title, prog: origin.prog || null };
+      if (origin.from !== 'metro' && origin.from !== 'prog') meta.bpm = A.Metro.running ? A.Metro.bpm : null;
+      mr.onstop = async () => {
+        const dur = (performance.now() - Rec.t0) / 1000;
+        const blob = new Blob(chunks, { type: mr.mimeType || mime || 'audio/webm' });
+        if (blob.size > 0 && dur >= 0.5) { await Takes.put({ id: Date.now(), dur, mime: blob.type, blob, ...meta }); toast(t('rec.saved')); }
+        recEmit();
+      };
+      Object.assign(Rec, { stream, mr, on: true, t0: performance.now(), origin });
+      mr.start(1000);
+      Rec.timer = setInterval(() => { const s = (performance.now() - Rec.t0) / 1000; const el = $('#rec-pill-t'); if (el) el.textContent = fmtDur(s); const el2 = $('#rec-time'); if (el2) el2.textContent = fmtDur(s); if (s > REC_MAX) recStop(); }, 250);
+      if (await btLikely()) toast(t('rec.btWarn'));
+      recEmit(); Wake.update();
+      live(t('rec.recording'));
+    } catch (e) { recCleanup(); toast(t('rec.noMic')); recEmit(); }
+  }
+  function recCleanup() {
+    clearInterval(Rec.timer);
+    Rec.nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* nada */ } }); Rec.nodes = [];
+    if (Rec.tap) { try { A.master.disconnect(Rec.tap); } catch (e) { /* nada */ } Rec.tap = null; }
+    if (Rec.stream) Rec.stream.getTracks().forEach((tr) => tr.stop());
+    Rec.stream = null; Rec.on = false; Rec.origin = null;
+  }
+  function recStop() {
+    const mr = Rec.mr;
+    if (mr && mr.state !== 'inactive') { try { mr.stop(); } catch (e) { /* nada */ } }
+    recCleanup(); recEmit(); Wake.update();
+  }
+
+  // Píldora flotante: solo existe mientras se graba
+  function syncRecPill() {
+    let el = $('#rec-pill');
+    if (!Rec.on) { if (el) el.hidden = true; return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'rec-pill'; el.setAttribute('role', 'status');
+      el.innerHTML = `<span class="rec-dot" aria-hidden="true"></span><span id="rec-pill-t">0:00</span><button class="rec-pill-stop" aria-label="${esc(t('rec.stop'))}">■ ${t('rec.stop')}</button>`;
+      document.body.appendChild(el);
+      $('.rec-pill-stop', el).onclick = tapGuard(() => recStop());
+    }
+    $('.rec-pill-stop', el).lastChild.textContent = ` ${t('rec.stop')}`;
+    el.hidden = false;
+  }
+
+  // Lista de tomas (todas o solo las de una sección)
+  const FROM_LABEL = { scales: 'tabScales', chords: 'tabChords', prog: 'prog.title', circles: 'tabCircles', metro: 'tabMetro' };
+  function takesList(box, list, { all, onChange }) {
+    let playing = null; let audio = null; let armDel = null;
+    const stopPlay = () => { if (audio) { audio.pause(); URL.revokeObjectURL(audio.src); } audio = null; playing = null; };
+    const draw = () => {
+      if (!box.isConnected) { stopPlay(); return; }
+      box.innerHTML = list.length ? `<ul class="take-list">${list.map((tk, i) => {
+        const n = list.length - i;
+        const sub = [all && tk.from ? t(FROM_LABEL[tk.from] || 'tabMetro') : null, tk.title && tk.from !== 'metro' ? tk.title : null, tk.bpm ? `${tk.bpm} ${t('bpm')}` : null, tk.rhythm ? t(`rhy.n.${tk.rhythm}`) : null, fmtDur(tk.dur || 0), new Date(tk.id).toLocaleDateString(S.lang === 'en' ? 'en' : 'es', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ');
+        return `<li class="take"><button class="icon-btn" data-tplay="${tk.id}" aria-label="${t('rec.play')}: ${esc(t('rec.take', { n }))}">${playing === tk.id ? '■' : '▶'}</button>
+          <div class="take-info"><b>${esc(t('rec.take', { n }))}</b><small>${esc(sub)}</small>${tk.prog ? `<button class="link-btn" data-topen="${tk.id}">↗ ${t('rec.openProg')}</button>` : ''}</div>
+          <button class="icon-btn" data-tshare="${tk.id}" aria-label="${t('rec.share')}">⤴</button>
+          <button class="icon-btn ${armDel === tk.id ? 'danger' : ''}" data-tdel="${tk.id}" aria-label="${armDel === tk.id ? t('rec.confirmDel') : t('rec.del')}">${armDel === tk.id ? t('rec.confirmDel') : '✕'}</button></li>`;
+      }).join('')}</ul>` : `<p class="muted small">${t('rec.empty')}</p>`;
+      $$('[data-tplay]', box).forEach((b) => b.onclick = () => { const id = +b.dataset.tplay; const tk = list.find((x) => x.id === id); if (playing === id) { stopPlay(); draw(); return; } stopPlay(); audio = new Audio(URL.createObjectURL(tk.blob)); audio.onended = () => { stopPlay(); draw(); }; audio.play().catch(() => {}); playing = id; draw(); });
+      $$('[data-tshare]', box).forEach((b) => b.onclick = async () => { const tk = list.find((x) => x.id === +b.dataset.tshare); const ext = /mp4/.test(tk.mime) ? 'm4a' : /ogg/.test(tk.mime) ? 'ogg' : 'webm'; const n = list.length - list.indexOf(tk); await window.OBI_SHARE.shareBlob(tk.blob, `OBI ${window.OBI_SHARE.safeName(`${t('rec.take', { n })} ${tk.title || ''}`)}.${ext}`, t('rec.title')); });
+      $$('[data-tdel]', box).forEach((b) => b.onclick = async () => { const id = +b.dataset.tdel; if (armDel !== id) { armDel = id; draw(); return; } if (playing === id) stopPlay(); armDel = null; await Takes.del(id); list = list.filter((x) => x.id !== id); draw(); if (onChange) onChange(); });
+      $$('[data-topen]', box).forEach((b) => b.onclick = () => { const tk = list.find((x) => x.id === +b.dataset.topen); stopPlay(); openTakeProg(tk.prog); });
+    };
+    draw();
+    return { stop: stopPlay };
+  }
+  function openTakeProg(pg) {
+    if (!pg) return;
+    const P = S.prog; S.circle.key = pg.key;
+    Object.assign(P, { mode: pg.mode, bars: pg.bars.map((x) => x.slice()), bpm: pg.bpm, pat: pg.pat, tpl: null, end: pg.bars.length * P.beats, drum: pg.drum || '' });
+    S.circle.tab = 'prog'; save(); closeSheet(); $$('.modal-wrap').forEach((w) => w.remove()); go('circles');
+  }
+
+  const recControls = (ms) => `
+    <button class="btn rec-btn ${Rec.on ? 'on' : ''}" data-rec-go aria-pressed="${Rec.on}"><span class="rec-dot" aria-hidden="true"></span>${Rec.on ? t('rec.stop') : t('rec.start')}</button>
+    <label class="field check switch"><input type="checkbox" role="switch" data-rec-mix ${ms.recMetro !== false ? 'checked' : ''} ${Rec.on ? 'disabled' : ''}><span>${t('rec.withSound')}</span></label>
+    <p class="muted small">${t('rec.hint')}</p><p class="note-card small" data-rec-bt hidden>${t('rec.btWarn')}</p>`;
+  const bindRecControls = (box, onStart) => {
+    const go0 = $('[data-rec-go]', box); if (go0) go0.onclick = tapGuard(() => (Rec.on ? recStop() : onStart()));
+    const cb = $('[data-rec-mix]', box); if (cb) cb.onchange = (e) => { S.metro.recMetro = e.target.checked; save(); };
+    btLikely().then((bt) => { const n = $('[data-rec-bt]', box); if (n) n.hidden = !bt; });
+  };
+
+  // Tarjeta del Metrónomo: todas las tomas
+  function recView(box, startMetro) {
+    const ms = S.metro; let lst = null;
+    const ok = recSupported();
+    const draw = async () => {
+      const list = await Takes.all();
+      if (!box.isConnected) return;
+      if (lst) lst.stop();
+      box.innerHTML = `<div class="rec-head"><h2>🎙 ${t('rec.title')}</h2><span class="top-spacer"></span><span class="rec-time" id="rec-time">${Rec.on ? fmtDur((performance.now() - Rec.t0) / 1000) : ''}</span></div>
+        ${ok ? recControls(ms) : `<p class="note-card small">${t('rec.unsupported')}</p>`}
+        <div class="rec-list"></div>`;
+      bindRecControls(box, () => recStart(recOrigin('metro'), { onMetro: startMetro }));
+      lst = takesList($('.rec-list', box), list, { all: true });
+    };
+    draw();
+    Rec.listeners.add(draw);
+    cleanup.push(() => { Rec.listeners.delete(draw); if (lst) lst.stop(); });
+  }
+
+  // Hoja de grabación de una sección (Escalas, Acordes, Círculos/Progresiones)
+  async function openRecSheet(tab) {
+    const origin = recOrigin(tab);
+    const ms = S.metro; let lst = null;
+    const from = origin.from;
+    const m = modal(`<h2 class="sheet-title">🎙 ${t('rec.title')}</h2><p class="small"><b>${esc(origin.title)}</b></p>
+      ${recSupported() ? recControls(ms) : `<p class="note-card small">${t('rec.unsupported')}</p>`}
+      <h3 class="lbl">${t('rec.takesHere')}</h3><div class="rec-list"></div>
+      <button class="link-btn" data-rec-all>${t('rec.seeAll')}</button>`, { label: t('rec.title'), onClose: () => { if (lst) lst.stop(); } });
+    const box = m.el;
+    const fill = async () => { const list = (await Takes.all()).filter((x) => (from === 'circles' ? x.from === 'circles' : x.from === from)); if (lst) lst.stop(); lst = takesList($('.rec-list', box), list, { all: false }); };
+    bindRecControls(box, () => { recStart(origin); m.close(); });
+    if (Rec.on) { const b0 = $('[data-rec-go]', box); if (b0) b0.onclick = tapGuard(() => { recStop(); m.close(); }); }
+    $('[data-rec-all]', box).onclick = () => { m.close(); go('metro'); setTimeout(() => { const c = $('#mt-rec'); if (c) c.scrollIntoView({ block: 'start' }); }, 300); };
+    fill();
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-rec-open]'); if (b) { e.preventDefault(); openRecSheet(b.dataset.recOpen); } });
 
   /* =========================== Práctica =========================== */
   // [ES, EN, corto, número de intervalo]
@@ -3167,12 +3281,92 @@
     if (timed) { g.end = performance.now() + +c.mode * 1000; clock = setInterval(() => { drawMeta(); if (performance.now() >= g.end) finish(); }, 200); }
     $w('[data-x]').focus({ preventScroll: true });
   }
+  /* ---------- 0.2.6.1: Manual de OBI (Ajustes → Manual) ----------
+     Texto en www/manual/es.md (se carga solo al abrirlo y queda guardado para usarlo sin conexión). Formato:
+     # Sección {#id} · ## Tema {#id} [→ ruta] · párrafos · "- " viñetas · "1. " pasos · **negrita** · [texto](#id) · "> " nota.
+     Búsqueda instantánea sin tildes ni mayúsculas, índice desplegable, enlaces internos e "Ir a la pantalla". */
+  let MANUAL = null;
+  const mNorm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function mParse(md) {
+    const secs = []; let sec = null; let top = null; let list = null;
+    const inline = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(#([\w-]+)\)/g, '<a href="#m-$2" class="m-link" data-mlink="$2">$1</a>');
+    const flush = () => { if (list && top) top.html += `</${list}>`; list = null; };
+    md.split(/\r?\n/).forEach((ln) => {
+      let m;
+      if ((m = ln.match(/^# (.+?) \{#([\w-]+)\}\s*$/))) { flush(); sec = { id: m[2], title: m[1], topics: [] }; secs.push(sec); top = null; return; }
+      if ((m = ln.match(/^## (.+?) \{#([\w-]+)\}(?:\s*\[→ ([\w:]+)\])?\s*$/))) { flush(); top = { id: m[2], title: m[1], go: m[3] || null, html: '', text: '' }; sec.topics.push(top); return; }
+      if (!top) return;
+      const goM = ln.match(/^\[→ ([\w:]+)\]\s*$/); if (goM) { top.go = goM[1]; return; }
+      ln = ln.replace(/\s*\[→ ([\w:]+)\]\s*$/, (_, g) => { top.go = g; return ''; });
+      if (!ln.trim()) { flush(); return; }
+      top.text += ` ${ln.replace(/[*#>[\]]|\(#[\w-]+\)/g, '')}`;
+      if ((m = ln.match(/^- (.+)/))) { if (list !== 'ul') { flush(); top.html += '<ul>'; list = 'ul'; } top.html += `<li>${inline(m[1])}</li>`; return; }
+      if ((m = ln.match(/^\d+\. (.+)/))) { if (list !== 'ol') { flush(); top.html += '<ol>'; list = 'ol'; } top.html += `<li>${inline(m[1])}</li>`; return; }
+      flush();
+      if ((m = ln.match(/^> (.+)/))) { top.html += `<p class="m-note">${inline(m[1])}</p>`; return; }
+      top.html += `<p>${inline(ln)}</p>`;
+    });
+    flush();
+    return secs;
+  }
+  async function mLoad() {
+    if (MANUAL) return MANUAL;
+    const r = await fetch('manual/es.md'); MANUAL = mParse(await r.text()); return MANUAL;
+  }
+  // rutas de "Ir a la pantalla"
+  function mGo(route) {
+    const [tab, sub] = route.split(':');
+    if (tab === 'circles' && sub) S.circle.tab = sub;
+    if (tab === 'practice' && sub) S.pr.tab = sub;
+    if (tab === 'chords') S.chord.mode = sub === 'det' ? 'det' : 'ref';
+    save();
+    go(tab);
+    if (tab === 'metro' && sub === 'rec') setTimeout(() => { const c = $('#mt-rec'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 300);
+  }
+  async function openManual(startId) {
+    const m = modal(`<div class="m-head"><h2 class="sheet-title">📖 ${t('man.title')}</h2>
+        <label class="field m-search"><span class="sr-only">${t('man.search')}</span><input type="search" id="m-q" placeholder="${esc(t('man.searchPh'))}" autocomplete="off" enterkeyhint="search"></label></div>
+      <div class="m-body" id="m-body"><p class="muted">${t('man.loading')}</p></div>
+      <button class="btn ghost m-top" id="m-top" hidden>↑ ${t('man.index')}</button>`, { label: t('man.title'), cls: 'manual-modal' });
+    const box = m.el; const body = $('#m-body', box);
+    let secs;
+    try { secs = await mLoad(); } catch (e) { body.innerHTML = `<p class="note-card">${t('man.error')}</p>`; return; }
+    const all = secs.flatMap((s) => s.topics.map((tp) => ({ ...tp, sec: s })));
+    const topicHtml = (tp) => `<article class="m-topic" id="m-${tp.id}"><h3>${esc(tp.title)}</h3>${tp.html}${tp.go ? `<button class="btn ghost small m-go" data-mgo="${tp.go}">↗ ${t('man.goTo')}</button>` : ''}</article>`;
+    const index = `<nav class="m-index" aria-label="${esc(t('man.index'))}"><h3 class="lbl">${t('man.index')}</h3>${secs.map((s) => `<details><summary>${esc(s.title)}</summary><ul>${s.topics.map((tp) => `<li><a href="#m-${tp.id}" data-mlink="${tp.id}">${esc(tp.title)}</a></li>`).join('')}</ul></details>`).join('')}</nav>`;
+    const doc = secs.map((s) => `<section class="m-sec" id="m-${s.id}"><h2>${esc(s.title)}</h2>${s.topics.map(topicHtml).join('')}</section>`).join('');
+    const showDoc = () => { body.innerHTML = index + doc; bind(); };
+    const scrollTo = (id) => { const el = $(`#m-${id}`, box); if (!el) return; el.scrollIntoView({ block: 'start', behavior: S.calm ? 'auto' : 'smooth' }); el.classList.remove('m-flash'); void el.offsetWidth; el.classList.add('m-flash'); };
+    function bind() {
+      $$('[data-mlink]', body).forEach((a) => a.onclick = (e) => { e.preventDefault(); const id = a.dataset.mlink; if ($('#m-q', box).value) { $('#m-q', box).value = ''; showDoc(); } setTimeout(() => scrollTo(id), 30); });
+      $$('[data-mgo]', body).forEach((b) => b.onclick = () => { m.close(); mGo(b.dataset.mgo); });
+    }
+    const search = (q) => {
+      const terms = mNorm(q).split(/\s+/).filter(Boolean);
+      if (!terms.length) { showDoc(); return; }
+      const hits = all.map((tp) => { const tt = mNorm(tp.title); const tx = mNorm(tp.text); if (!terms.every((w) => tt.includes(w) || tx.includes(w))) return null; return { tp, score: terms.filter((w) => tt.includes(w)).length * 10 + terms.reduce((a, w) => a + (tx.split(w).length - 1), 0) }; }).filter(Boolean).sort((a, b) => b.score - a.score);
+      const mark = (txt) => { let out = esc(txt); terms.forEach((w) => { const re = new RegExp(`(${[...w].map((c) => `${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\u0300-\\u036f]*`).join('')})`, 'gi'); out = out.normalize('NFD').replace(re, '<mark>$1</mark>').normalize('NFC'); }); return out; };
+      const snip = (tp) => { const tx = tp.text.trim(); const i = mNorm(tx).indexOf(terms[0]); const a = Math.max(0, i - 50); return (a > 0 ? '…' : '') + tx.slice(a, a + 150) + (a + 150 < tx.length ? '…' : ''); };
+      body.innerHTML = `<p class="small muted" aria-live="polite">${hits.length ? t('man.results', { n: hits.length }) : t('man.none')}</p><ul class="m-results">${hits.map(({ tp }) => `<li><a href="#m-${tp.id}" data-mlink="${tp.id}"><b>${mark(tp.title)}</b><small>${esc(tp.sec.title)}</small><span>${mark(snip(tp))}</span></a></li>`).join('')}</ul>`;
+      bind();
+    };
+    let qt = 0;
+    $('#m-q', box).addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => search(e.target.value), 120); });
+    const topBtn = $('#m-top', box);
+    box.addEventListener('scroll', () => { topBtn.hidden = box.scrollTop < 600; }, { passive: true });
+    topBtn.onclick = () => { box.scrollTo({ top: 0, behavior: S.calm ? 'auto' : 'smooth' }); };
+    showDoc();
+    if (startId) setTimeout(() => scrollTo(startId), 60);
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-open-manual]'); if (b) { e.preventDefault(); openManual(b.dataset.openManual || ''); } });
+
   /* =========================== Ajustes =========================== */
   const THEMES = ['amp', 'vapor', 'metal', 'paper', 'salvia', 'lavanda', 'rosa', 'celeste', 'lakers', 'celtics', 'bulls', 'warriors', 'y2k', 'steampunk', 'retro', 'bit8', 'hcDark', 'hcLight'];
   VIEWS.settings = () => {
     const wakeLbl = { off: t('wakeOff'), active: t('wakeActive'), always: t('wakeAlways') }[S.wake];
     const row = (key, ic, label, value, cls = '', extra = '') => `<button class="set-row ${cls}" data-open-sheet="${key}" aria-haspopup="dialog"><span class="sr-ic" aria-hidden="true">${ic}</span><span class="sr-txt"><b>${label}</b><small>${esc(value)}</small></span>${extra}<span class="caret" aria-hidden="true">›</span></button>`;
     view.innerHTML = `<header class="page-head compact row"><button class="icon-btn ghost" id="st-back" aria-label="${t('back')}">←</button><h1>${t('settings')}</h1></header>
+      <button class="set-row manual-row" data-open-manual><span class="sr-ic" aria-hidden="true">📖</span><span class="sr-txt"><b>${t('man.title')}</b><small>${t('man.sub')}</small></span><span class="caret" aria-hidden="true">›</span></button>
       <div class="set-list" role="list">
         ${row('lang', '🌐', `${t('language')} · ${t('notationLbl')}`, `${S.lang === 'en' ? 'English' : 'Español'} · ${S.notation === 'lat' ? 'Do Re Mi' : 'C D E'} · ${M.show(M.nameOf(6))} · ${M.minorName('A')}`)}
         ${row('look', '🎨', t('appearance'), `${t('wood')}: ${t(`woods.${S.wood}`)}`, '', `<span class="sw mini" data-theme="${S.theme}" aria-hidden="true"><i></i><i></i><i></i></span>`)}
@@ -3210,7 +3404,7 @@
         <p class="muted small">${t('showset.tabsHint')}</p>
         <h3 class="lbl">${t('showset.screen')}</h3>
         <label class="field check switch"><input type="checkbox" role="switch" data-show-tips ${S.tips !== false ? 'checked' : ''}><span>${t('tipsSetting')}</span></label>
-        ${[['numbers', 'showset.numbers'], ['inlays', 'showset.inlays'], ['names', 'showset.names'], ['styles', 'showset.styles'], ['use', 'showset.use'], ['stopBtn', 'showset.stopBtn']].map(([k, l]) => `<label class="field check switch"><input type="checkbox" role="switch" data-show-el="${k}" ${S.show[k] !== false ? 'checked' : ''}><span>${t(l)}</span></label>`).join('')}`)}
+        ${[['numbers', 'showset.numbers'], ['inlays', 'showset.inlays'], ['names', 'showset.names'], ['styles', 'showset.styles'], ['use', 'showset.use'], ['stopBtn', 'showset.stopBtn'], ['rec', 'showset.rec']].map(([k, l]) => `<label class="field check switch"><input type="checkbox" role="switch" data-show-el="${k}" ${S.show[k] !== false ? 'checked' : ''}><span>${t(l)}</span></label>`).join('')}`)}
       ${sheetSrc('hand', t('handNeck'), `
         <div id="st-hand">${seg([['right', `✋ ${t('rightHanded')}`], ['left', `🤚 ${t('leftHanded')}`]], S.lefty ? 'left' : 'right', t('hand'))}</div>
         <p class="muted small">${t('leftyHelp')}</p>

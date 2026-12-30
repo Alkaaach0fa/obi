@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Metrónomo con 16 ritmos de batería sintetizados (también como acompañamiento en Progresiones) y Grabar práctica: tomas en el teléfono, con el metrónomo alineado, para escuchar y compartir."
+          body: "OBI ${{ env.OBI_VER }} — Metrónomo sin golpes saltados (búfer de 1 s), cambios que entran al compás siguiente, cuenta inicial con baquetas y ritmos con su compás real. Grabar práctica desde Escalas, Acordes y Progresiones. Nuevo Manual de OBI en Ajustes, con búsqueda e índice."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

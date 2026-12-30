@@ -91,7 +91,7 @@
       <section class="card pg-play">
         <div class="metro-bpm"><button class="icon-btn" data-pb="-5">−5</button><div class="bpm-big"><b id="pg-bpm">${P.bpm}</b><span>BPM</span></div><button class="icon-btn" data-pb="5">+5</button></div>
         <div id="pg-pat">${seg([['bar', t('prog.patBar')], ['beat', t('prog.patBeat')], ['arp', t('prog.patArp')]], P.pat, t('prog.pattern'))}</div>
-        <div class="pg-backrow"><label class="field grow"><span>🥁 ${t('rhy.backing')}</span><select id="pg-drum"><option value="">${t('rhy.none')}</option><option value="click" ${P.drum === 'click' ? 'selected' : ''}>${t('prog.click')}</option>${['basic', 'rock', 'latin', 'groove'].map((g) => `<optgroup label="${esc(t(`rhy.g.${g}`))}">${A.RHYTHMS.filter((r) => r.group === g && r.beats === P.beats).map((r) => `<option value="${r.id}" ${P.drum === r.id ? 'selected' : ''}>${esc(t(`rhy.n.${r.id}`))}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <div class="pg-backrow"><label class="field grow"><span>🥁 ${t('rhy.backing')}</span><select id="pg-drum"><option value="">${t('rhy.none')}</option><option value="click" ${P.drum === 'click' ? 'selected' : ''}>${t('prog.click')}</option>${['basic', 'rock', 'latin', 'groove'].map((g) => `<optgroup label="${esc(t(`rhy.g.${g}`))}">${A.RHYTHMS.filter((r) => r.group === g && P.beats % (r.beats * (r.cut ? 2 : 1)) === 0).map((r) => `<option value="${r.id}" ${P.drum === r.id ? 'selected' : ''}>${esc(t(`rhy.n.${r.id}`))}</option>`).join('')}</optgroup>`).join('')}</select></label>
           <button class="chip ${P.loop ? 'on' : ''}" id="pg-loop" aria-pressed="${!!P.loop}">🔁 ${t('prog.loop')}</button></div>
         <div class="metro-act"><button class="btn ghost" id="pg-save">💾 ${t('prog.save')}</button><button class="play-btn big" id="pg-go" aria-pressed="false" aria-label="${t('play')}"><span aria-hidden="true">▶</span></button><button class="btn ghost" id="pg-clear">${t('prog.clear')}</button></div>
         ${(P.saved || []).length ? `<h3 class="lbl">${t('prog.saved')}</h3><ul class="pg-saved">${P.saved.map((sv, i) => `<li><button class="pg-load" data-load="${i}"><b>${esc(sv.name)}</b><small>${esc(sv.sub || '')}</small></button><button class="icon-btn small" data-del="${i}" aria-label="${t('prog.delete')}: ${esc(sv.name)}">✕</button></li>`).join('')}</ul>` : ''}
@@ -137,10 +137,10 @@
       if (!P.bars.flat().some(Boolean)) { toast(t('prog.empty')); return; }
       P.saved = P.saved || [];
       const name = `${progKeyName()} · ${P.bars.flat().filter(Boolean).slice(0, 4).map((d) => d).join('–')}`;
-      P.saved.unshift({ name, sub: `${P.bars.length} ${t('prog.barsShort')} · ${P.bpm} BPM`, key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat });
+      P.saved.unshift({ name, sub: `${P.bars.length} ${t('prog.barsShort')} · ${P.bpm} BPM`, key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat, drum: P.drum || '' });
       P.saved = P.saved.slice(0, 20); re(); toast(t('prog.savedOk'));
     };
-    $$('[data-load]', box).forEach((b) => b.onclick = () => { const sv = P.saved[+b.dataset.load]; S.circle.key = sv.key; Object.assign(P, { mode: sv.mode, bars: sv.bars.map((x) => x.slice()), bpm: sv.bpm, pat: sv.pat, tpl: null, end: sv.bars.length * P.beats }); re(); });
+    $$('[data-load]', box).forEach((b) => b.onclick = () => { const sv = P.saved[+b.dataset.load]; S.circle.key = sv.key; Object.assign(P, { mode: sv.mode, bars: sv.bars.map((x) => x.slice()), bpm: sv.bpm, pat: sv.pat, tpl: null, end: sv.bars.length * P.beats }); if (sv.drum != null) P.drum = sv.drum; re(); });
     $$('[data-del]', box).forEach((b) => b.onclick = () => { P.saved.splice(+b.dataset.del, 1); re(); });
     // reproducción: la casilla que suena se marca; el botón sigue al estado real del sonido
     const go2 = $('#pg-go');
@@ -149,7 +149,7 @@
     function startPlay() {
       const flat = P.bars.flat(); if (!flat.some(Boolean)) { toast(t('prog.empty')); return; }
       const steps = flat.map((d) => (d ? { midis: progMidis(tok(P.mode, d)) } : null));
-      const drum = P.drum && P.drum !== 'click' ? A.RHYTHMS.find((r) => r.id === P.drum && r.beats === P.beats) || null : null;
+      const drum = P.drum && P.drum !== 'click' ? A.RHYTHMS.find((r) => r.id === P.drum && P.beats % (r.beats * (r.cut ? 2 : 1)) === 0) || null : null;
       A.Prog.play(steps, P.bpm, { beats: P.beats, pat: P.pat, loop: P.loop, click: P.drum === 'click', drum, onStep: (k) => { allCells.forEach((x, j) => x.classList.toggle('now', j === k)); }, onEnd: () => setBtn(false) });
       setBtn(true); Wake.update();
     }

@@ -1,4 +1,4 @@
-/* OBI 0.2.6 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.2.6.1 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.2.6';
+  const VERSION = '0.2.6.1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +30,7 @@
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
     circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain', rot: 0 },
     prog: { mode: 'maj', beats: 4, bars: [], bpm: 90, pat: 'bar', loop: true, click: false, view: 'names', len: 4, saved: [], tpl: 'pop', end: 16 },
-    metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [], rhythm: '', recMetro: true },
+    metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [], rhythm: '', recMetro: true, countIn: false, recCount: true },
     click: 'click', tab: 'scales',
     pr: {
       tab: 'int', im: 'ref', ir: 0, is: 7, idir: 'up',
@@ -122,7 +122,7 @@
   const Wake = {
     lock: null,
     async update() {
-      const want = !document.hidden && (S.wake === 'always' || (S.wake === 'active' && (A.Metro.running || A.Seq.playing || TU.active)));
+      const want = !document.hidden && (S.wake === 'always' || (S.wake === 'active' && (A.Metro.running || A.Seq.playing || A.Prog.playing || TU.active || Rec.on)));
       try {
         if (want && !this.lock && 'wakeLock' in navigator) { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); }
         if (!want && this.lock) { await this.lock.release(); this.lock = null; }
@@ -482,7 +482,7 @@
   (() => {
     const cap = window.Capacitor;
     const AppP = cap && cap.isNativePlatform && cap.isNativePlatform() && (cap.Plugins.App || (cap.registerPlugin && cap.registerPlugin('App')));
-    if (AppP && AppP.addListener) AppP.addListener('pause', () => { if (A.playState().any) { A.stopAll(); render(); } });
+    if (AppP && AppP.addListener) AppP.addListener('pause', () => { if (Rec.on) recStop(); if (A.playState().any) { A.stopAll(); render(); } });
   })();
   function render() {
     renderChrome();
@@ -537,7 +537,8 @@
   const starBtn = (on, attrs) => `<button class="star-btn ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}" aria-label="${esc(on ? t('favRemove') : t('favAdd'))}" title="${esc(on ? t('favRemove') : t('favAdd'))}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button>`;
   const setStar = (b, on) => { if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? t('favRemove') : t('favAdd')); b.title = b.getAttribute('aria-label'); const sp = b.querySelector('span'); if (sp) sp.textContent = on ? '★' : '☆'; };
   const favChip = (k) => `<button class="chip fav-chip" data-favs="${k}" aria-haspopup="dialog" aria-label="${esc(t('fav'))}"><span aria-hidden="true">★</span> <span class="fc-txt">${t('fav')}</span> <small>${favList(k).length || ''}</small></button>`;
-  const headTools = (k, fav) => `<div class="head-tools">${fav ? favChip(fav) : ''}${tipBtn(k)}</div>`;
+  const recHeadBtn = (k) => (['scales', 'chords', 'circles'].includes(k) && S.show.rec !== false ? `<button class="tip-btn rec-head ${typeof Rec !== 'undefined' && Rec.on ? 'on' : ''}" data-rec-open="${k}" aria-haspopup="dialog" aria-label="${esc(t('rec.title'))}" title="${esc(t('rec.title'))}"><span aria-hidden="true">🎙</span></button>` : '');
+  const headTools = (k, fav) => `<div class="head-tools">${fav ? favChip(fav) : ''}${recHeadBtn(k)}${tipBtn(k)}</div>`;
   const moveBtns = (i, n) => `<span class="mv-btns"><button class="mv-btn" data-mv="${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t('fav2.up'))}">▲</button><button class="mv-btn" data-mv="${i}:1" ${i === n - 1 ? 'disabled' : ''} aria-label="${esc(t('fav2.down'))}">▼</button></span>`;
   let favPending = null; // posición guardada que hay que marcar al abrir Acordes
   function openFavs(k) {

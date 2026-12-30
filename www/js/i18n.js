@@ -1083,10 +1083,10 @@ window.OBI_I18N = (() => {
     helpReal: 'You see what sounds: real note names, frets counted from the capo, which is drawn on the neck. The tuner and Practice do not change.' };
   S.es.showset = { title: 'Qué mostrar', sub: 'Pestañas y elementos en pantalla', hiddenN: '{n} pestaña(s) oculta(s)', intro: 'Oculta lo que no usas para que OBI quede más directo. Todo se puede volver a activar.',
     tabs: 'Pestañas', tabsHint: 'Siempre queda al menos una pestaña. Ajustes está siempre disponible con el engranaje.', keepOne: 'Debe quedar al menos una pestaña.',
-    screen: 'En pantalla', numbers: 'Números de los trastes', inlays: 'Marcas del mástil (puntos)', names: 'Nombre de las cuerdas al aire', styles: 'Etiquetas de estilo en Escalas', use: '“Dónde se usa” en Escalas', stopBtn: 'Botón flotante “Detener sonido”' };
+    screen: 'En pantalla', numbers: 'Números de los trastes', inlays: 'Marcas del mástil (puntos)', names: 'Nombre de las cuerdas al aire', styles: 'Etiquetas de estilo en Escalas', use: '“Dónde se usa” en Escalas', stopBtn: 'Botón flotante “Detener sonido”', rec: 'Botón 🎙 Grabar práctica (Escalas, Acordes y Círculos)' };
   S.en.showset = { title: 'What to show', sub: 'Tabs and on-screen elements', hiddenN: '{n} hidden tab(s)', intro: 'Hide what you do not use so OBI gets even more direct. Everything can be turned back on.',
     tabs: 'Tabs', tabsHint: 'At least one tab always stays. Settings is always available from the gear.', keepOne: 'At least one tab must stay.',
-    screen: 'On screen', numbers: 'Fret numbers', inlays: 'Neck markers (dots)', names: 'Open-string names', styles: 'Style tags in Scales', use: '“Where it is used” in Scales', stopBtn: 'Floating “Stop sound” button' };
+    screen: 'On screen', numbers: 'Fret numbers', inlays: 'Neck markers (dots)', names: 'Open-string names', styles: 'Style tags in Scales', use: '“Where it is used” in Scales', stopBtn: 'Floating “Stop sound” button', rec: '🎙 Record practice button (Scales, Chords and Circles)' };
   // 0.2.5: progresiones, círculo que gira e indicador del capotraste
   Object.assign(S.es.capo, { diag: 'Capo {n}', flipTo: 'Cambiar a {v}' });
   Object.assign(S.en.capo, { diag: 'Capo {n}', flipTo: 'Switch to {v}' });
@@ -1119,19 +1119,22 @@ window.OBI_I18N = (() => {
     similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)' };
   // 0.2.6: ritmos de batería y grabar práctica
   S.es.rhy = { title: 'Ritmo', click: 'Clic', clickSub: 'Metrónomo clásico', hint: 'Al elegir un ritmo se propone su tempo; lo puedes cambiar. El volumen del pulso controla la batería.',
-    suggested: '≈ {n} BPM', backing: 'Acompañamiento', none: 'Ninguno',
+    suggested: '≈ {n} BPM', half: '(a la blanca)', countIn: 'Cuenta inicial', backing: 'Acompañamiento', none: 'Ninguno',
     g: { basic: 'Básicos', rock: 'Rock y metal', latin: 'Latinos', groove: 'Groove' },
     n: { ballad: 'Balada', pop: 'Pop', waltz: 'Vals', rock: 'Rock', punk: 'Punk', metal: 'Metal (doble bombo)', thrash: 'Thrash', doom: 'Doom', cumbia: 'Cumbia', bolero: 'Bolero', bossa: 'Bossa nova', salsa: 'Salsa', funk: 'Funk', shuffle: 'Shuffle', reggae: 'Reggae (one drop)', ska: 'Ska' } };
   S.en.rhy = { title: 'Rhythm', click: 'Click', clickSub: 'Classic metronome', hint: 'Picking a rhythm suggests its tempo; you can change it. The beat volume controls the drums.',
-    suggested: '≈ {n} BPM', backing: 'Backing', none: 'None',
+    suggested: '≈ {n} BPM', half: '(half note)', countIn: 'Count-in', backing: 'Backing', none: 'None',
     g: { basic: 'Basics', rock: 'Rock & metal', latin: 'Latin', groove: 'Groove' },
     n: { ballad: 'Ballad', pop: 'Pop', waltz: 'Waltz', rock: 'Rock', punk: 'Punk', metal: 'Metal (double kick)', thrash: 'Thrash', doom: 'Doom', cumbia: 'Cumbia', bolero: 'Bolero', bossa: 'Bossa nova', salsa: 'Salsa', funk: 'Funk', shuffle: 'Shuffle', reggae: 'Reggae (one drop)', ska: 'Ska' } };
-  S.es.rec = { title: 'Grabar práctica', start: 'Grabar', stop: 'Detener', withMetro: 'Incluir el metrónomo en la grabación',
-    hint: 'Con audífonos la toma queda más limpia. Las tomas se guardan solo en este teléfono.', take: 'Toma {n}', empty: 'Aún no hay tomas.',
+  S.es.rec = { title: 'Grabar práctica', start: 'Grabar', stop: 'Detener', withMetro: 'Incluir el metrónomo en la grabación', withSound: 'Incluir el sonido de la app (metrónomo, escala, progresión)', recording: 'Grabando', takesHere: 'Tomas de esta sección', seeAll: 'Ver todas las tomas (Metrónomo)', openProg: 'Abrir progresión', btWarn: 'Parece que hay un parlante o audífonos Bluetooth. Al grabar, Android puede pasarlos a modo llamada (suena peor y se corta). Para grabar, usa audífonos con cable o el parlante del teléfono.',
+    hint: 'Con audífonos la toma queda más limpia. Las tomas se guardan solo en este teléfono; cada una dura hasta 10 minutos.', take: 'Toma {n}', empty: 'Aún no hay tomas.',
     play: 'Escuchar', share: 'Compartir', del: 'Borrar', confirmDel: '¿Borrar?', saved: 'Toma guardada', noMic: 'No se pudo usar el micrófono.', unsupported: 'Este dispositivo no permite grabar.' };
-  S.en.rec = { title: 'Record practice', start: 'Record', stop: 'Stop', withMetro: 'Include the metronome in the recording',
-    hint: 'Headphones give a cleaner take. Takes are stored only on this phone.', take: 'Take {n}', empty: 'No takes yet.',
+  S.en.rec = { title: 'Record practice', start: 'Record', stop: 'Stop', withMetro: 'Include the metronome in the recording', withSound: 'Include the app sound (metronome, scale, progression)', recording: 'Recording', takesHere: 'Takes from this section', seeAll: 'See all takes (Metronome)', openProg: 'Open progression', btWarn: 'A Bluetooth speaker or headphones seem to be connected. While recording, Android may switch them to call mode (worse sound, dropouts). To record, use wired headphones or the phone speaker.',
+    hint: 'Headphones give a cleaner take. Takes are stored only on this phone; each can last up to 10 minutes.', take: 'Take {n}', empty: 'No takes yet.',
     play: 'Listen', share: 'Share', del: 'Delete', confirmDel: 'Delete?', saved: 'Take saved', noMic: 'Could not use the microphone.', unsupported: 'This device can’t record.' };
+  // 0.2.6.1: manual
+  S.es.man = { title: 'Manual de OBI', sub: 'Todas las funciones, con búsqueda e índice', search: 'Buscar en el manual', searchPh: 'Buscar: capotraste, cuenta inicial, zurdo…', index: 'Índice', goTo: 'Ir a la pantalla', loading: 'Cargando…', results: '{n} temas encontrados', none: 'Sin resultados. Prueba con otra palabra.', error: 'No se pudo abrir el manual.' };
+  S.en.man = { title: 'OBI manual', sub: 'Every feature, with search and index (Spanish for now)', search: 'Search the manual', searchPh: 'Search: capo, count-in, left-handed…', index: 'Contents', goTo: 'Go to screen', loading: 'Loading…', results: '{n} topics found', none: 'No results. Try another word.', error: 'Could not open the manual.' };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

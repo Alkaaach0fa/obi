@@ -41,6 +41,33 @@ for (const st of [{ lang: 'es' }, { lang: 'en' }, { lang: 'es', capo: 3, capoVie
   await p.close();
 }
 console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin capotraste)');
+// 0.2.6.1: manual (enlaces internos válidos, búsqueda sin tildes, Ir a la pantalla)
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  p.on('pageerror', (e) => errs.push(`manual: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false }))); await p.reload(); await p.waitForTimeout(500);
+  await p.evaluate(() => OBI.go('settings')); await p.waitForTimeout(300);
+  await p.click('[data-open-manual]'); await p.waitForTimeout(800);
+  const chk = await p.evaluate(() => {
+    const ids = new Set([...document.querySelectorAll('.m-topic, .m-sec')].map((e) => e.id.slice(2)));
+    const broken = [...document.querySelectorAll('.m-topic [data-mlink]')].map((a) => a.dataset.mlink).filter((id) => !ids.has(id));
+    const routes = [...document.querySelectorAll('[data-mgo]')].map((b) => b.dataset.mgo);
+    const okRoutes = /^(scales|chords(:det)?|circles:(fifths|thirds|prog)|practice(:(int|ear|read|pocket))?|tuner|metro(:rec)?|settings)$/;
+    return { topics: document.querySelectorAll('.m-topic').length, broken, badRoutes: routes.filter((r) => !okRoutes.test(r)), raw: /\*\*|\]\(#|\{#/.test(document.querySelector('#m-body').textContent) };
+  });
+  if (chk.topics < 50 || chk.broken.length || chk.badRoutes.length || chk.raw) bad(`manual: ${JSON.stringify(chk)}`);
+  await p.fill('#m-q', 'cancion baquetas'); await p.waitForTimeout(300);
+  if (!(await p.$('.m-results a[data-mlink="cuenta-inicial"]'))) bad('manual: la búsqueda sin tildes no encuentra "cuenta inicial"');
+  await p.fill('#m-q', 'capo'); await p.waitForTimeout(300);
+  const first = await p.$eval('.m-results a', (a) => a.dataset.mlink).catch(() => null);
+  if (first !== 'capotraste') bad(`manual: "capo" debería mostrar primero Capotraste y mostró ${first}`);
+  await p.click('.m-results a'); await p.waitForTimeout(500);
+  if (!(await p.$('#m-capotraste'))) bad('manual: el resultado no lleva al tema');
+  await p.click('#m-progresiones [data-mgo]'); await p.waitForTimeout(500);
+  if (!(await p.evaluate(() => OBI.S.tab === 'circles' && OBI.S.circle.tab === 'prog' && !document.querySelector('.manual-modal')))) bad('manual: "Ir a la pantalla" no abre Progresiones');
+  await p.close();
+  console.log(`  ✓ manual (${chk.topics} temas, enlaces internos y rutas válidas, búsqueda sin tildes, Ir a la pantalla)`);
+}
 // 0.2.6: ritmos de batería y grabar práctica
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -63,15 +90,61 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   }
   await p.click('#mt-rhychip'); await p.waitForTimeout(200); await p.click('.rhy-btn[data-rhy=""]'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   if (await p.evaluate(() => OBI.S.metro.rhythm !== '' || document.querySelector('#mt-sigchip').hidden || OBI_AUDIO.Metro.rhythm)) bad('metrónomo: volver a Clic no restaura el metrónomo clásico');
+  // 0.2.6.1: búfer de 1 s. Con el teléfono congelado 700 ms (a 300 BPM con semicorcheas y con doble bombo), no se omite ningún golpe
+  for (const [rh, bpm, sub] of [['', 300, 's'], ['metal', 200, 'q']]) {
+    await p.evaluate(([r, b, sb]) => { Object.assign(OBI.S.metro, { rhythm: r, bpm: b, sub: sb }); OBI.applyMetro(OBI.S.metro); OBI_AUDIO.Metro.start(); }, [rh, bpm, sub]);
+    await p.waitForTimeout(400);
+    await p.evaluate(() => { const t0 = performance.now(); while (performance.now() - t0 < 700) { /* congelado */ } });
+    await p.waitForTimeout(1500);
+    const sk = await p.evaluate(() => { const n = OBI_AUDIO.Metro._run.skipped || 0; OBI_AUDIO.Metro.stop(); return n; });
+    if (sk) bad(`metrónomo: se omitieron ${sk} golpes con el teléfono congelado (${rh || 'clic'} ${bpm} BPM)`);
+  }
+  await p.evaluate(() => { Object.assign(OBI.S.metro, { rhythm: '', bpm: 80, sub: 'q' }); OBI.applyMetro(OBI.S.metro); });
+  await p.evaluate(() => OBI.go('metro')); await p.waitForTimeout(300);
+  // 0.2.6.1: cuenta inicial y cambios al compás siguiente
+  await p.evaluate(() => { OBI.S.metro.bpm = 120; OBI.applyMetro(OBI.S.metro); });
+  await p.click('#mt-count-chip'); await p.click('#mt-go'); await p.waitForTimeout(250);
+  if (!(await p.evaluate(() => /^[1-4]$/.test((document.querySelector('#mt-grid .mcell.cnt') || {}).textContent || '')))) bad('metrónomo: no muestra la cuenta inicial');
+  await p.waitForTimeout(2600);
+  const before = await p.evaluate(() => OBI_AUDIO.Metro._run.cur.bar);
+  await p.click('#mt-grid .mcell[data-b="3"][data-s="0"]'); await p.waitForTimeout(30);
+  const nx = await p.evaluate((bb) => { const r = OBI_AUDIO.Metro._run; const q = r.queue; return { pend: !!document.querySelector('.mcell.pend'), keepsCur: q.filter((e) => e.bar === bb && e.b === 3 && e.s === 0).every((e) => e.kind === 'beat'), nextAcc: r.bar > bb + 1 ? true : q.some((e) => e.bar > bb && e.b === 3 && e.s === 0 && e.kind === 'accent') || r.bar === bb + 1 }; }, before);
+  if (!nx.pend || !nx.keepsCur) bad(`metrónomo: el cambio no espera al compás siguiente ${JSON.stringify(nx)}`);
+  await p.waitForTimeout(2200);
+  if (await p.$('.mcell.pend')) bad('metrónomo: la marca de cambio pendiente no se quita en el compás siguiente');
+  const accNow = await p.evaluate(() => OBI_AUDIO.Metro.barEvents(0).find((e) => e.b === 3 && e.s === 0).kind);
+  if (accNow !== 'accent') bad('metrónomo: el acento nuevo no quedó aplicado');
+  await p.click('#mt-go'); await p.click('#mt-count-chip'); await p.waitForTimeout(150);
   // grabar con micrófono simulado: graba ~1,5 s, guarda la toma y la borra
-  await p.click('#rec-go'); await p.waitForTimeout(1600);
-  if (!(await p.evaluate(() => OBI_AUDIO.Metro.running))) bad('grabar: no arrancó el metrónomo con la toma');
-  await p.click('#rec-go'); await p.waitForTimeout(800);
+  await p.click('#mt-rec [data-rec-go]'); await p.waitForTimeout(1600);
+  if (!(await p.evaluate(() => OBI_AUDIO.Metro.running && !!document.querySelector('#rec-pill:not([hidden])')))) bad('grabar: no arrancó el metrónomo o no aparece la píldora');
+  await p.click('#mt-rec [data-rec-go]'); await p.waitForTimeout(800);
   const takes = await p.$$eval('.take', (x) => x.length);
   if (takes !== 1) bad(`grabar: se esperaba 1 toma y hay ${takes}`);
   await p.click('[data-tdel]'); await p.waitForTimeout(150); await p.click('[data-tdel]'); await p.waitForTimeout(300);
   if (await p.$$eval('.take', (x) => x.length)) bad('grabar: no se borró la toma');
   await p.click('#mt-go'); await p.waitForTimeout(100);
+  // grabar desde Escalas, seguir grabando al cambiar de pestaña y detener desde la píldora
+  await p.evaluate(() => OBI.go('scales')); await p.waitForTimeout(300);
+  await p.click('[data-rec-open="scales"]'); await p.waitForTimeout(300);
+  await p.click('.modal [data-rec-go]'); await p.waitForTimeout(700);
+  await p.evaluate(() => OBI.go('chords')); await p.waitForTimeout(500);
+  if (!(await p.$('#rec-pill:not([hidden])'))) bad('grabar: la píldora desaparece al cambiar de pestaña');
+  await p.click('.rec-pill-stop'); await p.waitForTimeout(800);
+  await p.evaluate(() => OBI.go('scales')); await p.waitForTimeout(300);
+  await p.click('[data-rec-open="scales"]'); await p.waitForTimeout(500);
+  if ((await p.$$eval('.modal .take', (x) => x.length)) !== 1) bad('grabar: la toma de Escalas no aparece en su sección');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+  // toma de Progresiones que guarda la progresión y la vuelve a abrir
+  await p.evaluate(() => { OBI.S.circle.tab = 'prog'; OBI.go('circles'); }); await p.waitForTimeout(300);
+  await p.click('[data-tpl="andaluza"]'); await p.waitForTimeout(150);
+  const barsA = await p.evaluate(() => JSON.stringify(OBI.S.prog.bars));
+  await p.click('[data-rec-open="circles"]'); await p.waitForTimeout(300);
+  await p.click('.modal [data-rec-go]'); await p.waitForTimeout(800); await p.click('.rec-pill-stop'); await p.waitForTimeout(800);
+  await p.click('[data-tpl="pop"]'); await p.waitForTimeout(150);
+  await p.click('[data-rec-open="circles"]'); await p.waitForTimeout(500);
+  await p.click('.modal [data-topen]'); await p.waitForTimeout(500);
+  if (await p.evaluate(() => JSON.stringify(OBI.S.prog.bars)) !== barsA) bad('grabar: "Abrir progresión" no recupera la progresión de la toma');
   // Progresiones con batería
   await p.evaluate(() => { OBI.S.circle.tab = 'prog'; OBI.go('circles'); }); await p.waitForTimeout(300);
   await p.selectOption('#pg-drum', 'cumbia'); await p.click('#pg-go'); await p.waitForTimeout(1200);

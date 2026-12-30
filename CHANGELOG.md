@@ -2,6 +2,15 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.6.1 — 30 dic 2026
+- Metrónomo sin golpes saltados: los golpes se preparan en el reloj de audio con 1 s de anticipación (antes 0,12 s), así los tirones del teléfono (Bluetooth, grabación, otra app) no los atrasan. Si un golpe no alcanza a prepararse, se omite en vez de sonar corrido; el pulso nunca se desplaza. Lo mismo en Progresiones. Prueba nueva: con el teléfono congelado 700 ms a 300 BPM no se omite ningún golpe (con el búfer anterior se omitían 12).
+- Los cambios en marcha (acentos, tempo, compás, subdivisión, ritmo) entran en el compás siguiente; la celda editada queda marcada con borde punteado hasta que el cambio suena. Detener y volumen siguen siendo inmediatos.
+- Cuenta inicial (🥢): un compás de baquetas antes de empezar, con la cuenta dentro de las casillas. Activada por defecto al grabar desde el Metrónomo.
+- Ritmos con su compás real, visible junto al nombre: Cumbia y Bossa nova en 2/4; Shuffle y Reggae en 12/8; Ska y Salsa en 2/2 (el tempo cuenta la blanca: Ska ≈ 80, Salsa ≈ 90). En Progresiones se repiten dentro del compás de 4.
+- Grabar práctica desde cualquier sección: botón 🎙 en Escalas, Acordes y Círculos, con una píldora flotante (tiempo y Detener) que sigue al cambiar de pestaña. Cada toma recuerda de dónde viene; las de Progresiones guardan la progresión completa y "Abrir progresión" la recupera. Opción para mezclar el sonido de la app. Aviso cuando hay Bluetooth conectado (Android puede pasarlo a modo llamada al grabar). La grabación se guarda sola si la app pasa a segundo plano. El botón 🎙 se puede ocultar en Qué mostrar.
+- Manual de OBI (Ajustes → Manual): 65 temas en 9 secciones, búsqueda instantánea sin tildes con resaltado, índice desplegable, enlaces internos y "Ir a la pantalla". Se carga solo al abrirlo y funciona sin conexión. Por ahora en español.
+- Las progresiones guardadas incluyen el acompañamiento. La pantalla se mantiene encendida también con Progresiones y al grabar (si está activado).
+
 ## 0.2.6 — 29 dic 2026
 - Metrónomo → Ritmo (nuevo): 16 ritmos de batería sintetizados, sin archivos de audio (no aumentan el peso y suenan sin retraso), en cuatro grupos: Básicos (Balada, Pop, Vals), Rock y metal (Rock, Punk, Metal con doble bombo, Thrash, Doom), Latinos (Cumbia, Bolero, Bossa nova, Salsa con clave y cencerro) y Groove (Funk, Shuffle, Reggae one drop, Ska). "Clic" sigue siendo el metrónomo clásico.
 - Al elegir un ritmo se propone su tempo (Thrash 190, Doom 60…), que se puede cambiar. Funcionan el entrenador de velocidad, los silencios programados, el volumen del pulso y las sesiones guardadas; la matriz muestra los tiempos del ritmo.
