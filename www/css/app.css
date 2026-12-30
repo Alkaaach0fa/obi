@@ -886,6 +886,7 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .cseg.fn-tense path { fill: color-mix(in srgb, var(--fn-tense) 42%, var(--surface)); }
 .cseg.sel path { fill: color-mix(in srgb, var(--fn-rest) 70%, var(--surface)); }
 .cseg.sel text { fill: var(--ink); }
+.lens { transform: rotate(var(--lrot, 0deg)); transform-box: view-box; transform-origin: 180px 180px; transition: transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
 .cwindow { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .cvii { fill: var(--fn-tense); font-weight: 900; }
 .wheel-ctl { display: flex; align-items: center; justify-content: center; gap: .6rem; margin-top: .2rem; }
@@ -972,6 +973,8 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 /* =================== OBI 0.2.6.1: manual =================== */
 .manual-row { width: 100%; margin-bottom: .8rem; border: 2px solid var(--acc); }
 .modal.manual-modal { width: min(760px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; overflow-y: auto; padding-top: calc(var(--st, 0px) + .8rem); padding-bottom: calc(var(--sb, 0px) + 1rem); }
+.m-head .modal-x { top: 0; right: 0; z-index: 3; }
+.m-head .sheet-title { padding-right: 3.2rem; min-height: 2.4rem; margin-bottom: .5rem; }
 .m-head { position: sticky; top: calc(-1 * (var(--st, 0px) + .8rem)); z-index: 2; background: var(--surface); padding: .2rem 0 .6rem; }
 .m-search { margin: .4rem 0 0; } .m-search input { width: 100%; min-height: 46px; font-size: 1rem; }
 .m-index details { border-bottom: 1px solid var(--line); padding: .35rem 0; } .m-index summary { font-weight: 900; cursor: pointer; min-height: 36px; display: flex; align-items: center; }

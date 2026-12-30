@@ -11,6 +11,7 @@ La barra inferior tiene las pestañas principales: **Escalas**, **Acordes**, **A
 - Las opciones menos usadas se abren en **hojas** que suben desde abajo. Se cierran con la ✕, tocando fuera o con el gesto Atrás de Android.
 - Con el teléfono en horizontal, la barra lateral muestra solo los iconos para dejar más espacio al mástil.
 - Puedes ocultar las pestañas que no uses en [Qué mostrar](#que-mostrar).
+- En este manual, **Ir a la pantalla** te lleva a la función que estás leyendo. Con Atrás vuelves al mismo punto del manual para seguir leyendo.
 
 ## Instrumento y afinación {#instrumento}
 La barra del instrumento aparece arriba en Escalas, Acordes, Afinador y Aprendizaje. Al tocarla se abre la hoja **Instrumento**:
@@ -151,9 +152,12 @@ Abajo están la armadura, la relativa menor y los acordes de la tonalidad, con l
 ## Círculo de terceras {#terceras}
 Los 24 acordes mayores y menores en **una sola cadena de terceras**, alternando mayor y menor: Do · Mim · Sol · Sim · Re · Fa♯m… Cada acorde queda pegado a sus dos [acordes parecidos](#acordes-parecidos). [→ circles:thirds]
 
-- **La ventana**: queda fija arriba y encierra los 7 acordes de la tonalidad, que forman un tramo seguido de la cadena: ii · IV · vi · I · iii · V · vii°, con los colores por función. Así se ve que la armonía de una tonalidad es un tramo continuo de la cadena.
-- **Cambiar de tonalidad**: arrastra el anillo o usa ↺ ↻; al soltar se ajusta a la tonalidad más cercana.
+- **La tónica**: el acorde que queda arriba al centro. Puede ser mayor o menor.
+- **Girar de a un acorde**: arrastra el anillo o usa ↺ ↻. Cada paso avanza una casilla: de Si pasa a Re♯m, y de Re♯m a Fa♯. Al soltar se ajusta al acorde más cercano.
+- **La ventana se mueve**: encierra los 7 acordes de la tonalidad, que forman un tramo seguido de la cadena, con los colores por función. En una tonalidad mayor queda centrada en la tónica (ii · IV · vi · **I** · iii · V · vii°). En una menor se corre una casilla a la derecha (iv · VI · **i** · III · v · VII · ii°), porque usa los mismos acordes que su relativa mayor: Re♯m usa los de Fa♯.
 - **Tocar un acorde** lo hace sonar y lo elige en su lugar, sin mover el anillo: se marcan sus dos vecinos y el centro muestra sus notas y qué grado ocupa en la tonalidad.
+
+En menor, el v muchas veces se toca mayor (Mi en vez de Mim, en La menor) para que lleve con más fuerza a la tónica. OBI lo recuerda bajo los acordes de la tonalidad.
 
 Quintas sirve para elegir y comparar tonalidades; Terceras, para recorrer y cambiar acordes.
 

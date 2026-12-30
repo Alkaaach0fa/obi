@@ -1,4 +1,4 @@
-/* OBI 0.3.1 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.3.2 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.3.1';
+  const VERSION = '0.3.2';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,7 +28,7 @@
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false, join: false, route: 'updown' },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
-    circle: { tab: 'fifths', key: 0, sel3: 0, mode3: 'chain', rot: 0 },
+    circle: { tab: 'fifths', key: 0, sel3: 0, t3: 0, mode3: 'chain', rot: 0 },
     prog: { mode: 'maj', beats: 4, bars: [], bpm: 90, pat: 'bar', loop: true, click: false, view: 'names', len: 4, saved: [], tpl: 'pop', end: 16 },
     metro: { bpm: 80, sig: '4/4', sub: 'q', swing: 0.67, accent: true, grids: {}, poly: '', mute: [0, 0], drop: 0, vol: [0.85, 0.6], trainer: { mode: 'bars', every: 4, add: 5, max: 140, on: false }, presets: [], rhythm: '', recMetro: true, countIn: false, recCount: true },
     click: 'click', tab: 'scales',
@@ -411,6 +411,7 @@
     AppP.addListener('backButton', () => {
       const land = $('.land [data-x]'); if (land) { land.click(); return; }
       const ms = $$('.modal-wrap.show'); if (ms.length) { const x = ms[ms.length - 1].querySelector('.modal-x'); if (x) x.click(); return; }
+      if (manBackTry()) return;
       if (NAV.length) { const prev = NAV.pop(); go(prev, false); history.replaceState({ tab: S.tab }, '', `#${S.tab}`); return; }
       if (S.tab !== 'scales') { go('scales', false); return; }
       const now = Date.now();
@@ -421,7 +422,7 @@
       m.el.querySelector('[data-yes]').onclick = () => { m.close(); try { AppP.exitApp(); } catch (e) { /* nada */ } };
     });
   })();
-  window.addEventListener('popstate', (e) => { closeSheet(); teardown(); S.tab = (e.state && e.state.tab) || 'scales'; render(); });
+  window.addEventListener('popstate', (e) => { const was = S.tab; closeSheet(); teardown(); S.tab = (e.state && e.state.tab) || 'scales'; render(); manPopTry(was); });
   function renderChrome() {
     $('#top').innerHTML = `<div class="brand" title="${esc(t('appTagline'))}">${obi(38)}<span class="sr-only">OBI</span></div><span class="sr-only">${t('appTagline')}</span><span class="top-spacer"></span>
       <button class="icon-btn ghost" id="btn-settings" aria-label="${t('settings')}" title="${t('settings')}">${icon('gear', 24)}</button>`;

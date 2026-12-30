@@ -2,7 +2,26 @@
      Texto en www/manual/es.md (se carga solo al abrirlo y queda guardado para usarlo sin conexión). Formato:
      # Sección {#id} · ## Tema {#id} [→ ruta] · párrafos · "- " viñetas · "1. " pasos · **negrita** · [texto](#id) · "> " nota.
      Búsqueda instantánea sin tildes ni mayúsculas, índice desplegable, enlaces internos e "Ir a la pantalla". */
-  let MANUAL = null;
+  let MANUAL = null; let MANUAL_LANG = '';
+  /* 0.3.2: al ir del manual a una pantalla, Atrás vuelve al manual en el mismo punto (tema, búsqueda y posición).
+     MAN_RET guarda de dónde se salió; solo se usa si Atrás se pulsa en la pantalla de destino, sin haber navegado más. */
+  let MAN_RET = null;
+  function manBackTry() {
+    if (!MAN_RET) return false;
+    if (S.tab !== MAN_RET.dest || NAV.length !== MAN_RET.navLen) { if (NAV.length < MAN_RET.navLen || S.tab === MAN_RET.from) MAN_RET = null; return false; }
+    const r = MAN_RET; MAN_RET = null;
+    if (r.from !== S.tab) { NAV.pop(); go(r.from, false); history.replaceState({ tab: S.tab }, '', `#${S.tab}`); }
+    openManual(r.id, r);
+    return true;
+  }
+  // Atrás del navegador (versión web): el historial ya volvió a la pantalla de origen; solo falta reabrir el manual
+  function manPopTry(was) {
+    if (!MAN_RET) return;
+    const r = MAN_RET; MAN_RET = null;
+    if (was !== r.dest || S.tab !== r.from) return;
+    if (NAV.length && NAV[NAV.length - 1] === r.from) NAV.pop();
+    openManual(r.id, r);
+  }
   // 0.3.1: iconos del manual, los mismos de la app: el de cada pestaña para las secciones y el de cada botón para los temas
   const M_SEC_IC = { escalas: 'scales', acordes: 'chords', circulos: 'circles', practica: 'practice', afinador: 'tuner', metronomo: 'metro', ajustes: 'gear' };
   const M_SEC_EMO = { inicio: '🧭', grabar: '🎙' };
@@ -44,8 +63,9 @@
     return secs;
   }
   async function mLoad() {
-    if (MANUAL) return MANUAL;
-    const r = await fetch('manual/es.md'); MANUAL = mParse(await r.text()); return MANUAL;
+    const lg = I.lang === 'en' ? 'en' : 'es';
+    if (MANUAL && MANUAL_LANG === lg) return MANUAL;
+    const r = await fetch(`manual/${lg}.md`); if (!r.ok) throw new Error('manual'); MANUAL = mParse(await r.text()); MANUAL_LANG = lg; return MANUAL;
   }
   // rutas de "Ir a la pantalla"
   function mGo(route) {
@@ -57,12 +77,14 @@
     go(tab);
     if (tab === 'metro' && sub === 'rec') setTimeout(() => { const c = $('#mt-rec'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 300);
   }
-  async function openManual(startId) {
+  async function openManual(startId, restore) {
     const m = modal(`<div class="m-head"><h2 class="sheet-title">📖 ${t('man.title')}</h2>
         <label class="field m-search"><span class="sr-only">${t('man.search')}</span><input type="search" id="m-q" placeholder="${esc(t('man.searchPh'))}" autocomplete="off" enterkeyhint="search"></label></div>
       <div class="m-body" id="m-body"><p class="muted">${t('man.loading')}</p></div>
       <button class="btn ghost m-top" id="m-top" hidden>↑ ${t('man.index')}</button>`, { label: t('man.title'), cls: 'manual-modal' });
     const box = m.el; const body = $('#m-body', box);
+    // la ✕ va dentro de la cabecera fija, para que siga a mano al bajar por el manual
+    $('.m-head', box).prepend($('.modal-x', box));
     let secs;
     try { secs = await mLoad(); } catch (e) { body.innerHTML = `<p class="note-card">${t('man.error')}</p>`; return; }
     const all = secs.flatMap((s) => s.topics.map((tp) => ({ ...tp, sec: s })));
@@ -73,7 +95,11 @@
     const scrollTo = (id) => { const el = $(`#m-${id}`, box); if (!el) return; el.scrollIntoView({ block: 'start', behavior: S.calm ? 'auto' : 'smooth' }); el.classList.remove('m-flash'); void el.offsetWidth; el.classList.add('m-flash'); };
     function bind() {
       $$('[data-mlink]', body).forEach((a) => a.onclick = (e) => { e.preventDefault(); const id = a.dataset.mlink; if ($('#m-q', box).value) { $('#m-q', box).value = ''; showDoc(); } setTimeout(() => scrollTo(id), 30); });
-      $$('[data-mgo]', body).forEach((b) => b.onclick = () => { m.close(); mGo(b.dataset.mgo); });
+      $$('[data-mgo]', body).forEach((b) => b.onclick = () => {
+        const art = b.closest('.m-topic'); const r = { from: S.tab, scroll: box.scrollTop, q: $('#m-q', box).value, id: art ? art.id.slice(2) : '' };
+        m.close(); mGo(b.dataset.mgo);
+        r.dest = S.tab; r.navLen = NAV.length; MAN_RET = r; toast(t('man.backHint'));
+      });
     }
     const search = (q) => {
       const terms = mNorm(q).split(/\s+/).filter(Boolean);
@@ -89,6 +115,12 @@
     const topBtn = $('#m-top', box);
     box.addEventListener('scroll', () => { topBtn.hidden = box.scrollTop < 600; }, { passive: true });
     topBtn.onclick = () => { box.scrollTo({ top: 0, behavior: S.calm ? 'auto' : 'smooth' }); };
+    if (restore) {
+      // vuelve tal como estaba: misma búsqueda y misma posición de lectura
+      if (restore.q) { $('#m-q', box).value = restore.q; search(restore.q); } else showDoc();
+      setTimeout(() => { box.scrollTop = restore.scroll || 0; if (!restore.scroll && restore.id) scrollTo(restore.id); }, 60);
+      return;
+    }
     showDoc();
     if (startId) setTimeout(() => scrollTo(startId), 60);
   }

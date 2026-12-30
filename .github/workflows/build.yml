@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — La pestaña Práctica pasa a llamarse Aprendizaje, con Lecciones y Práctica dentro. Lecciones reescritas por partes, con ejemplos para escuchar y ver en el mástil. Círculos reparados (Terceras con ventana fija de la tonalidad, sin resaltado al tocar). Iconos en el manual."
+          body: "OBI ${{ env.OBI_VER }} — Círculo de terceras de a un acorde, con tonalidades mayores y menores y ventana de colores que se mueve. Atrás vuelve al mismo punto del manual. Manual en inglés."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

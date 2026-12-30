@@ -1112,11 +1112,11 @@ window.OBI_I18N = (() => {
   };
   // 0.2.5.1: Terceras con rueda que gira y acordes parecidos
   S.es.ter = { sub: 'Los 24 acordes mayores y menores en una sola cadena de terceras: cada uno comparte dos notas con los de al lado. Toca un acorde para verlo con sus acordes parecidos.',
-    hint: 'Arrastra el anillo o usa ↺ ↻ para cambiar de tonalidad: la ventana de arriba muestra sus 7 acordes, con colores por función. Toca cualquier acorde para verlo con sus acordes parecidos.',
-    similar: 'Acordes parecidos', sharesW: 'comparte {notes}', compare: 'Comparar', inKey: '{deg} en {key} · {fn}', outKey: 'Fuera de {key}', simHint: 'Acordes parecidos (comparten dos notas)', key: 'Tonalidad', keyPrev: 'Tonalidad anterior', keyNext: 'Tonalidad siguiente' };
+    hint: 'Arrastra el anillo o usa ↺ ↻ para avanzar de a un acorde: el de arriba al centro es la tónica (mayor o menor) y la ventana muestra los 7 acordes de su tonalidad, con colores por función. Toca cualquier acorde para verlo con sus acordes parecidos.',
+    similar: 'Acordes parecidos', sharesW: 'comparte {notes}', compare: 'Comparar', inKey: '{deg} en {key} · {fn}', outKey: 'Fuera de {key}', simHint: 'Acordes parecidos (comparten dos notas)', key: 'Tonalidad', keyPrev: 'Tonalidad anterior', keyNext: 'Tonalidad siguiente', minorNote: 'En menor, el v ({v}) muchas veces se toca mayor ({V}) para que lleve con más fuerza a la tónica.' };
   S.en.ter = { sub: 'All 24 major and minor triads in a single chain of thirds: each one shares two notes with its neighbors. Tap a chord to see it with its similar chords.',
-    hint: 'Drag the ring or use ↺ ↻ to change the key: the window at the top shows its 7 chords, colored by function. Tap any chord to see it with its similar chords.',
-    similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)', key: 'Key', keyPrev: 'Previous key', keyNext: 'Next key' };
+    hint: 'Drag the ring or use ↺ ↻ to move one chord at a time: the chord at the top center is the tonic (major or minor) and the window shows the 7 chords of its key, colored by function. Tap any chord to see it with its similar chords.',
+    similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)', key: 'Key', keyPrev: 'Previous key', keyNext: 'Next key', minorNote: 'In minor, the v ({v}) is often played major ({V}) so it leads more strongly to the tonic.' };
   // 0.2.6: ritmos de batería y grabar práctica
   S.es.rhy = { title: 'Ritmo', click: 'Clic', clickSub: 'Metrónomo clásico', hint: 'Al elegir un ritmo se propone su tempo; lo puedes cambiar. El volumen del pulso controla la batería.',
     suggested: '≈ {n} BPM', half: '(a la blanca)', countIn: 'Cuenta inicial', backing: 'Acompañamiento', none: 'Ninguno',
@@ -1152,8 +1152,8 @@ window.OBI_I18N = (() => {
   Object.assign(S.es.ui2, { noCommonName: 'sin cifrado común' });
   Object.assign(S.en.ui2, { noCommonName: 'no common symbol' });
   // 0.2.6.1: manual
-  S.es.man = { title: 'Manual de OBI', sub: 'Todas las funciones, con búsqueda e índice', search: 'Buscar en el manual', searchPh: 'Buscar: capotraste, cuenta inicial, zurdo…', index: 'Índice', goTo: 'Ir a la pantalla', loading: 'Cargando…', results: '{n} temas encontrados', none: 'Sin resultados. Prueba con otra palabra.', error: 'No se pudo abrir el manual.' };
-  S.en.man = { title: 'OBI manual', sub: 'Every feature, with search and index (Spanish for now)', search: 'Search the manual', searchPh: 'Search: capo, count-in, left-handed…', index: 'Contents', goTo: 'Go to screen', loading: 'Loading…', results: '{n} topics found', none: 'No results. Try another word.', error: 'Could not open the manual.' };
+  S.es.man = { title: 'Manual de OBI', sub: 'Todas las funciones, con búsqueda e índice', search: 'Buscar en el manual', searchPh: 'Buscar: capotraste, cuenta inicial, zurdo…', index: 'Índice', goTo: 'Ir a la pantalla', loading: 'Cargando…', results: '{n} temas encontrados', none: 'Sin resultados. Prueba con otra palabra.', error: 'No se pudo abrir el manual.', backHint: 'Atrás te devuelve al manual, donde ibas.' };
+  S.en.man = { title: 'OBI manual', sub: 'Every feature, with search and index', search: 'Search the manual', searchPh: 'Search: capo, count-in, left-handed…', index: 'Contents', goTo: 'Go to screen', loading: 'Loading…', results: '{n} topics found', none: 'No results. Try another word.', error: 'Could not open the manual.', backHint: 'Back returns you to the manual, where you left off.' };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

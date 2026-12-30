@@ -2,6 +2,14 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.3.2 — 30 dic 2026
+- Círculo de terceras: el anillo avanza de a un acorde (↺ ↻ y arrastre), sin saltarse casillas: de Si pasa a Re♯m y de Re♯m a Fa♯. La tónica puede ser mayor o menor y queda arriba al centro.
+- La ventana de colores se mueve: en mayor queda centrada en la tónica (ii · IV · vi · I · iii · V · vii°); en menor se corre una casilla a la derecha (iv · VI · i · III · v · VII · ii°), con los grados y funciones propios de la tonalidad menor. Nota bajo los acordes: en menor, el v suele tocarse mayor.
+- Manual: "Ir a la pantalla" y luego Atrás vuelve al manual en el mismo punto de lectura (misma búsqueda y posición), con el gesto de Android y con Atrás del navegador.
+- Manual en inglés (www/manual/en.md), con los mismos 67 temas, enlaces e iconos; se abre según el idioma de la app y funciona sin conexión.
+- Manual: la ✕ queda en la cabecera fija y siempre está a mano al bajar por el texto.
+- Pruebas: Terceras avanza de a una casilla en ambos sentidos con la ventana correcta en las 24 tónicas; ortografía de los 7 grados en las 12 tonalidades menores; Atrás al mismo punto del manual; manual en inglés con temas y enlaces válidos.
+
 ## 0.3.1 — 30 dic 2026
 - La pestaña Práctica pasa a llamarse **Aprendizaje**, con dos apartados: 📘 Lecciones y 🎯 Práctica (Intervalos, Oído, Lectura y Reto). Se conservan el progreso y los ajustes.
 - Lecciones reescritas: cada una avanza por tarjetas (explicación corta → ejercicio → siguiente explicación…), con lenguaje más claro y cada término definido al aparecer (por ejemplo, "notas juntas, una directamente al lado de la otra, sin traste entre ellas"). Ejemplos para escuchar (mayor y menor, los cuatro intervalos, las cuatro cadencias, maj7/7/m7, inversiones, dórico y eólico…) y para ver y tocar en el mástil (notas naturales, la caja 1, la escala mayor en una cuerda).

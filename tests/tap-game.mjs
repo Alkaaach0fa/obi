@@ -58,10 +58,17 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
     five.forEach(({ txt, deg }) => { checks++; const n = parse(txt); const [num, semi] = DEG[deg] || []; if (!n || n.L !== L[(L.indexOf(tonic.L) + num - 1) % 7] || n.pc !== (tonic.pc + semi) % 12) bad(`quintas en ${tonic.L}: ${deg} se escribe "${txt}"`); });
     if (five.length !== 6) bad(`quintas: la ventana tiene ${five.length} acordes`);
     // Terceras: los 7 acordes del arco con la letra de su grado
-    await p.evaluate((kk) => { OBI.S.circle.tab = 'thirds'; OBI.S.circle.key = kk; OBI.S.circle.sel3 = 2 * kk; OBI.go('circles'); }, k); await p.waitForTimeout(60);
+    await p.evaluate((kk) => { OBI.S.circle.tab = 'thirds'; OBI.S.circle.key = kk; OBI.S.circle.t3 = 2 * kk; OBI.S.circle.sel3 = 2 * kk; OBI.go('circles'); }, k); await p.waitForTimeout(60);
     const three = await p.evaluate(() => [...document.querySelectorAll('.tw .cseg[class*="fn-"]')].map((g) => ({ txt: g.querySelector('text').textContent, deg: (g.getAttribute('aria-label').match(/\((\w+°?),/) || [])[1] })));
     if (three.length !== 7) bad(`terceras: el arco de la tonalidad tiene ${three.length} acordes`);
     three.forEach(({ txt, deg }) => { checks++; const n = parse(txt); const [num, semi] = DEG[deg] || []; if (!n || n.L !== L[(L.indexOf(tonic.L) + num - 1) % 7] || n.pc !== (tonic.pc + semi) % 12) bad(`terceras en ${tonic.L}: ${deg} se escribe "${txt}"`); if (deg === 'vii°' && !txt.includes('°')) bad(`terceras: el vii° no se escribe disminuido (${txt})`); });
+    // 0.3.2: Terceras en la menor relativa: i · ii° · III · iv · v · VI · VII con la letra de su grado
+    await p.evaluate((kk) => { OBI.S.circle.key = kk; OBI.S.circle.t3 = (2 * kk + 23) % 24; OBI.S.circle.sel3 = OBI.S.circle.t3; OBI.go('circles'); }, k); await p.waitForTimeout(60);
+    const threeM = await p.evaluate(() => [...document.querySelectorAll('.tw .cseg[class*="fn-"]')].map((g) => ({ txt: g.querySelector('text').textContent, deg: (g.getAttribute('aria-label').match(/\((\w+°?),/) || [])[1] })));
+    const tonM = parse((threeM.find((x) => x.deg === 'i') || {}).txt || '');
+    const DEGM = { i: [1, 0], 'ii°': [2, 2], III: [3, 3], iv: [4, 5], v: [5, 7], VI: [6, 8], VII: [7, 10] };
+    if (threeM.length !== 7 || !tonM || tonM.pc !== (tonic.pc + 9) % 12) bad(`terceras en menor (${tonic.L}): ${JSON.stringify(threeM)}`);
+    else threeM.forEach(({ txt, deg }) => { checks++; const n = parse(txt); const [num, semi] = DEGM[deg] || []; if (!n || n.L !== L[(L.indexOf(tonM.L) + num - 1) % 7] || n.pc !== (tonM.pc + semi) % 12) bad(`terceras en ${tonM.L} menor: ${deg} se escribe "${txt}"`); });
     // Progresiones: cada ficha en mayor y en menor
     for (const mode of ['maj', 'min']) {
       await p.evaluate(([kk, md]) => { OBI.S.circle.tab = 'prog'; OBI.S.circle.key = kk; OBI.S.prog.mode = md; OBI.go('circles'); }, [k, mode]); await p.waitForTimeout(60);
@@ -209,8 +216,23 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   if (!(await p.$('#m-capotraste'))) bad('manual: el resultado no lleva al tema');
   await p.click('#m-progresiones [data-mgo]'); await p.waitForTimeout(500);
   if (!(await p.evaluate(() => OBI.S.tab === 'circles' && OBI.S.circle.tab === 'prog' && !document.querySelector('.manual-modal')))) bad('manual: "Ir a la pantalla" no abre Progresiones');
+  // 0.3.2: Atrás vuelve al manual en el mismo punto de lectura
+  const scr0 = await p.evaluate(() => 0);
+  await p.goBack(); await p.waitForTimeout(900);
+  const back = await p.evaluate(() => { const m = document.querySelector('.manual-modal'); if (!m) return null; const tp = document.querySelector('#m-progresiones').getBoundingClientRect(); return { tab: OBI.S.tab, top: tp.top, h: innerHeight }; });
+  if (!back || back.tab !== 'settings' || back.top < -40 || back.top > back.h) bad(`manual: Atrás no vuelve al mismo punto del manual ${JSON.stringify(back)} ${scr0}`);
+  // a la segunda pantalla ya no reabre el manual
+  await p.click('.manual-modal .modal-x'); await p.waitForTimeout(300);
+  // manual en inglés, con los mismos temas y enlaces
+  await p.evaluate(() => { OBI.S.lang = 'en'; localStorage.setItem('obi.v2', JSON.stringify(OBI.S)); }); await p.reload(); await p.waitForTimeout(500);
+  await p.evaluate(() => OBI.go('settings')); await p.waitForTimeout(300);
+  await p.click('[data-open-manual]'); await p.waitForTimeout(800);
+  const en = await p.evaluate(() => { const ids = new Set([...document.querySelectorAll('.m-topic, .m-sec')].map((e) => e.id.slice(2))); return { topics: document.querySelectorAll('.m-topic').length, broken: [...document.querySelectorAll('.m-topic [data-mlink]')].map((a) => a.dataset.mlink).filter((id) => !ids.has(id)), h: document.querySelector('#m-capotraste h3').textContent, raw: /\*\*|\]\(#|\{#/.test(document.querySelector('#m-body').textContent) }; });
+  if (en.topics !== chk.topics || en.broken.length || !/Capo/.test(en.h) || en.raw) bad(`manual en inglés: ${JSON.stringify(en)} (español: ${chk.topics} temas)`);
+  await p.fill('#m-q', 'count in sticks'); await p.waitForTimeout(300);
+  if (!(await p.$('.m-results a[data-mlink="cuenta-inicial"]'))) bad('manual en inglés: la búsqueda no encuentra la cuenta inicial');
   await p.close();
-  console.log(`  ✓ manual (${chk.topics} temas, enlaces internos y rutas válidas, búsqueda sin tildes, Ir a la pantalla)`);
+  console.log(`  ✓ manual (${chk.topics} temas, enlaces y rutas válidas, búsqueda sin tildes, Ir a la pantalla, Atrás al mismo punto, inglés)`);
 }
 // 0.2.6: ritmos de batería y grabar práctica
 {
@@ -309,9 +331,23 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   if (await p.evaluate(() => OBI.S.circle.key) !== 0) bad('círculo: ↻ no gira a la tonalidad siguiente');
   // 0.2.5.1: Terceras que giran (misma ventana por función) y acordes parecidos
   await p.evaluate(() => { OBI.S.circle.tab = 'thirds'; OBI.go('circles'); }); await p.waitForTimeout(300);
-  for (let k = 0; k < 12; k++) { await p.click('[data-rot="1"]'); await p.waitForTimeout(60); const ok = await p.evaluate(() => document.querySelectorAll('.tw .cseg').length === 24 && document.querySelectorAll('.tw .cseg.fn-rest').length === 3 && document.querySelectorAll('.tw .cseg.fn-away').length === 2 && document.querySelectorAll('.tw .cseg.fn-tense').length === 2); if (!ok) bad(`terceras: el arco no marca bien la tonalidad ${k}`); }
+  // 0.3.2: cada ↻ avanza una casilla (mayor → menor → mayor…), sin saltarse acordes
+  for (let st = 0; st < 24; st++) {
+    const t0 = await p.evaluate(() => OBI.S.circle.t3);
+    await p.click('[data-rot="1"]'); await p.waitForTimeout(60);
+    const r = await p.evaluate(() => { const c = OBI.S.circle; const n = (q) => document.querySelectorAll(`.tw .cseg.${q}`).length; return { t3: c.t3, minor: c.t3 % 2 === 1, rest: n('fn-rest'), away: n('fn-away'), tense: n('fn-tense'), all: n('cseg'), lens: getComputedStyle(document.querySelector('.tw .lens')).getPropertyValue('--lrot').trim() }; });
+    if (r.t3 !== (t0 + 1) % 24) bad(`terceras: ↻ pasó de la casilla ${t0} a la ${r.t3}`);
+    const okc = r.all === 24 && (r.minor ? r.rest === 2 && r.away === 3 && r.tense === 2 : r.rest === 3 && r.away === 2 && r.tense === 2);
+    if (!okc) bad(`terceras: la ventana no marca bien la tonalidad de la casilla ${r.t3} ${JSON.stringify(r)}`);
+  }
+  // ↺ retrocede una casilla
+  { const t0 = await p.evaluate(() => OBI.S.circle.t3); await p.click('[data-rot="-1"]'); await p.waitForTimeout(60); if (await p.evaluate(() => OBI.S.circle.t3) !== (t0 + 23) % 24) bad('terceras: ↺ no retrocede una casilla'); }
+  // en menor la tónica queda arriba y la ventana se corre una casilla a la derecha: sus 7 colores siguen dentro
+  await p.evaluate(() => { OBI.S.circle.key = 0; OBI.S.circle.t3 = 23; OBI.S.circle.sel3 = 23; OBI.go('circles'); }); await p.waitForTimeout(900);
+  const mwin = await p.evaluate(() => { const svg = document.querySelector('.tw').getBoundingClientRect(); const cx = svg.left + svg.width / 2; const cy = svg.top + svg.height / 2; const ang = (el) => { const r = el.getBoundingClientRect(); return Math.atan2(r.top + r.height / 2 - cy, r.left + r.width / 2 - cx) * 180 / Math.PI; }; return { ton: document.querySelector('.tw .cseg[data-s="23"] text').textContent, tonA: ang(document.querySelector('.tw .cseg[data-s="23"] text')), cols: [...document.querySelectorAll('.tw .cseg[class*="fn-"] text')].map(ang), deg: document.querySelector('.tw .cseg[data-s="23"]').getAttribute('aria-label'), key: document.querySelector('.ter-legend b').textContent }; });
+  if (Math.abs(mwin.tonA + 90) > 4 || mwin.cols.length !== 7 || mwin.cols.some((a) => a < -127.5 - 4 || a > -22.5 + 4) || !/\(i,/.test(mwin.deg) || !/menor/.test(mwin.key)) bad(`terceras en menor: ${JSON.stringify(mwin)}`);
   // 0.3.1: tocar un acorde fuera de la tonalidad no mueve el anillo: los 7 acordes de color siguen en la ventana de arriba
-  await p.evaluate(() => { OBI.S.circle.key = 0; OBI.S.circle.sel3 = 0; OBI.go('circles'); }); await p.waitForTimeout(700);
+  await p.evaluate(() => { OBI.S.circle.key = 0; OBI.S.circle.t3 = 0; OBI.S.circle.sel3 = 0; OBI.go('circles'); }); await p.waitForTimeout(700);
   await p.click('.tw .cseg[data-s="13"]'); await p.waitForTimeout(800);
   const win = await p.evaluate(() => { const svg = document.querySelector('.tw').getBoundingClientRect(); const cy = svg.top + svg.height / 2; const cx = svg.left + svg.width / 2; return [...document.querySelectorAll('.tw .cseg[class*="fn-"] text')].map((tx) => { const r = tx.getBoundingClientRect(); return { up: r.top + r.height / 2 < cy - 20, dx: Math.abs(r.left + r.width / 2 - cx) / (svg.width / 2) }; }); });
   if (win.length !== 7 || win.some((w) => !w.up)) bad(`terceras: tras tocar un acorde fuera de la tonalidad, los colores salen de la ventana ${JSON.stringify(win)}`);
