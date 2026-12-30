@@ -2,6 +2,15 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.3.0 — 30 dic 2026
+- Aprendizaje (nuevo), dentro de Práctica: botón 📘 Aprendizaje con 14 lecciones de 3 a 5 minutos. Cada una: explicación breve, 4 a 5 ejercicios y un tip final con "Ir a la herramienta".
+  - Base: Las notas del mástil · Los intervalos que más se usan · Tríadas: mayor y menor · La pentatónica menor · Los acordes de una tonalidad · Ritmo: dividir el pulso · El círculo de quintas.
+  - Teoría musical: La escala mayor · La menor natural y la relativa · Armaduras · Acordes con séptima · Funciones y cadencias · Inversiones · Los modos.
+- Ejercicios: preguntas, oído (con "Escuchar de nuevo"), buscar notas en el mástil, marcar las notas de un acorde, ritmo con el metrónomo (mide qué tan parejo tocas y si vas adelantado o atrasado) y micrófono opcional ("Tocar en la guitarra", con el motor del afinador; si no, se toca en el mástil).
+- Calificación: Excelente (a la primera), Buena (tras un error) o A repasar (se muestra la respuesta). La lección guarda su mejor resultado; sin rachas ni puntos. Cada repetición genera ejercicios nuevos con la misma ortografía auditada del resto de la app.
+- Contenido en castellano por ahora (como el manual). Manual: tema nuevo "Aprendizaje".
+- Pruebas nuevas: cada lección generada 40 veces en notación latina y americana (opciones únicas, respuesta incluida, sin textos rotos) y recorrido completo de las 14 lecciones respondiendo en pantalla.
+
 ## 0.2.7 — 30 dic 2026
 ### Unir posiciones (Escalas)
 - En Posición y capas, con zonas, 3NPS o CAGED: "Unir con la siguiente posición". El mástil muestra dos posiciones contiguas con colores distintos y marca el puente (las notas que están en las dos). En CAGED se nombran por su forma (Forma E → Forma D); la última se une con la anterior.

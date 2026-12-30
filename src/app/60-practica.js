@@ -51,14 +51,16 @@
   VIEWS.practice = () => {
     const P = S.pr;
     view.innerHTML = `<header class="page-head compact row"><h1>${t('ui.practica')}</h1><span class="top-spacer"></span>${headTools('practice')}</header>
+      <button class="learn-btn ${P.tab === 'learn' ? 'on' : ''}" id="pr-learn" aria-pressed="${P.tab === 'learn'}"><span aria-hidden="true">📘</span><span><b>${t('learn.title')}</b><small>${t('learn.btnSub', { a: Object.keys((S.learn && S.learn.done) || {}).length, b: LESSONS.length })}</small></span><span class="caret" aria-hidden="true">›</span></button>
       <div id="pr-tabs" class="tabs4">${seg([['int', t('ui.intervalos')], ['ear', t('ui.oido')], ['read', t('ui.lectura')], ['pocket', `⚡ ${t('blitz')}`]], P.tab, t('ui.practica'))}</div>
       <div class="ctx-row">${instrumentBar({ noCapo: true })}</div>
       <div id="pr-box"></div>`;
     bindRadios($('#pr-tabs'), '[data-v]', (b) => { P.tab = b.dataset.v; save(); teardown(); VIEWS.practice(); $(`#pr-tabs [data-v="${P.tab}"]`).focus(); });
+    $('#pr-learn').onclick = () => { P.tab = 'learn'; save(); teardown(); VIEWS.practice(); };
     bindInstrument(view, () => { teardown(); VIEWS.practice(); });
     cleanup.push(() => { pTimers.forEach(clearTimeout); pTimers.length = 0; });
     const box = $('#pr-box');
-    if (P.tab === 'int') intervalsView(box); else if (P.tab === 'ear') earView(box); else if (P.tab === 'pocket') pocketView(box); else readView(box);
+    if (P.tab === 'learn') learnView(box); else if (P.tab === 'int') intervalsView(box); else if (P.tab === 'ear') earView(box); else if (P.tab === 'pocket') pocketView(box); else readView(box);
   };
 
 

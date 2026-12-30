@@ -1004,3 +1004,28 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .fretboard .mk.jab > :first-child { stroke: var(--acc); stroke-width: 4; stroke-dasharray: 3 2; }
 .lg-ja { color: color-mix(in srgb, var(--fn-away) 80%, var(--ink)); font-weight: 800; } .lg-jb { color: color-mix(in srgb, var(--fn-rest) 80%, var(--ink)); font-weight: 800; } .lg-jab { color: var(--acc); font-weight: 800; }
 #sc-route-box[hidden] { display: none; }
+
+/* =================== OBI 0.3: Aprendizaje =================== */
+.learn-btn { width: 100%; display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; margin: 0 0 .7rem; border-radius: 14px; border: 2px solid var(--acc); background: color-mix(in srgb, var(--acc) 12%, var(--surface)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
+.learn-btn > span:first-child { font-size: 1.5rem; } .learn-btn span:nth-child(2) { flex: 1; display: flex; flex-direction: column; } .learn-btn small { color: var(--muted); font-weight: 700; }
+.learn-btn.on { background: var(--acc); color: var(--accInk, #fff); } .learn-btn.on small { color: inherit; opacity: .85; }
+.learn-head h2 { margin: 0 0 .2rem; }
+.learn-prog { height: 10px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin: .5rem 0; } .learn-prog i { display: block; height: 100%; background: var(--acc); border-radius: 99px; transition: width .3s; }
+.learn-prog.thin { height: 5px; margin: .2rem 0 .6rem; }
+.lesson-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.lesson-row { width: 100%; display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-height: 54px; }
+.lesson-row .ln-n { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: var(--surface2); flex: none; }
+.lesson-row.done .ln-n { background: var(--ok, #2e9e5b); color: #fff; }
+.lesson-row .ln-txt { flex: 1; display: flex; flex-direction: column; } .lesson-row small { color: var(--muted); font-weight: 700; }
+.ls-top { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; } .ls-count { font-weight: 900; font-variant-numeric: tabular-nums; }
+.ls-intro p { line-height: 1.55; } .ls-q { font-size: 1.08rem; font-weight: 800; line-height: 1.45; }
+.ls-opts { display: grid; gap: .45rem; margin-top: .6rem; }
+.ls-opt { min-height: 50px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface2); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; padding: .4rem .7rem; }
+.ls-opt.ok { border-color: var(--ok, #2e9e5b); background: color-mix(in srgb, var(--ok, #2e9e5b) 22%, var(--surface)); }
+.ls-opt.bad { border-color: var(--bad); opacity: .7; text-decoration: line-through; }
+.ls-mic { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .4rem 0; }
+.tap-pad { display: block; width: 100%; min-height: 140px; margin: .7rem 0; border-radius: 18px; border: 3px solid var(--acc); background: var(--surface2); color: var(--ink); font: inherit; font-size: 1.3rem; font-weight: 900; touch-action: manipulation; cursor: pointer; }
+.tap-pad:disabled { opacity: .5; } .tap-pad.hit { animation: padHit .15s ease-out; }
+@keyframes padHit { from { background: color-mix(in srgb, var(--acc) 40%, var(--surface2)); } to { background: var(--surface2); } }
+.ls-end h2 { margin-top: 0; } .ls-next { margin-top: .6rem; }
+@media (prefers-reduced-motion: reduce) { .tap-pad.hit { animation: none; } .learn-prog i { transition: none; } }

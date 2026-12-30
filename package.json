@@ -1,7 +1,7 @@
 {
   "name": "obi-guitarra",
-  "version": "0.2.7",
-  "obiVersion": "0.2.7",
+  "version": "0.3.0",
+  "obiVersion": "0.3.0",
   "private": true,
   "description": "OBI: escalas, acordes, círculos, afinador para guitarra y bajo, metrónomo y práctica (web app + Android + iOS con Capacitor)",
   "scripts": {

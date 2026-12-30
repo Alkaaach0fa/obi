@@ -185,8 +185,18 @@ La casilla que está sonando se marca. Puedes **guardar** hasta 20 progresiones 
 
 # Práctica {#practica}
 
+## Aprendizaje {#aprendizaje}
+El botón **📘 Aprendizaje**, arriba en Práctica, abre 14 lecciones cortas de 3 a 5 minutos. Cada una tiene una explicación breve, de 4 a 5 ejercicios y un tip final, con un botón para ir a la herramienta donde seguir practicando. [→ practice:learn]
+
+- **Base**: las notas del mástil, los intervalos que más se usan, tríadas mayores y menores, la pentatónica menor, los acordes de una tonalidad, ritmo (negras, corcheas y tresillos) y el círculo de quintas.
+- **Teoría musical**: la escala mayor, la menor natural y la relativa, armaduras, acordes con séptima, funciones y cadencias, inversiones y los modos.
+
+Los ejercicios son de varios tipos: preguntas, de oído (con **Escuchar de nuevo**), buscar notas en el mástil, marcar las notas de un acorde y tocar al ritmo del metrónomo (OBI mide qué tan parejo tocas y si vas adelantado o atrasado). En algunos puedes tocar la nota en tu guitarra con el **micrófono**, de forma opcional; si no, la tocas en el mástil.
+
+Cada ejercicio se califica como **Excelente** (a la primera), **Buena** (tras un error) o **A repasar** (se muestra la respuesta). Al terminar, la lección queda marcada con su mejor resultado. Cada repetición trae ejercicios nuevos.
+
 ## Cómo funciona la práctica {#practica-general}
-Práctica tiene cuatro módulos: [Intervalos](#intervalos), [Oído](#oido), [Lectura](#nombra-nota) y [Reto](#reto). Las respuestas se califican con refuerzo positivo: **Excelente** si acertaste rápido, **Buena** si acertaste tras pensarlo, y **A repasar** si fallaste, sin castigo. [→ practice]
+Además de [Aprendizaje](#aprendizaje), Práctica tiene cuatro módulos: [Intervalos](#intervalos), [Oído](#oido), [Lectura](#nombra-nota) y [Reto](#reto). Las respuestas se califican con refuerzo positivo: **Excelente** si acertaste rápido, **Buena** si acertaste tras pensarlo, y **A repasar** si fallaste, sin castigo. [→ practice]
 
 OBI lleva un registro de lo que más te cuesta (notas, posiciones e intervalos) y, con **Reforzar debilidades**, te pregunta más por eso. Se activa con 20 respuestas, cuando ya hay datos suficientes.
 

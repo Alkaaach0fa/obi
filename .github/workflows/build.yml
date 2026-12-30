@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Unir posiciones en Escalas (puente, subir y bajar, diagonal). Círculo de terceras rediseñado como cadena de 24 acordes. Auditoría musical completa: ortografía por grado en escalas, acordes y progresiones, detector ampliado a novenas, oncenas y trecenas."
+          body: "OBI ${{ env.OBI_VER }} — Aprendizaje: 14 lecciones cortas de música dentro de Práctica (notas del mástil, intervalos, tríadas, pentatónica, tonalidades, ritmo, círculo de quintas, escala mayor, relativa, armaduras, séptimas, cadencias, inversiones y modos), con ejercicios de oído, mástil, ritmo y micrófono opcional."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

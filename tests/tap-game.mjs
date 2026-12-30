@@ -83,6 +83,80 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
   await p.close();
   console.log(`  ✓ auditoría en pantalla: ${checks} nombres revisados en Quintas, Terceras, Progresiones y Acordes`);
 }
+// 0.3: Aprendizaje. (1) Cada lección generada 40 veces: opciones únicas, respuesta incluida, sin textos rotos, objetivos en el
+// mástil existentes. (2) Recorrido completo en pantalla de las 14 lecciones respondiendo bien (quiz, mástil, marcar y ritmo).
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  p.on('pageerror', (e) => errs.push(`aprendizaje: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false, pr: { tab: 'learn' } }))); await p.reload(); await p.waitForTimeout(500);
+  for (const nt of ['lat', 'us']) {
+    const probs = await p.evaluate((notation) => {
+      OBI.S.notation = notation; window.OBI_MUSIC.setNotation(notation);
+      const out = []; const BAD = /undefined|null|NaN|\[object|\{[A-G]/;
+      OBI.LESSONS.forEach((ls) => {
+        if (BAD.test(JSON.stringify(ls.intro)) && /undefined|NaN/.test(JSON.stringify(ls.intro))) out.push(`${ls.id}: intro`);
+        for (let n = 0; n < 40; n++) {
+          const exs = ls.ex();
+          if (exs.length < 4) out.push(`${ls.id}: solo ${exs.length} ejercicios`);
+          exs.forEach((ex, i) => {
+            const txt = [ex.q, ex.why, ...(ex.opts || [])].join(' | ');
+            if (/undefined|null|NaN|\[object/.test(txt)) out.push(`${ls.id}#${i}: texto roto «${txt.slice(0, 120)}»`);
+            if (ex.t === 'quiz') { if (!ex.opts || ex.opts.length < 2 || new Set(ex.opts).size !== ex.opts.length || !(ex.ok >= 0 && ex.ok < ex.opts.length)) out.push(`${ls.id}#${i}: opciones inválidas ${JSON.stringify(ex.opts)} ok=${ex.ok}`); }
+            if (ex.t === 'mark' && !(ex.pcs && ex.pcs.length >= 3)) out.push(`${ls.id}#${i}: marcar sin notas`);
+            if ((ex.t === 'find' || ex.t === 'mic') && !((ex.pcs && ex.pcs.length) || ex.pc != null)) out.push(`${ls.id}#${i}: sin objetivo`);
+          });
+        }
+      });
+      return [...new Set(out)].slice(0, 20);
+    }, nt);
+    probs.forEach((x) => bad(`aprendizaje (${nt}): ${x}`));
+  }
+  await p.evaluate(() => { OBI.S.notation = 'lat'; window.OBI_MUSIC.setNotation('lat'); OBI.go('practice'); }); await p.waitForTimeout(300);
+  let lessonsDone = 0;
+  for (let li = 0; li < 14; li++) {
+    await p.evaluate(() => { OBI.S.pr.tab = 'learn'; OBI.go('practice'); }); await p.waitForTimeout(150);
+    await p.click(`.lesson-row >> nth=${li}`); await p.waitForTimeout(120);
+    // ejercicios: se fija la semilla respondiendo según los datos que la lección generó (se interceptan con el botón Empezar)
+    await p.evaluate((idx) => { const ls = OBI.LESSONS[idx]; const orig = ls.ex; ls.ex = () => { const e = orig(); window.__exs = e; ls.ex = orig; return e; }; }, li);
+    await p.click('#ls-start'); await p.waitForTimeout(150); await p.evaluate(() => { window.__tun = OBI.baseTuning(); });
+    const n = await p.evaluate(() => window.__exs.length);
+    for (let k = 0; k < n; k++) {
+      const ex = await p.evaluate((kk) => { const e = window.__exs[kk]; return { t: e.t, ok: e.ok, pcs: e.pcs || (e.pc != null ? [e.pc] : []), strings: e.strings, from: e.from ?? 0, to: e.to ?? 12, all: e.all }; }, k);
+      if (ex.t === 'quiz') await p.click(`.ls-opt[data-k="${ex.ok}"]`);
+      else if (ex.t === 'find' || ex.t === 'mic' || ex.t === 'mark') {
+        const cells = await p.evaluate((e) => { const tun = []; const out = []; const hits = [...document.querySelectorAll('.ls-board .fb-hit')]; const want = new Set(e.pcs.map((x) => ((x % 12) + 12) % 12));
+          const seen = new Set();
+          hits.forEach((h) => { const s = +h.dataset.s; const f = +h.dataset.f; if (e.strings && !e.strings.includes(s)) return; if (f < e.from || f > e.to) return; const m = window.__tun[s - 1] + f; const pc = m % 12; if (!want.has(pc)) return; if (e.t === 'mark') { if (seen.has(pc)) return; seen.add(pc); } out.push([s, f]); });
+          return e.t === 'find' && e.all ? out : e.t === 'mark' ? out : out.slice(0, 1); }, { ...ex, t: ex.t }).catch(() => null);
+        if (!cells || !cells.length) { bad(`aprendizaje: ${li}#${k} sin casillas objetivo`); break; }
+        for (const [s, f] of cells) await p.dispatchEvent(`.ls-board .fb-hit[data-s="${s}"][data-f="${f}"]`, 'pointerdown');
+        if (ex.t === 'mark') await p.click('#ls-check');
+      } else if (ex.t === 'rhythm') {
+        await p.click('#ls-rgo'); await p.waitForTimeout(100);
+        // tocar exactamente sobre la grilla (sin la cuenta): espera el 1 y toca a tiempo
+        const ok = await p.evaluate(async () => {
+          const MT = OBI_AUDIO.Metro; const A = OBI_AUDIO;
+          for (let w = 0; w < 100 && !(MT._run && MT._run.starts && MT._run.starts.get(0)); w++) await new Promise((r) => setTimeout(r, 30));
+          const st = MT._run.starts.get(0); const ex = window.__exs.find((x) => x.t === 'rhythm' && document.querySelector('.ls-q').textContent.includes(String(x.bpm)));
+          const g = 60 / ex.bpm / ex.sub; const pad = document.querySelector('#ls-pad'); let k2 = 0;
+          while (!pad.disabled && k2 < 40) { const target = st + k2 * g + A.outLatency(); while (A.ctx.currentTime < target) await new Promise((r) => setTimeout(r, 2)); pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); k2++; }
+          return true;
+        });
+        if (!ok) bad('aprendizaje: ritmo');
+      }
+      await p.waitForTimeout(80);
+      const fbt = await p.$eval('#ls-fb', (e) => e.textContent).catch(() => '');
+      if (!/Excelente|Buena/.test(fbt)) bad(`aprendizaje: lección ${li + 1}, ejercicio ${k + 1} (${ex.t}) no se aprobó respondiendo bien: «${fbt}»`);
+      const nx = await p.$('#ls-next'); if (!nx) { bad(`aprendizaje: lección ${li + 1} sin botón Siguiente`); break; }
+      await nx.click(); await p.waitForTimeout(80);
+    }
+    if (await p.$('.ls-end')) lessonsDone++;
+  }
+  const saved = await p.evaluate(() => Object.keys(OBI.S.learn.done).length);
+  if (lessonsDone !== 14 || saved !== 14) bad(`aprendizaje: terminadas ${lessonsDone}/14, guardadas ${saved}`);
+  await p.close();
+  console.log(`  ✓ aprendizaje: 14 lecciones × 40 generaciones en dos notaciones y recorrido completo (${lessonsDone} terminadas)`);
+}
 // 0.2.7: unir posiciones (3NPS y CAGED): colores por posición, puente, recorridos y la última se une con la anterior
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -121,7 +195,7 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
     const ids = new Set([...document.querySelectorAll('.m-topic, .m-sec')].map((e) => e.id.slice(2)));
     const broken = [...document.querySelectorAll('.m-topic [data-mlink]')].map((a) => a.dataset.mlink).filter((id) => !ids.has(id));
     const routes = [...document.querySelectorAll('[data-mgo]')].map((b) => b.dataset.mgo);
-    const okRoutes = /^(scales|chords(:det)?|circles:(fifths|thirds|prog)|practice(:(int|ear|read|pocket))?|tuner|metro(:rec)?|settings)$/;
+    const okRoutes = /^(scales|chords(:det)?|circles:(fifths|thirds|prog)|practice(:(learn|int|ear|read|pocket))?|tuner|metro(:rec)?|settings)$/;
     return { topics: document.querySelectorAll('.m-topic').length, broken, badRoutes: routes.filter((r) => !okRoutes.test(r)), raw: /\*\*|\]\(#|\{#/.test(document.querySelector('#m-body').textContent) };
   });
   if (chk.topics < 50 || chk.broken.length || chk.badRoutes.length || chk.raw) bad(`manual: ${JSON.stringify(chk)}`);

@@ -237,5 +237,5 @@
     let shown = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!shown) { shown = true; toast(t('updated')); } });
   }
-  window.OBI = { S, go, searchScales, applyMetro, parseSig };
+  window.OBI = { S, go, searchScales, applyMetro, parseSig, LESSONS, baseTuning };
 })();
