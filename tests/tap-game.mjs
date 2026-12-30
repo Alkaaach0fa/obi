@@ -21,7 +21,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const BASE = process.env.OBI_URL || `http://localhost:${server.address().port}/index.html`;
 const exe = process.env.OBI_CHROMIUM || undefined;
-const b = await chromium.launch({ executablePath: exe, args: ['--autoplay-policy=no-user-gesture-required'] });
+const b = await chromium.launch({ executablePath: exe, args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 let fails = 0; let games = 0;
 const errs = [];
 const bad = (msg) => { fails++; console.log('  ✗', msg); };
@@ -41,6 +41,46 @@ for (const st of [{ lang: 'es' }, { lang: 'en' }, { lang: 'es', capo: 3, capoVie
   await p.close();
 }
 console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin capotraste)');
+// 0.2.6: ritmos de batería y grabar práctica
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  p.on('pageerror', (e) => errs.push(`ritmos: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false }))); await p.reload(); await p.waitForTimeout(500);
+  const shape = await p.evaluate(() => OBI_AUDIO.RHYTHMS.map((r) => { const n = r.beats * r.sub; const badLane = Object.entries(r.p).filter(([, str]) => str.split('|').some((x) => x.length !== n) || str.split('|').length !== (r.bars || 1)).map(([v]) => v); return { id: r.id, badLane, ev: OBI_AUDIO.rhythmEvents(r, 0).length }; }));
+  if (shape.length !== 16) bad(`ritmos: se esperaban 16 y hay ${shape.length}`);
+  shape.forEach((r) => { if (r.badLane.length) bad(`ritmos: ${r.id} tiene pistas de largo incorrecto (${r.badLane})`); if (!r.ev) bad(`ritmos: ${r.id} no tiene golpes`); });
+  await p.evaluate(() => OBI.go('metro')); await p.waitForTimeout(300);
+  for (const id of ['rock', 'waltz', 'salsa', 'reggae']) {
+    await p.click('#mt-rhychip'); await p.waitForTimeout(200);
+    await p.click(`.rhy-btn[data-rhy="${id}"]`); await p.waitForTimeout(120);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+    const st = await p.evaluate(() => ({ rh: OBI.S.metro.rhythm, bpm: OBI.S.metro.bpm, cols: document.querySelectorAll('#mt-grid .mcol').length, hidden: document.querySelector('#mt-sigchip').hidden }));
+    const want = await p.evaluate((i) => OBI_AUDIO.RHYTHMS.find((r) => r.id === i), id);
+    if (st.rh !== id || st.bpm !== want.bpm || st.cols !== want.beats || !st.hidden) bad(`metrónomo: elegir ${id} dio ${JSON.stringify(st)}`);
+    await p.click('#mt-go'); await p.waitForTimeout(900);
+    if (!(await p.evaluate(() => OBI_AUDIO.Metro.running && !!document.querySelector('#mt-grid .mcell.on')))) bad(`metrónomo: ${id} no suena o no marca el tiempo`);
+    await p.click('#mt-go'); await p.waitForTimeout(150);
+  }
+  await p.click('#mt-rhychip'); await p.waitForTimeout(200); await p.click('.rhy-btn[data-rhy=""]'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  if (await p.evaluate(() => OBI.S.metro.rhythm !== '' || document.querySelector('#mt-sigchip').hidden || OBI_AUDIO.Metro.rhythm)) bad('metrónomo: volver a Clic no restaura el metrónomo clásico');
+  // grabar con micrófono simulado: graba ~1,5 s, guarda la toma y la borra
+  await p.click('#rec-go'); await p.waitForTimeout(1600);
+  if (!(await p.evaluate(() => OBI_AUDIO.Metro.running))) bad('grabar: no arrancó el metrónomo con la toma');
+  await p.click('#rec-go'); await p.waitForTimeout(800);
+  const takes = await p.$$eval('.take', (x) => x.length);
+  if (takes !== 1) bad(`grabar: se esperaba 1 toma y hay ${takes}`);
+  await p.click('[data-tdel]'); await p.waitForTimeout(150); await p.click('[data-tdel]'); await p.waitForTimeout(300);
+  if (await p.$$eval('.take', (x) => x.length)) bad('grabar: no se borró la toma');
+  await p.click('#mt-go'); await p.waitForTimeout(100);
+  // Progresiones con batería
+  await p.evaluate(() => { OBI.S.circle.tab = 'prog'; OBI.go('circles'); }); await p.waitForTimeout(300);
+  await p.selectOption('#pg-drum', 'cumbia'); await p.click('#pg-go'); await p.waitForTimeout(1200);
+  if (!(await p.evaluate(() => OBI_AUDIO.Prog.playing && OBI.S.prog.drum === 'cumbia'))) bad('progresiones: no suena con batería');
+  if (await p.$('#pg-drum option[value="waltz"]')) bad('progresiones: ofrece un ritmo de 3 tiempos en compás de 4');
+  await p.click('#pg-go'); await p.waitForTimeout(150);
+  await p.close();
+  console.log('  ✓ ritmos de batería (16, en Metrónomo y Progresiones) y grabar práctica (grabar, guardar, borrar)');
+}
 // 0.2.5: Progresiones y círculo que gira
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });

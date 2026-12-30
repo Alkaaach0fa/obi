@@ -2,6 +2,13 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.2.6 — 29 dic 2026
+- Metrónomo → Ritmo (nuevo): 16 ritmos de batería sintetizados, sin archivos de audio (no aumentan el peso y suenan sin retraso), en cuatro grupos: Básicos (Balada, Pop, Vals), Rock y metal (Rock, Punk, Metal con doble bombo, Thrash, Doom), Latinos (Cumbia, Bolero, Bossa nova, Salsa con clave y cencerro) y Groove (Funk, Shuffle, Reggae one drop, Ska). "Clic" sigue siendo el metrónomo clásico.
+- Al elegir un ritmo se propone su tempo (Thrash 190, Doom 60…), que se puede cambiar. Funcionan el entrenador de velocidad, los silencios programados, el volumen del pulso y las sesiones guardadas; la matriz muestra los tiempos del ritmo.
+- Metrónomo → Grabar práctica (nuevo): graba el micrófono sin procesar y, si se quiere, mezcla el metrónomo o el ritmo dentro de la toma, compensando la latencia del equipo para que queden alineados. Las tomas se guardan solo en el teléfono, con tempo, ritmo, duración y fecha; se pueden escuchar, compartir y borrar (con confirmación).
+- Progresiones: "Pulso" pasa a ser "Acompañamiento": ninguno, pulso o cualquier ritmo de 4 tiempos.
+- Niveles de cada ritmo medidos para que ninguno sature. Pruebas nuevas: forma de los 16 ritmos, elegirlos y tocarlos en el Metrónomo, volver a Clic, grabar con micrófono simulado, guardar y borrar, y Progresiones con batería.
+
 ## 0.2.5.1 — 29 dic 2026
 - Círculos → Terceras rediseñado con el mismo lenguaje que Quintas: los 12 acordes mayores afuera y los 12 menores adentro, corridos media casilla, de modo que la cadena de terceras zigzaguea (Do → Mim → Sol → Sim…). El círculo gira (arrastrando o con ↺ ↻) y una ventana escalonada encierra los 6 acordes de la tonalidad (IV · I · V afuera, ii · vi · iii adentro) coloreados por función; vii° en el centro.
 - Tocar un acorde lo hace sonar y marca sus dos "acordes parecidos" (los de al lado, que comparten dos notas), con las notas en común, un botón Comparar que los alterna y los acordes de la tonalidad abajo.

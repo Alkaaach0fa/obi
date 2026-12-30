@@ -933,3 +933,25 @@ select, input[type=text], input[type=search], input[type=number], textarea, .pic
 .tw .cseg.out.nb path, .tw .cseg.out.pick path { opacity: .85; }
 .fn-txt { font-weight: 800; } .fn-txt.fn-rest { color: color-mix(in srgb, var(--fn-rest) 75%, var(--ink)); } .fn-txt.fn-away { color: color-mix(in srgb, var(--fn-away) 75%, var(--ink)); } .fn-txt.fn-tense { color: color-mix(in srgb, var(--fn-tense) 75%, var(--ink)); }
 .ter-sim { flex-direction: column; align-items: center; } .ter-sim small { font-weight: 700; opacity: .85; }
+
+/* =================== OBI 0.2.6: ritmos de batería y grabar práctica =================== */
+.rhy-pick .subgroup { margin-bottom: .6rem; }
+.rhy-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); gap: .4rem; }
+.rhy-btn { border: 2px solid var(--line); background: var(--surface2); color: var(--ink); border-radius: 12px; min-height: 52px; padding: .35rem .5rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; font: inherit; cursor: pointer; line-height: 1.15; }
+.rhy-btn b { font-weight: 900; font-size: .95rem; } .rhy-btn small { color: var(--muted); font-weight: 700; font-size: .75rem; }
+.rhy-btn.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 18%, var(--surface)); outline: 2px solid var(--acc); }
+.mgrid.rhy .mcell { cursor: default; }
+.chip[hidden] { display: none; }
+.pg-backrow { display: flex; gap: .6rem; align-items: flex-end; flex-wrap: wrap; margin: .4rem 0; }
+.pg-backrow .field { flex: 1 1 12rem; margin: 0; } .pg-backrow .chip { min-height: 44px; }
+.rec-card .rec-head { display: flex; align-items: center; gap: .5rem; } .rec-card h2 { margin: 0; font-size: 1.1rem; }
+.rec-time { font-variant-numeric: tabular-nums; font-weight: 900; color: var(--bad); }
+.rec-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .5rem 0; min-height: 50px; font-weight: 900; border: 2px solid var(--bad); color: var(--ink); background: var(--surface2); }
+.rec-dot { width: .9rem; height: .9rem; border-radius: 50%; background: var(--bad); }
+.rec-btn.on { background: var(--bad); color: #fff; } .rec-btn.on .rec-dot { background: #fff; border-radius: 2px; animation: recPulse 1s ease-in-out infinite; }
+@keyframes recPulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rec-btn.on .rec-dot { animation: none; } }
+.take-list { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .35rem; }
+.take { display: flex; align-items: center; gap: .4rem; border: 1px solid var(--line); border-radius: 12px; padding: .3rem .4rem; background: var(--surface2); }
+.take-info { flex: 1; display: flex; flex-direction: column; min-width: 0; } .take-info small { color: var(--muted); font-weight: 700; font-size: .78rem; }
+.take .icon-btn.danger { width: auto; padding: 0 .6rem; border-color: var(--bad); color: var(--bad); font-weight: 900; font-size: .8rem; }

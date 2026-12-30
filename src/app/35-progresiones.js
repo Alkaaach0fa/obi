@@ -34,6 +34,7 @@
   ];
   const progState = () => {
     const P = S.prog;
+    if (P.drum == null) P.drum = P.click ? 'click' : '';
     if (!P.bars || !P.bars.length) { P.bars = []; tplApply(PROG_TPL[0], P); }
     return P;
   };
@@ -90,7 +91,8 @@
       <section class="card pg-play">
         <div class="metro-bpm"><button class="icon-btn" data-pb="-5">−5</button><div class="bpm-big"><b id="pg-bpm">${P.bpm}</b><span>BPM</span></div><button class="icon-btn" data-pb="5">+5</button></div>
         <div id="pg-pat">${seg([['bar', t('prog.patBar')], ['beat', t('prog.patBeat')], ['arp', t('prog.patArp')]], P.pat, t('prog.pattern'))}</div>
-        <div class="chip-row center"><button class="chip ${P.loop ? 'on' : ''}" id="pg-loop" aria-pressed="${!!P.loop}">🔁 ${t('prog.loop')}</button><button class="chip ${P.click ? 'on' : ''}" id="pg-click" aria-pressed="${!!P.click}">🥁 ${t('prog.click')}</button></div>
+        <div class="pg-backrow"><label class="field grow"><span>🥁 ${t('rhy.backing')}</span><select id="pg-drum"><option value="">${t('rhy.none')}</option><option value="click" ${P.drum === 'click' ? 'selected' : ''}>${t('prog.click')}</option>${['basic', 'rock', 'latin', 'groove'].map((g) => `<optgroup label="${esc(t(`rhy.g.${g}`))}">${A.RHYTHMS.filter((r) => r.group === g && r.beats === P.beats).map((r) => `<option value="${r.id}" ${P.drum === r.id ? 'selected' : ''}>${esc(t(`rhy.n.${r.id}`))}</option>`).join('')}</optgroup>`).join('')}</select></label>
+          <button class="chip ${P.loop ? 'on' : ''}" id="pg-loop" aria-pressed="${!!P.loop}">🔁 ${t('prog.loop')}</button></div>
         <div class="metro-act"><button class="btn ghost" id="pg-save">💾 ${t('prog.save')}</button><button class="play-btn big" id="pg-go" aria-pressed="false" aria-label="${t('play')}"><span aria-hidden="true">▶</span></button><button class="btn ghost" id="pg-clear">${t('prog.clear')}</button></div>
         ${(P.saved || []).length ? `<h3 class="lbl">${t('prog.saved')}</h3><ul class="pg-saved">${P.saved.map((sv, i) => `<li><button class="pg-load" data-load="${i}"><b>${esc(sv.name)}</b><small>${esc(sv.sub || '')}</small></button><button class="icon-btn small" data-del="${i}" aria-label="${t('prog.delete')}: ${esc(sv.name)}">✕</button></li>`).join('')}</ul>` : ''}
       </section>`;
@@ -129,7 +131,7 @@
     $$('[data-pb]', box).forEach((b) => b.onclick = () => { P.bpm = Math.max(40, Math.min(220, P.bpm + +b.dataset.pb)); $('#pg-bpm').textContent = P.bpm; save(); if (A.Prog.playing) startPlay(); });
     bindRadios($('#pg-pat'), '[data-v]', (b) => { P.pat = b.dataset.v; save(); $$('#pg-pat [data-v]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); if (A.Prog.playing) startPlay(); });
     $('#pg-loop').onclick = (e) => { P.loop = !P.loop; save(); e.currentTarget.classList.toggle('on', P.loop); e.currentTarget.setAttribute('aria-pressed', P.loop); };
-    $('#pg-click').onclick = (e) => { P.click = !P.click; save(); e.currentTarget.classList.toggle('on', P.click); e.currentTarget.setAttribute('aria-pressed', P.click); if (A.Prog.playing) startPlay(); };
+    $('#pg-drum').onchange = (e) => { P.drum = e.target.value; P.click = P.drum === 'click'; save(); if (A.Prog.playing) startPlay(); };
     $('#pg-clear').onclick = () => { P.bars = [Array(P.beats).fill(null), Array(P.beats).fill(null), Array(P.beats).fill(null), Array(P.beats).fill(null)]; P.tpl = null; P.end = 0; re(); };
     $('#pg-save').onclick = () => {
       if (!P.bars.flat().some(Boolean)) { toast(t('prog.empty')); return; }
@@ -147,7 +149,8 @@
     function startPlay() {
       const flat = P.bars.flat(); if (!flat.some(Boolean)) { toast(t('prog.empty')); return; }
       const steps = flat.map((d) => (d ? { midis: progMidis(tok(P.mode, d)) } : null));
-      A.Prog.play(steps, P.bpm, { beats: P.beats, pat: P.pat, loop: P.loop, click: P.click, onStep: (k) => { allCells.forEach((x, j) => x.classList.toggle('now', j === k)); }, onEnd: () => setBtn(false) });
+      const drum = P.drum && P.drum !== 'click' ? A.RHYTHMS.find((r) => r.id === P.drum && r.beats === P.beats) || null : null;
+      A.Prog.play(steps, P.bpm, { beats: P.beats, pat: P.pat, loop: P.loop, click: P.drum === 'click', drum, onStep: (k) => { allCells.forEach((x, j) => x.classList.toggle('now', j === k)); }, onEnd: () => setBtn(false) });
       setBtn(true); Wake.update();
     }
     go2.onclick = tapGuard(() => { if (A.Prog.playing) { A.Prog.stop(); setBtn(false); } else startPlay(); Wake.update(); });

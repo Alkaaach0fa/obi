@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Círculo de terceras que gira, con la ventana de la tonalidad coloreada por función, acordes parecidos y su explicación en la ampolleta. En Progresiones, cada casilla sugiere sus acordes parecidos."
+          body: "OBI ${{ env.OBI_VER }} — Metrónomo con 16 ritmos de batería sintetizados (también como acompañamiento en Progresiones) y Grabar práctica: tomas en el teléfono, con el metrónomo alineado, para escuchar y compartir."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

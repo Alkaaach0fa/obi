@@ -108,6 +108,23 @@ window.OBI_SHARE = (() => {
     } catch (e) { return !!(e && e.name === 'AbortError'); }
   }
 
+  // 0.2.6: compartir un archivo binario (tomas de práctica)
+  async function shareBlob(blob, name, title) {
+    try {
+      const cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+        const FS = cap.Plugins.Filesystem || (cap.registerPlugin && cap.registerPlugin('Filesystem'));
+        const SH = cap.Plugins.Share || (cap.registerPlugin && cap.registerPlugin('Share'));
+        if (FS && SH) { const w = await FS.writeFile({ path: name, data: await toB64(blob), directory: 'CACHE' }); await SH.share({ title, files: [w.uri], dialogTitle: title }); return true; }
+      }
+      const f = new File([blob], name, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title }); return true; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      return true;
+    } catch (e) { return !!(e && e.name === 'AbortError'); }
+  }
+
   async function copyText(text, t) {
     const toast = (m) => window.OBI_TOAST && window.OBI_TOAST(m);
     try {
@@ -121,5 +138,5 @@ window.OBI_SHARE = (() => {
       toast(t('shareFail'));
     }
   }
-  return { shareFile, shareCard, copyText, renderCard, inlineSvg };
+  return { shareFile, shareBlob, shareCard, copyText, renderCard, inlineSvg, safeName };
 })();

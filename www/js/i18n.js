@@ -1117,6 +1117,21 @@ window.OBI_I18N = (() => {
   S.en.ter = { sub: 'All 24 major and minor triads, chained by thirds. Turn the circle to pick a key and tap a chord to see its similar chords.',
     hint: 'Turn the circle (drag or use ↺ ↻). Majors sit outside and minors inside; neighbors share two notes.',
     similar: 'Similar chords', sharesW: 'shares {notes}', compare: 'Compare', inKey: '{deg} in {key} · {fn}', outKey: 'Outside {key}', simHint: 'Similar chords (they share two notes)' };
+  // 0.2.6: ritmos de batería y grabar práctica
+  S.es.rhy = { title: 'Ritmo', click: 'Clic', clickSub: 'Metrónomo clásico', hint: 'Al elegir un ritmo se propone su tempo; lo puedes cambiar. El volumen del pulso controla la batería.',
+    suggested: '≈ {n} BPM', backing: 'Acompañamiento', none: 'Ninguno',
+    g: { basic: 'Básicos', rock: 'Rock y metal', latin: 'Latinos', groove: 'Groove' },
+    n: { ballad: 'Balada', pop: 'Pop', waltz: 'Vals', rock: 'Rock', punk: 'Punk', metal: 'Metal (doble bombo)', thrash: 'Thrash', doom: 'Doom', cumbia: 'Cumbia', bolero: 'Bolero', bossa: 'Bossa nova', salsa: 'Salsa', funk: 'Funk', shuffle: 'Shuffle', reggae: 'Reggae (one drop)', ska: 'Ska' } };
+  S.en.rhy = { title: 'Rhythm', click: 'Click', clickSub: 'Classic metronome', hint: 'Picking a rhythm suggests its tempo; you can change it. The beat volume controls the drums.',
+    suggested: '≈ {n} BPM', backing: 'Backing', none: 'None',
+    g: { basic: 'Basics', rock: 'Rock & metal', latin: 'Latin', groove: 'Groove' },
+    n: { ballad: 'Ballad', pop: 'Pop', waltz: 'Waltz', rock: 'Rock', punk: 'Punk', metal: 'Metal (double kick)', thrash: 'Thrash', doom: 'Doom', cumbia: 'Cumbia', bolero: 'Bolero', bossa: 'Bossa nova', salsa: 'Salsa', funk: 'Funk', shuffle: 'Shuffle', reggae: 'Reggae (one drop)', ska: 'Ska' } };
+  S.es.rec = { title: 'Grabar práctica', start: 'Grabar', stop: 'Detener', withMetro: 'Incluir el metrónomo en la grabación',
+    hint: 'Con audífonos la toma queda más limpia. Las tomas se guardan solo en este teléfono.', take: 'Toma {n}', empty: 'Aún no hay tomas.',
+    play: 'Escuchar', share: 'Compartir', del: 'Borrar', confirmDel: '¿Borrar?', saved: 'Toma guardada', noMic: 'No se pudo usar el micrófono.', unsupported: 'Este dispositivo no permite grabar.' };
+  S.en.rec = { title: 'Record practice', start: 'Record', stop: 'Stop', withMetro: 'Include the metronome in the recording',
+    hint: 'Headphones give a cleaner take. Takes are stored only on this phone.', take: 'Take {n}', empty: 'No takes yet.',
+    play: 'Listen', share: 'Share', del: 'Delete', confirmDel: 'Delete?', saved: 'Take saved', noMic: 'Could not use the microphone.', unsupported: 'This device can’t record.' };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {
