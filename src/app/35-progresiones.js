@@ -76,7 +76,7 @@
     }).join('')}</div>`).join('');
     box.innerHTML = `<section class="card pg-key">
         <div class="pg-keyrow"><label class="field grow"><span>${t('prog.key')}</span><select id="pg-key">${Array.from({ length: 12 }, (_, i) => { const pc = M.mod12(i * 7 + (P.mode === 'min' ? 9 : 0)); const nm = M.keyRoot(pc, P.mode === 'min'); return `<option value="${i}" ${i === S.circle.key ? 'selected' : ''}>${esc(P.mode === 'min' ? M.minorName(nm) : M.show(nm))}</option>`; }).join('')}</select></label>
-        <div id="pg-mode">${seg([['maj', t('major')], ['min', t('minor')]], P.mode, t('prog.key'))}</div></div>
+        <div class="field grow"><span id="pg-mode-l">${t('prog.mode')}</span><div id="pg-mode">${seg([['maj', t('major')], ['min', t('minor')]], P.mode, t('prog.mode'))}</div></div></div>
         <p class="muted small">${t('prog.palHint')}</p>
         <div class="pg-pal" role="group" aria-label="${t('prog.chords')}">${pal.map((tk) => `<button class="pg-chip fn-${tk.f}" data-d="${esc(tk.d)}"><b>${esc(progChordName(tk))}</b><small>${esc(tk.d)}</small></button>`).join('')}</div>
         <p class="pg-legend small"><span class="fn-dot fn-rest"></span>${FN.rest} · <span class="fn-dot fn-away"></span>${FN.away} · <span class="fn-dot fn-tense"></span>${FN.tense}</p>

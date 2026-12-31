@@ -23,12 +23,18 @@ The instrument bar appears at the top of Scales, Chords, Tuner and Learning. Tap
 The chosen tuning is used across the app: fretboard, chord diagrams, tuner and practice.
 
 ## Capo {#capotraste}
-The capo is set in the **Instrument** sheet (guitar only). When it is on, a **Capo on N** button appears next to the instrument bar in Scales and Chords. One tap switches between two views:
+In Scales and Chords (guitar only), under the instrument bar, there is the **Capo** control:
+
+- **The switch** puts it on or takes it off. When you take it off, OBI remembers the fret for next time.
+- **− and +** change the fret (1 to 12). The number always shows where it is.
+- While it is on, the fretboard draws it and labels it **Capo N**.
+
+With the capo on, a button also appears to switch between two views:
 
 - **Show shapes**: the fretboard shows the shapes as you finger them, with the capo drawn at the nut. What you hear comes out transposed, just like on a real guitar. Under the name you see how it sounds.
 - **Show real sound**: the fretboard shifts to the capo and shows the notes that actually sound. Under the name you see which shape you finger.
 
-Chord diagrams carry a **Capo N** label. The [tuner](#afinador) and [Learning](#practica) always work without the capo, because they are exercises on the instrument itself.
+The same control is in the **Instrument** sheet. Chord diagrams carry a **Capo N** label. The [tuner](#afinador) and [Learning](#practica) always work without the capo, because they are exercises on the instrument itself.
 
 > In Spanish the capo is called "capotraste", so it isn't confused with **barre** chords ("cejilla"), which are something else: one finger pressing all the strings.
 
@@ -122,13 +128,22 @@ In the **Finder** you mark 3 to 6 notes on the fretboard and OBI shows the **mat
 # Chords {#acordes}
 
 ## Looking up a chord {#consulta-acordes}
-In **Reference** you choose the root and the type in the **Choose chord** sheet. There are 37 types grouped into **Triads**, **Sevenths**, **Extended** and **Altered**. The fretboard shows every note of the chord: the diamond is the root, the circle marks the 3rd, 5th and 7th, and the square marks the tensions. [→ chords]
+In **Reference** you choose the root and the type in the **Choose chord** sheet. There are 38 types grouped into **Triads**, **Sevenths**, **Extended** and **Altered**. The fretboard shows every note of the chord: the diamond is the root, the circle marks the 3rd, 5th and 7th, and the square marks the tensions. [→ chords]
 
 ## Bass and inversions {#inversiones}
 In **Bass / inversion** you choose which note goes in the bass: root, 1st, 2nd or 3rd inversion, or an **alternate bass** (a slash chord, like C/E). Inversions let you write bass lines that move stepwise.
 
 ## Chord voicings {#posiciones-acorde}
 Below the fretboard there is a carousel of diagrams with the playable shapes of the chord in your tuning. You can filter them: **All**, **Open**, **Barre**, **Triads**, **Drop 2**, **Drop 3** and **Hendrix**. Tapping a diagram plays it and shows it on the fretboard. With the [capo](#capotraste) on, the diagrams carry a **Capo N** label.
+
+**Size** enlarges the diagrams (Normal, Large or Extra large), with their numbers and labels, so they are easier to see.
+
+What each diagram shows (also in **What do the numbers mean?**, under the carousel):
+
+- **Inside the dots**: the suggested finger (1 index, 2 middle, 3 ring, 4 little). The diamond marks the root and the thick bar, a barre.
+- **Bottom row**: the interval each string plays (R = root, 3 = third, 5 = fifth…).
+- **Numbers with dashes** (x-3-2-0-1-0): the fret on each string, from the 6th to the 1st. x = not played, 0 = open. With a capo, they count from the capo.
+- **Below**: which note is in the bass (root or inversion) and, if there is a barre, on which fret.
 
 On bass, instead of diagrams, you see the chord's arpeggios across the whole neck.
 
@@ -227,7 +242,7 @@ At the end you see a summary by string and by area, and the positions to keep pr
 ## Reading: Play the note {#toca-nota}
 A no-nonsense mini game, sideways and full screen. A note appears and you play it on the fretboard.
 
-- **What to practise**: which strings, which frets, natural notes only or with ♯ and ♭, and whether the note is asked on one string or on any.
+- **What to practice**: which strings, which frets, natural notes only or with ♯ and ♭, and whether the note is asked on one string or on any.
 - **Modes**: **Free** (no clock; a short tip appears when you miss), **30 s**, **1 min**, **2 min** and **Sudden death** (a single life).
 - **Options**: play the note when you tap it, game sounds (hit, miss and finish) and hide the open string names.
 

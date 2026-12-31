@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Círculo de terceras de a un acorde, con tonalidades mayores y menores y ventana de colores que se mueve. Atrás vuelve al mismo punto del manual. Manual en inglés."
+          body: "OBI ${{ env.OBI_VER }} — Capotraste con interruptor y visible en el mástil. Diagramas de acordes agrandables, con explicación de sus números. Engranaje en Ajustes e íconos del manual iguales a los de la app. Progresiones alineado. Auditorías musical, de lenguaje y de calidad."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

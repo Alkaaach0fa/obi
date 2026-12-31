@@ -282,6 +282,11 @@ window.OBI_MUSIC = (() => {
   SCALE_GROUPS.forEach((g) => g.list.forEach(([id, es, en, iv, alias]) => { SCALES[id] = { id, es, en, iv, alias, group: g.key, styles: (SCALE_STYLES[id] || '').split(' ').filter(Boolean) }; }));
   const styleName = (k, lang) => (STYLES[k] ? STYLES[k][lang === 'en' ? 1 : 0] : k);
   const scaleName = (s, lang) => (lang === 'en' ? s.en : s.es);
+  /* Nombre con tónica ("La pentatónica menor", "A minor pentatonic"): en castellano el nombre va en minúscula salvo los nombres propios
+     (Messiaen, Prometeo, nombres japoneses e indios); en inglés también en minúscula, salvo los gentilicios y los modos (Dorian, Phrygian…). */
+  const ES_KEEP = /^(Man|Ritusen|Hirajoshi|In sen|Iwato|Kumoi|Hamsadhwani|Kalavati|Hindol|Okinawa|Prometeo|Messiaen|Todi|Purvi|Marwa)\b/;
+  const EN_LOWER = /^(Minor|Major|Dominant|Whole|Augmented|Tritone|Harmonic|Melodic|Composite|Altered|Diminished|Chromatic|Two-semitone|Bebop|Leading|Double|Ultraphrygian|Ultralocrian|Enigmatic|Flamenco|Gypsy|Oriental)\b/;
+  const scaleTitle = (root, s, lang) => { const n = scaleName(s, lang); const low = lang === 'en' ? EN_LOWER.test(n) : !ES_KEEP.test(n); return `${root} ${low ? n.charAt(0).toLocaleLowerCase(lang) + n.slice(1) : n}`; };
   const groupName = (key, lang) => { const g = SCALE_GROUPS.find((x) => x.key === key); return g ? (lang === 'en' ? g.en : g.es) : ''; };
 
   const INTERVALS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
@@ -431,7 +436,7 @@ window.OBI_MUSIC = (() => {
     const L = !!opts.lefty;
     const id = `fb${++svgN}`;
     const padL = (from === 0 ? 46 : 24) + (opts.names ? 18 : 0);
-    const padT = 16;
+    const padT = opts.capoTag ? 26 : 16;
     const padB = opts.numbers === false ? 12 : 40; // 0.2.4.7: números más abajo, sin que los tape la nota de la cuerda inferior
     const firstFret = from === 0 ? 1 : from;
     const nFrets = to - firstFret + 1;
@@ -482,6 +487,11 @@ window.OBI_MUSIC = (() => {
       // la cejilla, sobre las cuerdas, en el lugar de la cejuela
       const x = X(padL); const y1 = padT - 12; const hh = sh * (N - 1) + 24;
       g += `<rect x="${x - 6}" y="${y1}" width="12" height="${hh}" rx="6" fill="#1b1714" stroke="#e9e1d3" stroke-width="1.6"/><rect x="${x - 2}" y="${y1 + 4}" width="4" height="${hh - 8}" rx="2" fill="#3a332d"/>`;
+    }
+    // 0.3.2.1: rótulo del capotraste mientras está puesto (bajo la cejuela; si el tramo no la muestra, al inicio)
+    if (opts.capoTag) {
+      const tx = from === 0 ? X(padL) : X(6); const anc = from === 0 ? 'middle' : (L ? 'end' : 'start');
+      g += `<text x="${tx}" y="11" class="fb-capo" text-anchor="${anc}">${opts.capoTag}</text>`;
     }
     if (opts.numbers !== false) {
       for (let f = firstFret; f <= to; f++) {
@@ -541,7 +551,7 @@ window.OBI_MUSIC = (() => {
     const maxF = played.length ? Math.max(...played) : 1;
     const base = maxF <= 4 ? 1 : minF;
     const rows = Math.max(4, maxF - base + 1);
-    const cw = N > 6 ? 15 : 18; const rh = 22; const padL = 22; const padT = 28;
+    const cw = N > 6 ? 15 : 18; const rh = 22; const padL = 22; const padT = capo ? 36 : 28;
     const W = padL + cw * (N - 1) + 18; const H = padT + rh * rows + 22;
     // columna: cuerda grave a la izquierda (diestro); espejo para zurdo
     const col = (s) => { const i = N - s; return padL + (lefty ? N - 1 - i : i) * cw; };
@@ -550,7 +560,7 @@ window.OBI_MUSIC = (() => {
     g += base === 1 ? `<rect x="${padL - 1}" y="${padT - 4}" width="${cw * (N - 1) + 2}" height="5" class="cd-nut"/>` : `<text x="${lefty ? W - 4 : 4}" y="${padT + rh * 0.65}" class="cd-base" text-anchor="${lefty ? 'end' : 'start'}">${base}</text>`;
     // 0.2.5: con capotraste, la cejuela del diagrama se dibuja como capotraste y se rotula
     if (capo && base === 1) g += `<rect x="${padL - 4}" y="${padT - 6}" width="${cw * (N - 1) + 8}" height="8" rx="4" class="cd-capo-bar"/>`;
-    if (capo) g += `<text x="${W - 2}" y="9" class="cd-capo" text-anchor="end">${capoLbl || `C${capo}`}</text>`;
+    if (capo) g += `<text x="${W / 2 + 4}" y="10" class="cd-capo" text-anchor="middle">${capoLbl || `C${capo}`}</text>`;
     for (let r = 0; r <= rows; r++) g += `<line x1="${padL}" y1="${padT + r * rh}" x2="${padL + cw * (N - 1)}" y2="${padT + r * rh}" class="cd-fret"/>`;
     for (let s = 1; s <= N; s++) g += `<line x1="${col(s)}" y1="${padT}" x2="${col(s)}" y2="${padT + rows * rh}" class="cd-str"/>`;
     if (barre) {
@@ -698,6 +708,6 @@ window.OBI_MUSIC = (() => {
     setNotation, get notation() { return notation; }, setA4, get a4() { return a4; }, show, pc, nameOf, freq, midiName, mod12, parseNote,
     setPrefs, get prefs() { return { ...prefs }; }, keyRoot, keyAlt, chordName, minorName,
     ivQuality, ivText, intervalBetween, ivEnharmonics, identifyChord, ID_TYPES,
-    tuningById, scaleName, groupName, formula, spell, spellBest, spellChord, letterFor, chordDegree, chordSymbol, fretboard, chordDiagram, triad,
+    tuningById, scaleName, scaleTitle, groupName, formula, spell, spellBest, spellChord, letterFor, chordDegree, chordSymbol, fretboard, chordDiagram, triad,
   };
 })();

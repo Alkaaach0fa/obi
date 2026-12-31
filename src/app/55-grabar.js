@@ -34,7 +34,7 @@
   // De dónde viene la toma (según la pestaña)
   function recOrigin(tab) {
     try {
-      if (tab === 'scales') { const sc = M.SCALES[S.scale.id]; const sp = M.spellBest(S.scale.root, sc.iv); return { from: 'scales', title: `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}` }; }
+      if (tab === 'scales') { const sc = M.SCALES[S.scale.id]; const sp = M.spellBest(S.scale.root, sc.iv); return { from: 'scales', title: `${M.scaleTitle(M.show(sp.root), sc, S.lang)}` }; }
       if (tab === 'chords') return { from: 'chords', title: chordLabel(S.chord.root, S.chord.type) };
       if (tab === 'circles' && S.circle.tab === 'prog') { const P = S.prog; return { from: 'prog', title: progKeyName(), prog: { key: S.circle.key, mode: P.mode, bars: P.bars.map((b) => b.slice()), bpm: P.bpm, pat: P.pat, drum: P.drum || '' } }; }
       if (tab === 'circles') return { from: 'circles', title: t('tabCircles') };
@@ -113,7 +113,7 @@
         const sub = [all && tk.from ? t(FROM_LABEL[tk.from] || 'tabMetro') : null, tk.title && tk.from !== 'metro' ? tk.title : null, tk.bpm ? `${tk.bpm} ${t('bpm')}` : null, tk.rhythm ? t(`rhy.n.${tk.rhythm}`) : null, fmtDur(tk.dur || 0), new Date(tk.id).toLocaleDateString(S.lang === 'en' ? 'en' : 'es', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ');
         return `<li class="take"><button class="icon-btn" data-tplay="${tk.id}" aria-label="${t('rec.play')}: ${esc(t('rec.take', { n }))}">${playing === tk.id ? '■' : '▶'}</button>
           <div class="take-info"><b>${esc(t('rec.take', { n }))}</b><small>${esc(sub)}</small>${tk.prog ? `<button class="link-btn" data-topen="${tk.id}">↗ ${t('rec.openProg')}</button>` : ''}</div>
-          <button class="icon-btn" data-tshare="${tk.id}" aria-label="${t('rec.share')}">⤴</button>
+          <button class="icon-btn" data-tshare="${tk.id}" aria-label="${t('rec.share')}">📤</button>
           <button class="icon-btn ${armDel === tk.id ? 'danger' : ''}" data-tdel="${tk.id}" aria-label="${armDel === tk.id ? t('rec.confirmDel') : t('rec.del')}">${armDel === tk.id ? t('rec.confirmDel') : '✕'}</button></li>`;
       }).join('')}</ul>` : `<p class="muted small">${t('rec.empty')}</p>`;
       $$('[data-tplay]', box).forEach((b) => b.onclick = () => { const id = +b.dataset.tplay; const tk = list.find((x) => x.id === id); if (playing === id) { stopPlay(); draw(); return; } stopPlay(); audio = new Audio(URL.createObjectURL(tk.blob)); audio.onended = () => { stopPlay(); draw(); }; audio.play().catch(() => {}); playing = id; draw(); });

@@ -2,6 +2,17 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.3.2.1 — 31 dic 2026
+- Capotraste con interruptor en Escalas y Acordes (y en la hoja Instrumento): se pone y se quita sin perder el traste, que siempre se ve; − y + lo cambian. Mientras está puesto, el mástil lo rotula "Capo N" en ambas vistas (formas y sonido real). Se conserva el capotraste de versiones anteriores.
+- Diagramas de acordes: tamaño Normal, Grande o Muy grande (para baja visión), con el rótulo del capotraste más grande y sin montarse sobre el dibujo. Nueva sección "¿Qué indican los números?" (dedos, intervalos, trastes e inversión).
+- Corregido: el número del dedo era invisible sobre los puntos blancos en los temas claros.
+- Ajustes: icono de engranaje (antes parecía un sol, igual que Mantener pantalla encendida).
+- Manual: iconos iguales a los de la app (intervalos = escuadra, compartir, escalas compatibles, capotraste, afinador, Toca la nota…).
+- Progresiones: Tonalidad y Modo alineados, con la misma altura; ya no se montan en pantallas angostas (320 px).
+- Zurdo: el mástil de Escalas y Acordes abre por la cejuela.
+- Lenguaje: títulos de escala con minúscula ("La pentatónica menor", "Re dórico"; "A minor pentatonic"); sin anglicismos (tips → ampolletas / consejo, drop-beat → silencios al azar, presets → sesiones guardadas); "cejilla" solo para la cejilla; texto incompleto de Mantener pantalla encendida corregido; inglés con ortografía estadounidense; leyenda de acordes completa en inglés. Manual al día (38 tipos de acorde, capotraste, diagramas).
+- Pruebas nuevas: tests/ui-checks.mjs (capotraste, diagramas, Progresiones, iconos, zurdo y títulos en 4 temas) y tests/layout.mjs (sin desbordes en 320, 360, 412 px y horizontal, ES y EN).
+
 ## 0.3.2 — 30 dic 2026
 - Círculo de terceras: el anillo avanza de a un acorde (↺ ↻ y arrastre), sin saltarse casillas: de Si pasa a Re♯m y de Re♯m a Fa♯. La tónica puede ser mayor o menor y queda arriba al centro.
 - La ventana de colores se mueve: en mayor queda centrada en la tónica (ii · IV · vi · I · iii · V · vii°); en menor se corre una casilla a la derecha (iv · VI · i · III · v · VII · ii°), con los grados y funciones propios de la tonalidad menor. Nota bajo los acordes: en menor, el v suele tocarse mayor.

@@ -27,7 +27,7 @@ const errs = [];
 const bad = (msg) => { fails++; console.log('  ✗', msg); };
 
 // 0.2.4.14: ninguna pantalla debe mostrar "[object Object]", "undefined" o "NaN" (con y sin cejilla, en ES y EN)
-for (const st of [{ lang: 'es' }, { lang: 'en' }, { lang: 'es', capo: 3, capoView: 'shape' }, { lang: 'es', capo: 5, capoView: 'real' }]) {
+for (const st of [{ lang: 'es' }, { lang: 'en' }, { lang: 'es', capo: 3, capoOn: true, capoView: 'shape' }, { lang: 'es', capo: 5, capoOn: true, capoView: 'real' }]) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   p.on('pageerror', (e) => errs.push(`pantallas ${JSON.stringify(st)}: ${e.message}`));
   await p.goto(BASE);

@@ -61,7 +61,8 @@
           }
           save(); drawIn(); drawRes();
         }));
-        if (D.picks.length) scrollToFret($('.board-scroll', box), Math.min(...D.picks.map((p) => p.f)));
+        if (D.picks.length) scrollToFret($('.board-scroll', box), Math.min(...D.picks.map((p) => p.f)))
+        else if (S.lefty) scrollToFret($('.board-scroll', box), 0);
       }
     };
     const label = (r) => `${chordLabel(r.root, r.type)}${D.bass && r.inv !== 0 ? `/${M.show(nm(r.bassPc))}` : ''}`;
@@ -132,9 +133,11 @@
         <h2>${t('voicings')}</h2>
         <div class="chip-scroll" role="radiogroup" aria-label="${t('voicings')}" id="ch-cats"></div>
         <p class="muted small" id="ch-vmsg"></p>
-        <div class="vwrap"><div class="vgrid carousel" id="ch-vgrid" role="list"></div></div>
+        <div class="dg-tools" id="ch-dgtools"><span class="ctx-lbl">${t('dg.size')}</span><div id="ch-dgsize">${seg([['1', t('dg.s1')], ['1.4', t('dg.s2')], ['1.8', t('dg.s3')]], String(S.dgSize || 1), t('dg.size'))}</div></div>
+        <div class="vwrap"><div class="vgrid carousel" id="ch-vgrid" role="list" style="--dg:${S.dgSize || 1}"></div></div>
         <div class="vcount" id="ch-vcount" hidden><div class="vbar" aria-hidden="true"><i></i></div><span aria-live="polite"></span></div>
         <div class="fav-row"><button class="btn ghost small star-cta" id="ch-vfav" aria-pressed="false"><span class="st" aria-hidden="true">☆</span> <span class="tx"></span></button></div>
+        <details class="dg-how"><summary>${t('dg.how')}</summary><ul class="small">${['dg.h1', 'dg.h2', 'dg.h3', 'dg.h4', 'dg.h5'].map((k) => `<li>${t(k)}</li>`).join('')}</ul></details>
       </section>
       <p class="muted small">${t('chordLegend')}</p>
       <div class="board-scroll" id="ch-board" tabindex="0"></div>
@@ -211,15 +214,17 @@
       if (!cats.some(([id]) => id === c0.cat)) c0.cat = 'all';
       $('#ch-cats').innerHTML = cats.map(([id, k]) => `<button role="radio" aria-checked="${id === c0.cat}" data-v="${id}" class="chip ${id === c0.cat ? 'on' : ''}">${t(k)}</button>`).join('');
       bindRadios($('#ch-cats'), '[data-v]', (b) => { c0.cat = b.dataset.v; selV = -1; draw(); });
+      // 0.3.2.1: tamaño de los diagramas (baja visión): agranda tarjeta, dibujo, dedos y rótulo del capotraste
+      bindRadios($('#ch-dgsize'), '[data-v]', (b) => { S.dgSize = +b.dataset.v; save(); $('#ch-vgrid').style.setProperty('--dg', S.dgSize); $('#ch-vgrid').dispatchEvent(new Event('scroll')); live(b.textContent); });
       const vbox = $('#ch-vbox');
       if (isBass()) {
-        vbox.querySelector('#ch-cats').hidden = true;
+        vbox.querySelector('#ch-cats').hidden = true; $('#ch-dgtools').hidden = true;
         $('#ch-vmsg').textContent = t('bassArp');
         $('#ch-vgrid').innerHTML = '';
         voicingList = [];
         $('#ch-vcount').hidden = true;
       } else {
-        vbox.querySelector('#ch-cats').hidden = false;
+        vbox.querySelector('#ch-cats').hidden = false; $('#ch-dgtools').hidden = false;
         voicingList = TH.voicings(tun, c0.root, iv, { bassPc, cat: c0.cat, frets: S.frets, typeId: c0.type });
         if (favPending) { const k = voicingList.findIndex((v) => v.frets.join(',') === favPending); if (k >= 0) selV = k; favPending = null; }
         $('#ch-vmsg').textContent = voicingList.length ? t('vcHelp') : t('vcNone');
@@ -274,7 +279,7 @@
         if (selV >= 0 && voicingList[selV]) { const v = voicingList[selV]; mk = marks.map((m) => ({ ...m, dim: v.frets[m.s - 1] !== m.f })); }
         $('#ch-board').innerHTML = board(mk, { what: title }).svg;
         bindBoardTaps($('#ch-board'));
-        if (selV >= 0 && voicingList[selV]) { const fs = voicingList[selV].frets.filter((f) => f > 0); if (fs.length) scrollToFret($('#ch-board'), Math.min(...fs)); }
+        if (selV >= 0 && voicingList[selV]) { const fs = voicingList[selV].frets.filter((f) => f > 0); if (fs.length) scrollToFret($('#ch-board'), Math.min(...fs)); else if (S.lefty) scrollToFret($('#ch-board'), 0); } else if (S.lefty) scrollToFret($('#ch-board'), 0);
       };
       drawBoard();
       updVFav();
@@ -286,7 +291,7 @@
       $('#ch-list').innerHTML = positionsList(marks);
       // escalas y modos compatibles
       const scs = TH.scalesForChord(c0.root, bassPc == null ? pcs : [...pcs, bassPc]);
-      $('#ch-scales').innerHTML = `<p class="muted small">${t('compatHelp')}</p><div class="res-chips">${scs.map((r, i) => `<button class="chip res" data-sci="${i}">${esc(M.show(M.spellBest(r.root, M.SCALES[r.id].iv).root))} ${esc(M.scaleName(M.SCALES[r.id], S.lang))}</button>`).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
+      $('#ch-scales').innerHTML = `<p class="muted small">${t('compatHelp')}</p><div class="res-chips">${scs.map((r, i) => `<button class="chip res" data-sci="${i}">${esc(M.scaleTitle(M.show(M.spellBest(r.root, M.SCALES[r.id].iv).root), M.SCALES[r.id], S.lang))}</button>`).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
       $$('[data-sci]').forEach((b) => b.onclick = () => { closeSheet(); const r = scs[+b.dataset.sci]; openScale(r.root, r.id); });
       $('#ch-play').onclick = () => {
         if (selV >= 0 && voicingList[selV]) { const v = voicingList[selV]; A.strum(v.frets.map((f, j) => (f < 0 ? null : tun[j] + f)).filter((x) => x != null).sort((x, y) => x - y)); return; }

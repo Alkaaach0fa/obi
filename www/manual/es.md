@@ -23,12 +23,18 @@ La barra del instrumento aparece arriba en Escalas, Acordes, Afinador y Aprendiz
 La afinación elegida se usa en toda la app: mástil, diagramas de acordes, afinador y práctica.
 
 ## Capotraste {#capotraste}
-El capotraste se pone en la hoja **Instrumento** (solo guitarra). Cuando está puesto aparece un botón **Capotraste en el N** junto a la barra del instrumento en Escalas y Acordes. Con un toque cambias entre dos vistas:
+En Escalas y Acordes (solo guitarra), bajo la barra del instrumento, está el control del **Capotraste**:
+
+- **El interruptor** lo pone o lo quita. Al quitarlo, OBI recuerda el traste para la próxima vez.
+- **− y +** cambian el traste (del 1 al 12). El número muestra siempre dónde está.
+- Mientras está puesto, el mástil lo dibuja y lo rotula **Capo N**.
+
+Con el capotraste puesto aparece además un botón para cambiar entre dos vistas:
 
 - **Ver formas**: el mástil muestra las formas como las digitas, con el capotraste dibujado en la cejuela. Lo que suena sale transpuesto, igual que en la guitarra real. Bajo el nombre se indica cómo suena.
 - **Ver sonido real**: el mástil se corre hasta el capotraste y muestra las notas que realmente suenan. Bajo el nombre se indica qué forma se digita.
 
-Los diagramas de acordes llevan la etiqueta **Capo N**. El [afinador](#afinador) y [Aprendizaje](#practica) siempre trabajan sin capotraste, porque son ejercicios sobre el instrumento.
+El mismo control está en la hoja **Instrumento**. Los diagramas de acordes llevan la etiqueta **Capo N**. El [afinador](#afinador) y [Aprendizaje](#practica) siempre trabajan sin capotraste, porque son ejercicios sobre el instrumento.
 
 > En español se llama capotraste para no confundirlo con los acordes con **cejilla**, que es otra cosa: un dedo apretando todas las cuerdas.
 
@@ -122,13 +128,22 @@ En el **Detector** marcas de 3 a 6 notas en el mástil y OBI te muestra las **es
 # Acordes {#acordes}
 
 ## Consultar un acorde {#consulta-acordes}
-En **Consulta** eliges la tónica y el tipo en la hoja **Elegir acorde**. Hay 37 tipos agrupados en **Tríadas**, **Séptimas**, **Extendidos** y **Alterados**. El mástil muestra todas las notas del acorde: el rombo es la fundamental, el círculo marca la 3.ª, la 5.ª y la 7.ª, y el cuadrado las tensiones. [→ chords]
+En **Consulta** eliges la tónica y el tipo en la hoja **Elegir acorde**. Hay 38 tipos agrupados en **Tríadas**, **Séptimas**, **Extendidos** y **Alterados**. El mástil muestra todas las notas del acorde: el rombo es la fundamental, el círculo marca la 3.ª, la 5.ª y la 7.ª, y el cuadrado las tensiones. [→ chords]
 
 ## Bajo e inversiones {#inversiones}
 En **Bajo / inversión** eliges qué nota va en el bajo: fundamental, 1.ª, 2.ª o 3.ª inversión, o un **bajo alternativo** (acorde con barra, como Do/Mi). Las inversiones permiten líneas de bajo que avanzan por grado conjunto.
 
 ## Posiciones del acorde {#posiciones-acorde}
 Bajo el mástil aparece un carrusel de diagramas con las formas tocables del acorde en tu afinación. Puedes filtrarlas: **Todas**, **Abiertas**, **Cejilla**, **Tríadas**, **Abierta (drop 2)**, **Abierta (drop 3)** y **Hendrix**. Tocar un diagrama lo hace sonar y lo muestra en el mástil. Con el [capotraste](#capotraste) puesto, los diagramas llevan la etiqueta **Capo N**.
+
+**Tamaño** agranda los diagramas (Normal, Grande o Muy grande), con sus números y rótulos, para verlos mejor.
+
+Qué indica cada diagrama (también en **¿Qué indican los números?**, bajo el carrusel):
+
+- **Dentro de los puntos**: el dedo sugerido (1 índice, 2 medio, 3 anular, 4 meñique). El rombo marca la fundamental y la barra gruesa, la cejilla.
+- **Fila de abajo**: el intervalo que suena en cada cuerda (R = fundamental, 3 = tercera, 5 = quinta…).
+- **Números con guiones** (x-3-2-0-1-0): el traste de cada cuerda, de la 6.ª a la 1.ª. x = no se toca, 0 = al aire. Con capotraste se cuentan desde él.
+- **Debajo**: qué nota va en el bajo (fundamental o inversión) y, si hay cejilla, en qué traste.
 
 En el bajo, en vez de diagramas, se muestran los arpegios del acorde en todo el mástil.
 
@@ -196,7 +211,7 @@ Hay 14 lecciones cortas, de 3 a 5 minutos:
 - **Base**: las notas del mástil, los intervalos que más se usan, tríadas mayores y menores, la pentatónica menor, los acordes de una tonalidad, ritmo (negras, corcheas y tresillos) y el círculo de quintas.
 - **Teoría musical**: la escala mayor, la menor natural y la relativa, armaduras, acordes con séptima, funciones y cadencias, inversiones y los modos.
 
-Cada lección avanza por tarjetas: una explicación corta (muchas con un ejemplo para escuchar o ver en el mástil), uno o dos ejercicios, la siguiente explicación, y así. Al final hay un tip y un botón para ir a la herramienta donde seguir practicando.
+Cada lección avanza por tarjetas: una explicación corta (muchas con un ejemplo para escuchar o ver en el mástil), uno o dos ejercicios, la siguiente explicación, y así. Al final hay un consejo y un botón para ir a la herramienta donde seguir practicando.
 
 Los ejercicios son de varios tipos: preguntas, de oído (con **Escuchar de nuevo**), buscar notas en el mástil, marcar las notas de un acorde y tocar al ritmo del metrónomo (OBI mide qué tan parejo tocas y si vas adelantado o atrasado). En algunos puedes tocar la nota en tu guitarra con el **micrófono**, de forma opcional; si no, la tocas en el mástil.
 
@@ -228,7 +243,7 @@ Al terminar ves el resumen por cuerda y por zona, y las posiciones para seguir p
 Un minijuego directo al grano, en horizontal y a pantalla completa. Aparece una nota y la tocas en el mástil.
 
 - **Qué practicar**: con qué cuerdas, qué trastes, solo naturales o con ♯ y ♭, y si la nota se pide en una cuerda o en cualquiera.
-- **Modos**: **Libre** (sin reloj; al fallar aparece un tip breve), **30 s**, **1 min**, **2 min** y **Hasta fallar** (una sola vida).
+- **Modos**: **Libre** (sin reloj; al fallar aparece una pista breve), **30 s**, **1 min**, **2 min** y **Hasta fallar** (una sola vida).
 - **Opciones**: sonar la nota al tocarla, efectos de juego (acierto, falla y final) y ocultar el nombre de las cuerdas al aire.
 
 Lo que fallas vuelve a aparecer a las pocas preguntas. Los récords de cada configuración se guardan en [Práctica y datos](#datos). [→ practice:read]
@@ -293,7 +308,7 @@ En **🎯 Práctica**:
 
 - **Entrenador de velocidad**: sube el tempo cada cierta cantidad de compases o minutos, hasta el tope que elijas.
 - **Silencios programados**: suena unos compases y calla otros para que mantengas el tempo tú solo.
-- **Drop-beat**: silencia pulsos al azar.
+- **Silencios al azar**: algunos pulsos no suenan, al azar.
 - **Polirritmia**: un segundo pulso de "a contra b" (por ejemplo, 3 contra 2).
 
 ## Sonido y volumen {#sonido-metronomo}
@@ -350,7 +365,7 @@ Al abrir el micrófono con un parlante o audífonos Bluetooth conectados, Androi
 Oculta lo que no usas para que OBI quede más directo:
 
 - **Pestañas**: siempre queda al menos una, y Ajustes está siempre disponible.
-- **Ampolletas** (tips).
+- **Ampolletas** (ideas para tocar).
 - **En pantalla**: números de los trastes, marcas del mástil, nombre de las cuerdas al aire, etiquetas de estilo y "Dónde se usa" en Escalas, el botón Detener sonido y el botón 🎙 Grabar práctica.
 
 ## Mano y mástil {#mano-mastil}

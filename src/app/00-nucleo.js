@@ -1,4 +1,4 @@
-/* OBI 0.3.2 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.3.2.1 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
@@ -7,7 +7,7 @@
   const TH = window.OBI_THEORY;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.3.2';
+  const VERSION = '0.3.2.1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +24,7 @@
     v: SCHEMA, onboarded: false, lang: 'es', notation: 'lat',
     enh: 'auto', minFmt: 'join', // notación global: enarmonía y formato de acordes menores
     theme: 'amp', wood: 'rosewood', textScale: 1, calm: false, frets: 15, inst: 'guitar', tuningId: 'std6', custom: null, favTunings: [],
-    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', tunerSens: false, capo: 0, capoView: 'shape', show: { numbers: true, inlays: true, names: true, styles: true, use: true, stopBtn: true }, hiddenTabs: [], realSound: true, realGuitar: 'nylon',
+    lefty: false, lowTop: false, a4: 440, wake: 'active', latency: 0, tunerMode: 'strings', tunerMute: false, refHold: false, tunerSmooth: 'stable', tunerSens: false, capo: 2, capoOn: false, capoView: 'shape', dgSize: 1, show: { numbers: true, inlays: true, names: true, styles: true, use: true, stopBtn: true }, hiddenTabs: [], realSound: true, realGuitar: 'nylon',
     scale: { root: 9, id: 'pmin', view: 'notes', sys: 'all', pos: 0, over: 'none', dir: 'updown', loop: false, join: false, route: 'updown' },
     chord: { root: 0, type: 'maj', bass: 'root', cat: 'all' },
     tips: true, favs: { sc: [], ch: [] }, // 2.4.2: tips con ampolleta y favoritos por sección
@@ -65,7 +65,10 @@
     }
     // v5 → v6 (0.2.4.7): sonido realista por defecto (el básico queda para equipos antiguos); Melocotón → Celeste pastel
     if (from < 6) { r.realSound = true; if (r.theme === 'melocoton') r.theme = 'celeste'; }
+    // 0.3.2.1: el capotraste se enciende y apaga con un interruptor y recuerda su traste
+    if (r.capoOn == null && r.capo != null) r.capoOn = (r.capo | 0) > 0;
     const out = deepMerge(DEF, r);
+    if (!(out.capo >= 1 && out.capo <= 12)) out.capo = 2;
     out.v = SCHEMA;
     return out;
   }
@@ -94,7 +97,7 @@
   // Con "Ver sonido real", tuning() sube las cuerdas al aire hasta la cejilla: los trastes se cuentan desde ella.
   // Con "Ver formas", tuning() no cambia y el sonido se transpone (lo que digitas suena con la cejilla).
   const baseTuning = () => (S.custom && S.custom.length ? S.custom : preset().notes);
-  const capoN = () => (isBass() ? 0 : Math.max(0, Math.min(12, S.capo | 0)));
+  const capoN = () => (isBass() || !S.capoOn ? 0 : Math.max(1, Math.min(12, S.capo | 0)));
   const tuning = () => { const b = baseTuning(); const c = capoN(); return c && S.capoView === 'real' ? b.map((m) => m + c) : b; };
   const nStrings = () => tuning().length;
   const isBass = () => S.inst === 'bass';
@@ -103,7 +106,7 @@
   // 0.2.4.14: "Qué mostrar" (números, marcas, nombres de las cuerdas) y la cejilla dibujada en el mástil (vista sonido real)
   const neckOpts = (o = {}) => {
     const sh = S.show || {}; const base = o.tuning ? 0 : (S.capoView === 'real' ? capoN() : 0);
-    const r = { tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, capo: base, capoMark: !o.tuning && S.capoView !== 'real' && capoN() ? capoN() : 0, ...o };
+    const r = { tuning: tuning(), wood: S.wood, names: true, flatNames: flatTuning(), lefty: S.lefty, lowTop: S.lowTop, capo: base, capoMark: !o.tuning && S.capoView !== 'real' && capoN() ? capoN() : 0, capoTag: !o.tuning && capoN() ? t('capo.diag', { n: capoN() }) : '', ...o };
     if (sh.names === false) r.names = false;
     if (sh.numbers === false) r.numbers = false;
     if (sh.inlays === false) r.inlays = false;
@@ -177,7 +180,7 @@
     circles: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="3" r="2" fill="currentColor"/>',
     tuner: '<path d="M4 16a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 16l4-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.8" fill="currentColor"/>',
     metro: '<path d="M8 21h8l-3-18h-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15l5-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    gear: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    gear: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
     expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     search: '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     edit: '<path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -268,6 +271,16 @@
   // catálogo agrupado: estándar y descensos · drop · abiertas · otras
   const TUNING_GROUPS = [['std'], ['drop'], ['open'], ['other']];
   const tuningGroup = (x) => (/^drop/.test(x.id) ? 'drop' : /^open/.test(x.id) ? 'open' : /dadgad|tenor|bead/.test(x.id) ? 'other' : 'std');
+  /* 0.3.2.1: control del capotraste. Interruptor para ponerlo o quitarlo (recuerda el traste), traste con − +
+     y, si está puesto, la vista (formas / sonido real). Va en Escalas y Acordes junto a la barra del instrumento, y en la hoja Instrumento. */
+  function capoCtl(where) {
+    const on = !!capoN(); const f = Math.max(1, Math.min(12, S.capo | 0));
+    return `<div class="capo-ctl ${where} ${on ? 'on' : ''}" role="group" aria-label="${esc(t('capo.title'))}">
+      <button class="capo-sw" role="switch" aria-checked="${on}" data-capo-sw><span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span class="cb-t">${esc(t('capo.title'))}</span></button>
+      <div class="cb-pos"><button class="icon-btn sm" data-capo-step="-1" aria-label="${esc(t('capo.less'))}" ${f <= 1 ? 'disabled' : ''}>−</button><output class="capo-val" aria-live="polite"><b>${f}</b><small>${esc(t('capo.fret'))}</small></output><button class="icon-btn sm" data-capo-step="1" aria-label="${esc(t('capo.more'))}" ${f >= 12 ? 'disabled' : ''}>+</button></div>
+      ${on && where === 'bar' ? `<button class="capo-view" data-capo-flip aria-label="${esc(t('capo.flipTo', { v: S.capoView === 'real' ? t('capo.viewShape') : t('capo.viewReal') }))}">${esc(S.capoView === 'real' ? t('capo.viewReal') : t('capo.viewShape'))} <span aria-hidden="true">⇄</span></button>` : ''}
+    </div>`;
+  }
   function instrumentBar(opts = {}) {
     const n = nStrings();
     const list = M.TUNINGS.filter((x) => x.strings === n && x.inst === S.inst);
@@ -276,7 +289,7 @@
     const notes = tuningText();
     const lbl = `${isBass() ? '🎵' : '🎸'} ${n} · ${tuningName()}`;
     const extra = `${capoN() ? ` · ${t('capo.short', { n: capoN() })}` : ''}${S.a4 !== 440 ? ` · A4 = ${S.a4} Hz` : ''}${S.lefty ? ` · ${t('leftyShort')}` : ''}`;
-    const capoChip = !opts.noCapo && capoN() ? `<button class="capo-chip" data-capo-flip aria-label="${esc(`${t('capo.short', { n: capoN() })}. ${t('capo.flipTo', { v: S.capoView === 'real' ? t('capo.viewShape') : t('capo.viewReal') })}`)}"><span class="capo-ic" aria-hidden="true"></span>${esc(t('capo.short', { n: capoN() }))} · ${esc(S.capoView === 'real' ? t('capo.viewReal') : t('capo.viewShape'))} <span aria-hidden="true">⇄</span></button>` : '';
+    const capoChip = !opts.noCapo && !isBass() ? capoCtl('bar') : '';
     return `${capoChip}<button class="inst-chip" data-open-sheet="inst" aria-haspopup="dialog" aria-label="${esc(`${t('instrument')}: ${lbl}. ${t('tuning')}: ${notes}${extra}`)}"><span class="ic-main">${esc(lbl)}</span><small>${esc(notes + extra)}</small><span class="caret" aria-hidden="true">▾</span></button>
       ${sheetSrc('inst', t('instrument'), `<div class="inst" role="group" aria-label="${t('instrument')}">
         ${seg([['guitar', `🎸 ${t('guitar')}`], ['bass', `🎵 ${t('bass')}`]], S.inst, t('instrument'))}
@@ -288,7 +301,7 @@
         <p class="inst-notes">${esc(notes)}${esc(extra)}</p>
         <button class="btn ghost small" data-edit-tuning>${icon('edit', 18)} ${t('editTuning')}</button>
         ${isBass() ? '' : `<h3 class="lbl">${t('capo.title')}</h3>
-        <div class="capo-row"><button class="icon-btn" data-capo="-1" aria-label="${t('capo.less')}">−</button><output class="capo-val" aria-live="polite"><b>${capoN() || '–'}</b><small>${capoN() ? t('capo.fret') : t('capo.none')}</small></output><button class="icon-btn" data-capo="1" aria-label="${t('capo.more')}">+</button>${capoN() ? `<button class="chip" data-capo="0">${t('capo.remove')}</button>` : ''}</div>
+        ${capoCtl('sheet')}
         ${capoN() ? `<div data-capo-view>${seg([['shape', t('capo.viewShape')], ['real', t('capo.viewReal')]], S.capoView, t('capo.title'))}</div><p class="muted small">${t(S.capoView === 'real' ? 'capo.helpReal' : 'capo.helpShape', { n: capoN() })}</p>` : `<p class="muted small">${t('capo.helpNone')}</p>`}`}
         <h3 class="lbl">${t('hand')}</h3>
         ${seg([['right', `✋ ${t('rightHanded')}`], ['left', `🤚 ${t('leftHanded')}`]], S.lefty ? 'left' : 'right', t('hand'))}
@@ -316,11 +329,10 @@
     $('[data-edit-tuning]', box).addEventListener('click', () => editTuning(rr));
     // capotraste: el chip junto a la barra cambia de vista con un toque (0.2.5)
     $$('[data-capo-flip]', root).forEach((b) => b.addEventListener('click', () => { S.capoView = S.capoView === 'real' ? 'shape' : 'real'; save(); apply(); live(S.capoView === 'real' ? t('capo.viewReal') : t('capo.viewShape')); rerender(); }));
-    // cejilla (0.2.4.14)
-    $$('[data-capo]', box).forEach((b) => b.addEventListener('click', () => {
-      const d = +b.dataset.capo; S.capo = d === 0 ? 0 : Math.max(0, Math.min(12, capoN() + d)); save(); apply();
-      live(S.capo ? t('capo.short', { n: S.capo }) : t('capo.none')); rr();
-    }));
+    // capotraste (0.3.2.1): interruptor y traste, en la barra y en la hoja
+    const capoDone = (el) => { save(); apply(); live(capoN() ? t('capo.short', { n: capoN() }) : t('capo.offAt', { n: S.capo })); if (el.closest('.inst')) rr(); else rerender(); };
+    $$('[data-capo-sw]', root).forEach((b) => b.addEventListener('click', () => { S.capoOn = !S.capoOn; capoDone(b); }));
+    $$('[data-capo-step]', root).forEach((b) => b.addEventListener('click', () => { S.capo = Math.max(1, Math.min(12, (S.capo | 0) + +b.dataset.capoStep)); capoDone(b); }));
     const cv = $('[data-capo-view]', box);
     if (cv) bindRadios(cv, '[data-v]', (b) => { S.capoView = b.dataset.v; save(); apply(); rr(); });
   }
@@ -551,7 +563,7 @@
       const L0 = favList(k);
       let body = '';
       if (k === 'sc') {
-        body = L0.length ? `<ul class="fav-list">${L0.map((f, i) => { const sc = M.SCALES[f.id]; if (!sc) return ''; const sp = M.spellBest(f.root, sc.iv); return `<li><button class="fav-item" data-open="${i}"><b>${esc(M.show(sp.root))} ${esc(M.scaleName(sc, S.lang))}</b><small>${esc(sp.notes.map((n) => M.show(n)).join(' · '))}${f.pos != null && f.pos >= 0 ? ` · ${esc(t('fav2.posN', { n: f.pos + 1 }))}` : ''}</small></button>${moveBtns(i, L0.length)}${starBtn(true, `data-del="${i}"`)}</li>`; }).join('')}</ul>`
+        body = L0.length ? `<ul class="fav-list">${L0.map((f, i) => { const sc = M.SCALES[f.id]; if (!sc) return ''; const sp = M.spellBest(f.root, sc.iv); return `<li><button class="fav-item" data-open="${i}"><b>${esc(M.scaleTitle(M.show(sp.root), sc, S.lang))}</b><small>${esc(sp.notes.map((n) => M.show(n)).join(' · '))}${f.pos != null && f.pos >= 0 ? ` · ${esc(t('fav2.posN', { n: f.pos + 1 }))}` : ''}</small></button>${moveBtns(i, L0.length)}${starBtn(true, `data-del="${i}"`)}</li>`; }).join('')}</ul>`
           : `<p class="muted">${t('favEmptySc')}</p><button class="btn primary" data-pick>${t('favPickSc')}</button>`;
       } else {
         const groups = [];

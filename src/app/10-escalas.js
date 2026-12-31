@@ -236,12 +236,12 @@
       } else if (pos) { const keys = new Set(pos.cells.map((c) => `${c.s}-${c.f}`)); marks.forEach((m) => { m.dim = !keys.has(`${m.s}-${m.f}`); }); }
       if (ta) marks.forEach((m) => { m.tgt = ta.tgt.includes(m.pc); m.avoid = ta.avoid.includes(m.pc); });
       current = { sc, marks, sp, pos, joinA, joinB };
-      const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
+      const name = `${M.scaleTitle(M.show(sp.root), sc, S.lang)}`;
       const use = TH.scaleUse(sc, S.lang);
       $('#sc-pk-name').textContent = name;
       $('#sc-pk-notes').textContent = sp.notes.map((n) => M.show(n)).join(' · ');
       $('#sc-info').innerHTML = `<h2 class="with-star"><span>${esc(name)}</span>${starBtn(favHasSc(sc0.root, sc0.id), 'id="sc-star"')}</h2><p class="muted">${esc(M.groupName(sc.group, S.lang))} · ${sc.iv.length} ${S.lang === 'en' ? 'notes' : 'notas'}</p>
-        ${capoLine(M.pc(sp.root), (pc) => `${M.show(M.spellBest(pc, sc.iv).root)} ${M.scaleName(sc, S.lang)}`)}
+        ${capoLine(M.pc(sp.root), (pc) => `${M.scaleTitle(M.show(M.spellBest(pc, sc.iv).root), sc, S.lang)}`)}
         ${sc.styles.length && S.show.styles !== false ? `<div class="sty-tags" aria-label="${t('ui2.styles')}">${sc.styles.map((k) => `<button class="sty-tag" data-sty-open="${k}" aria-label="${esc(`${t('ui2.searchStyle')}: ${M.styleName(k, S.lang)}`)}">${esc(M.styleName(k, S.lang))}</button>`).join('')}</div>` : ''}
         <ul class="notes-line" aria-label="${t('notes')}">${sc.iv.map((v, k) => `<li class="note-pill ${v === 0 ? 'is-root' : ''}"><b>${esc(M.show(sp.notes[k]))}</b><small>${M.INTERVALS[v]}</small></li>`).join('')}</ul>
         <p class="small">${t('formula')}: <b>${M.formula(sc.iv, S.lang)}</b></p>
@@ -260,7 +260,8 @@
         $('#sc-board').innerHTML = fb.svg;
         $('#sc-board').dataset.tapmode = '';
         bindBoardTaps($('#sc-board'));
-        if (pos) scrollToFret($('#sc-board'), pair ? Math.min(joinA.a, joinB.a) : pos.a);
+        if (pos) scrollToFret($('#sc-board'), pair ? Math.min(joinA.a, joinB.a) : pos.a)
+        else if (S.lefty) scrollToFret($('#sc-board'), 0); // zurdo: el mástil abre por la cejuela (a la derecha)
       }
       $('#sc-legend').innerHTML = pair ? `<span class="lg-ja">● ${esc(pName(pair[0]))}</span> · <span class="lg-jb">● ${esc(pName(pair[1]))}</span> · <span class="lg-jab">◎ ${t('join.bridge')}</span>` : ta ? `<span class="lg-tgt">◎ ${t('legendTarget', { chord: esc(`${M.show(sp.notes[over.d])}${over.sym}`) })}</span> · <span class="lg-avoid">⊘ ${t('legendAvoid')}</span>` : '';
       $('#sc-list').innerHTML = positionsList(pos ? marks.filter((m) => !m.dim) : marks);
@@ -311,12 +312,12 @@
         const chs = TH.detectChords(pcs).slice(0, 10);
         const chordTones = (c) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct ? new Set(ct[3].map((v) => M.mod12(c.root + v))).size : pcs.length; };
         html += `<div class="det-head"><h3>${t('detScales')}</h3>${seg([['common', t('ui.masComunes')], ['all', t('ui.todas')]], all ? 'all' : 'common', t('ui.filtroDeEscalas'))}</div>
-          <div class="res-chips">${scs.map((r, i) => { const sc = M.SCALES[r.id]; return `<button class="chip res" data-sc="${i}" aria-label="${esc(`${M.show(M.spellBest(r.root, sc.iv).root)} ${M.scaleName(sc, S.lang)}: ${sc.iv.length} ${t('ui.notas')}, ${pcs.length}/${pcs.length} ${t('ui.coinciden')}`)}">${r.common ? '<span class="star" aria-hidden="true">★</span> ' : ''}${esc(M.show(M.spellBest(r.root, sc.iv).root))} ${esc(M.scaleName(sc, S.lang))}<small>${sc.iv.length} ${t('ui.notas')} · ${pcs.length}/${pcs.length} ✓${r.exact ? ` · ${t('ui.exacta')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>
+          <div class="res-chips">${scs.map((r, i) => { const sc = M.SCALES[r.id]; return `<button class="chip res" data-sc="${i}" aria-label="${esc(`${M.scaleTitle(M.show(M.spellBest(r.root, sc.iv).root), sc, S.lang)}: ${sc.iv.length} ${t('ui.notas')}, ${pcs.length}/${pcs.length} ${t('ui.coinciden')}`)}">${r.common ? '<span class="star" aria-hidden="true">★</span> ' : ''}${esc(M.scaleTitle(M.show(M.spellBest(r.root, sc.iv).root), sc, S.lang))}<small>${sc.iv.length} ${t('ui.notas')} · ${pcs.length}/${pcs.length} ✓${r.exact ? ` · ${t('ui.exacta')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>
           <h3>${t('detChords')}</h3><div class="res-chips">${chs.map((c, i) => { const n = chordTones(c); const hit = pcs.filter((p) => { const ct = M.CHORD_TYPES.find((x) => x[0] === c.type); return ct && ct[3].some((v) => M.mod12(c.root + v) === p); }).length; return `<button class="chip res" data-ch="${i}">${esc(chordLabel(c.root, c.type))}<small>${n} ${t('ui.notas')} · ${hit}/${pcs.length} ✓${c.kind === 'exact' ? ` · ${t('ui.exacto')}` : ''}</small></button>`; }).join('') || `<span class="muted small">${t('noResults')}</span>`}</div>`;
         detBox.innerHTML = html;
         bindRadios($('.det-head', detBox), '[data-v]', (b) => { S.scale.detAll = b.dataset.v === 'all'; save(); drawDet(); $(`.det-head [data-v="${b.dataset.v}"]`, detBox).focus(); });
         // al tocar una tarjeta se sale del detector y se carga la escala / el acorde en el mástil
-        $$('[data-sc]', detBox).forEach((b) => b.onclick = () => { const r = scs[+b.dataset.sc]; det.on = false; det.picks = []; sc0.id = r.id; sc0.root = r.root; sc0.over = 'none'; sc0.pos = -1; sc0.sys = 'all'; save(); teardown(); VIEWS.scales(); live(`${M.show(M.nameOf(r.root))} ${M.scaleName(M.SCALES[r.id], S.lang)}`); });
+        $$('[data-sc]', detBox).forEach((b) => b.onclick = () => { const r = scs[+b.dataset.sc]; det.on = false; det.picks = []; sc0.id = r.id; sc0.root = r.root; sc0.over = 'none'; sc0.pos = -1; sc0.sys = 'all'; save(); teardown(); VIEWS.scales(); live(`${M.scaleTitle(M.show(M.nameOf(r.root)), M.SCALES[r.id], S.lang)}`); });
         $$('[data-ch]', detBox).forEach((b) => b.onclick = () => { const c = chs[+b.dataset.ch]; det.on = false; det.picks = []; S.chord.root = c.root; S.chord.type = c.type; S.chord.bass = 'root'; S.chord.cat = 'all'; save(); go('chords'); });
       } else {
         detBox.innerHTML = html;
@@ -345,7 +346,7 @@
         const rp = r.root == null ? sc0.root : r.root;
         const rn = M.spellBest(rp, sc.iv).root;
         const tag = r.kind === 'exact' ? t('resExact') : r.kind === 'contains' ? t('resContains') : esc(M.groupName(sc.group, S.lang));
-        return `<li role="option" id="opt-${i}" tabindex="-1" data-i="${i}" aria-selected="false"><b>${r.root == null && r.kind !== 'name' ? '' : esc(M.show(rn)) + ' '}${esc(M.scaleName(sc, S.lang))}</b><small>${tag} · ${M.formula(sc.iv, S.lang)}</small><small class="sty-line">${esc(sc.styles.map((k) => M.styleName(k, S.lang)).join(' · '))}</small></li>`;
+        return `<li role="option" id="opt-${i}" tabindex="-1" data-i="${i}" aria-selected="false"><b>${r.root == null && r.kind !== 'name' ? esc(M.scaleName(sc, S.lang)) : esc(M.scaleTitle(M.show(rn), sc, S.lang))}</b><small>${tag} · ${M.formula(sc.iv, S.lang)}</small><small class="sty-line">${esc(sc.styles.map((k) => M.styleName(k, S.lang)).join(' · '))}</small></li>`;
       }).join('') : `<li class="empty">${t('noResults')}</li>`;
     };
     const pickResult = (i) => {
@@ -353,7 +354,7 @@
       sc0.id = r.id; if (r.root != null) sc0.root = r.root; sc0.over = 'none';
       q.value = ''; res.hidden = true;
       closeSheet(); stopPlay(); teardown(); VIEWS.scales();
-      live(`${M.show(M.spellBest(sc0.root, M.SCALES[sc0.id].iv).root)} ${M.scaleName(M.SCALES[sc0.id], S.lang)}`);
+      live(`${M.scaleTitle(M.show(M.spellBest(sc0.root, M.SCALES[sc0.id].iv).root), M.SCALES[sc0.id], S.lang)}`);
     };
     const styleSearch = (k) => {
       if (!$('#sc-q').closest('.sheet')) openSheet('pick');
@@ -455,7 +456,7 @@
       if (A.droneOn) A.droneStop(); else A.droneStart(rootMidi());
       syncPlayBtns();
     });
-    $('#sc-land').onclick = () => landscape(() => current, `${M.show(current.sp.root)} ${M.scaleName(current.sc, S.lang)}`);
+    $('#sc-land').onclick = () => landscape(() => current, `${M.scaleTitle(M.show(current.sp.root), current.sc, S.lang)}`);
     cleanup.push(stopPlay);
     draw();
   };
@@ -497,7 +498,7 @@
   // nombre del intervalo según cómo está escrita la nota (♯4 = 4.ª aumentada, ♭5 = 5.ª disminuida)
   const scIvName = (semi, n1, n2) => { const iv = M.intervalBetween(n1, n2, semi, 'up'); return iv && iv.q ? M.ivText(iv.num, iv.q, S.lang) : M.INTERVALS[semi]; };
   function scaleIntervals(sc, sp) {
-    const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
+    const name = `${M.scaleTitle(M.show(sp.root), sc, S.lang)}`;
     const steps = M.formula(sc.iv, S.lang).split(' – ');
     const rows = sc.iv.map((v, k) => `<tr><th scope="row"><b>${esc(M.show(sp.notes[k]))}</b></th><td><b>${M.INTERVALS[v]}</b></td><td>${esc(v === 0 ? t('ui2.ivRoot') : scIvName(v, sp.notes[0], sp.notes[k]))}</td><td class="num">${v}</td><td class="num">${esc(steps[k])}</td></tr>`).join('');
     const m = modal(`<h2 class="sheet-title">${t('ui2.scaleIvTitle')}</h2><p class="muted small">${esc(name)}</p>
@@ -510,7 +511,7 @@
   }
 
   function harmonicField(rootPc, sc, sp) {
-    const name = `${M.show(sp.root)} ${M.scaleName(sc, S.lang)}`;
+    const name = `${M.scaleTitle(M.show(sp.root), sc, S.lang)}`;
     const chords = sc.id === 'bluesMin9' ? [] : TH.diatonicChords(sc.iv); // la blues con 9.ª no es diatónica (♭5 y 5)
     const m = modal(`<h2 class="sheet-title">${t('ui.campoArmonico')}</h2><p class="muted small">${esc(name)} · ${esc(tuningName())}</p><div class="hf-seg"></div><div class="hf-list" role="list"></div>`, { label: t('ui.campoArmonico'), cls: 'sheet' });
     const list = m.el.querySelector('.hf-list');

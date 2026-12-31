@@ -26,17 +26,17 @@
   const M_SEC_IC = { escalas: 'scales', acordes: 'chords', circulos: 'circles', practica: 'practice', afinador: 'tuner', metronomo: 'metro', ajustes: 'gear' };
   const M_SEC_EMO = { inicio: '🧭', grabar: '🎙' };
   const M_TOP_IC = {
-    'que-es': '🎸', navegacion: '🧭', instrumento: '🎸', capotraste: '🗜', ampolletas: '💡', 'detener-sonido': '■', favoritos: '★', compartir: '⤴',
-    'elegir-escala': 'search', estilos: '🏷', 'ver-escala': '👁', posiciones: '◎', 'unir-posiciones': '⇄', 'sobre-acorde': '🎯', 'tocar-escala': '▶', 'intervalos-escala': '📏', 'campo-armonico': '🎼', 'detector-escalas': 'search', 'vista-horizontal': 'expand',
-    'consulta-acordes': 'chords', inversiones: '↕', 'posiciones-acorde': '▦', 'escalas-compatibles': '🔗', 'detector-acordes': 'search',
+    'que-es': '🎸', navegacion: '🧭', instrumento: '🎸', capotraste: 'capo', ampolletas: '💡', 'detener-sonido': '■', favoritos: '★', compartir: '📤',
+    'elegir-escala': 'search', estilos: '🏷', 'ver-escala': '👁', posiciones: '◎', 'unir-posiciones': '⇄', 'sobre-acorde': '◎', 'tocar-escala': '▶', 'intervalos-escala': '📐', 'campo-armonico': '🎼', 'detector-escalas': 'search', 'vista-horizontal': 'expand',
+    'consulta-acordes': 'chords', inversiones: '↕', 'posiciones-acorde': '▦', 'escalas-compatibles': '🎼', 'detector-acordes': 'search',
     quintas: 'circles', terceras: '◐', 'acordes-parecidos': '≈', progresiones: '▤', plantillas: '📋', 'tocar-progresion': '▶',
-    aprendizaje: '📘', 'practica-general': '🎯', intervalos: '📏', oido: '👂', 'nombra-nota': '🔤', 'toca-nota': '🎮', reto: '⚡',
-    afinar: 'tuner', 'modos-afinador': '⚙', referencia: '🔊', frecuencia: '🎚', 'modo-sensible': '🎤', microfono: '🎤',
-    tempo: 'metro', compas: '𝄞', acentos: '●', ritmos: '🥁', 'cuenta-inicial': '🥢', 'practica-metronomo': '🎯', 'sonido-metronomo': '🔊', sesiones: '💾', bluetooth: '📶', widget: '📱',
+    aprendizaje: '📘', 'practica-general': '🎯', intervalos: '📐', oido: '👂', 'nombra-nota': '🔤', 'toca-nota': '🎯', reto: '⚡',
+    afinar: 'tuner', 'modos-afinador': 'sliders', referencia: '🔊', frecuencia: '🎚', 'modo-sensible': '🎤', microfono: '🎤',
+    tempo: '👆', compas: '𝄞', acentos: '●', ritmos: '🥁', 'cuenta-inicial': '🥢', 'practica-metronomo': '🎯', 'sonido-metronomo': '🔊', sesiones: '💾', bluetooth: '📶', widget: '📱',
     'grabar-como': '🎙', tomas: '📼', 'grabar-bluetooth': '📶',
-    notacion: '🔤', apariencia: '🎨', 'que-mostrar': '👁', 'mano-mastil': '✋', sonido: '🔊', pantalla: '🔆', accesibilidad: 'a11y', datos: '📊', respaldo: '💾', 'borrar-ajustes': '↺', acerca: 'ℹ',
+    notacion: '🌐', apariencia: '🎨', 'que-mostrar': '👁', 'mano-mastil': '✋', sonido: '🔊', pantalla: '🔆', accesibilidad: 'a11y', datos: '📊', respaldo: '💾', 'borrar-ajustes': '↺', acerca: 'ℹ️',
   };
-  const mIc = (v) => (!v ? '' : ICON[v] ? `<span class="m-ic" aria-hidden="true">${icon(v, 20)}</span>` : `<span class="m-ic" aria-hidden="true">${v}</span>`);
+  const mIc = (v) => (!v ? '' : v === 'capo' ? '<span class="m-ic" aria-hidden="true"><span class="capo-ic"></span></span>' : ICON[v] ? `<span class="m-ic" aria-hidden="true">${icon(v, 20)}</span>` : `<span class="m-ic" aria-hidden="true">${v}</span>`);
   const secIc = (id) => mIc(M_SEC_IC[id] || M_SEC_EMO[id]);
   const topIc = (id) => mIc(M_TOP_IC[id]);
   const mNorm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

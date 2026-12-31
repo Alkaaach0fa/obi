@@ -56,7 +56,7 @@ window.OBI_I18N = (() => {
       reduceMotion: 'Reducir animaciones', frets: 'Trastes visibles', accessibility: 'Accesibilidad', appearance: 'Apariencia', about: 'Acerca de',
       a11yTxt: 'OBI sigue las pautas WCAG 2.2: contraste AA (AAA en los temas de alto contraste), formas además de colores, navegación con teclado y lectores de pantalla.',
       resetAll: 'Borrar ajustes', resetConfirm: '¿Borrar todos los ajustes?', yes: 'Sí, borrar', cancel: 'Cancelar', version: 'OBI {v}',
-      themes: { amp: 'Ampli (naranjo)', vapor: 'Neon Vaporwave', metal: 'Metal', paper: 'Papel (claro)', salvia: 'Salvia (menta suave)', lavanda: 'Lavanda (niebla fría)', rosa: 'Rosa pastel', celeste: 'Celeste pastel', lakers: 'Amatista y oro', celtics: 'Verde bosque', bulls: 'Carbón y rojo', warriors: 'Índigo y latón', y2k: 'Y2K (años 2000)', steampunk: 'Steampunk', retro: 'Retro 70s', bit8: '8-bit', hcDark: 'Alto contraste oscuro', hcLight: 'Alto contraste claro' },
+      themes: { amp: 'Ampli (naranjo)', vapor: 'Neón vaporwave', metal: 'Metal', paper: 'Papel (claro)', salvia: 'Salvia (menta suave)', lavanda: 'Lavanda (niebla fría)', rosa: 'Rosa pastel', celeste: 'Celeste pastel', lakers: 'Amatista y oro', celtics: 'Verde bosque', bulls: 'Carbón y rojo', warriors: 'Índigo y latón', y2k: 'Y2K (años 2000)', steampunk: 'Steampunk', retro: 'Retro años 70', bit8: '8-bit', hcDark: 'Alto contraste oscuro', hcLight: 'Alto contraste claro' },
       woods: { maple: 'Arce', roasted: 'Arce tostado', mahogany: 'Caoba', rosewood: 'Palo rosa (Brasil)', indian: 'Palosanto de la India', ebony: 'Ébano', pauferro: 'Pau ferro', wenge: 'Wengué' },
       tempo: { largo: 'Largo', adagio: 'Adagio', andante: 'Andante', moderato: 'Moderato', allegro: 'Allegro', presto: 'Presto' },
       updated: 'OBI se actualizó',
@@ -83,7 +83,7 @@ window.OBI_I18N = (() => {
       subgBasic: 'Básicas', subgComp: 'Compuestas / Swing', subgIrr: 'Irregulares (5, 7)', subgPat: 'Patrones',
       sub: { q: 'Negras', e: 'Corcheas', s: 'Semicorcheas', t32: 'Fusas (32)', tri: 'Tresillos', swing: 'Swing', shuffle: 'Shuffle', triOpen: 'Tresillo abierto (3 en 2)', sext: 'Seisillos', quint: 'Quintillos', sept: 'Septillos', gallop: 'Galope', revGallop: 'Galope invertido', dotted: 'Corchea con puntillo + semi' },
       trMode: 'Subir cada', trBars: 'Compases', trMin: 'Minutos', minutes: '{n} min',
-      muting: 'Silencios programados', mutingHelp: 'Suena unos compases y calla otros para que mantengas el tempo tú solo.', playBars: 'Suena', muteBars: 'Calla', dropBeat: 'Drop-beat (pulsos al azar en silencio)',
+      muting: 'Silencios programados', mutingHelp: 'Suena unos compases y calla otros para que mantengas el tempo tú solo.', playBars: 'Suena', muteBars: 'Calla', dropBeat: 'Silencios al azar (pulsos que no suenan)',
       presets: 'Sesiones guardadas', savePreset: 'Guardar la actual', deletePreset: 'Borrar sesión', noPresets: 'Aún no guardas sesiones.', presetSaved: 'Sesión guardada',
       beatN: 'Pulso {n}', hitN: 'golpe {n}', stRest: 'silencio', stAccent: 'acento', stNormal: 'normal', unitEighth: '♪ = BPM',
       latencyWarn: 'Tu salida de audio tiene unos {ms} ms de retardo (¿audífonos Bluetooth?). La luz se compensa sola; para tocar al ritmo usa audífonos con cable o el parlante.',
@@ -91,7 +91,7 @@ window.OBI_I18N = (() => {
       fatigueWarn: 'A más de 160 BPM baja el volumen de la subdivisión para no cansar el oído.',
       handNeck: 'Mano y mástil', hand: 'Mano dominante', rightHanded: 'Diestro', leftHanded: 'Zurdo', leftyHelp: 'Zurdo invierte el mástil (cejuela a la derecha), los diagramas de acordes y el orden de las cuerdas en el afinador.',
       lowTop: 'Cuerda grave arriba (como se ve la guitarra al mirarla)', soundSync: 'Sonido y sincronía',
-      wakeLock: 'Mantener pantalla encendida', wakeOff: 'Nunca', wakeActive: 'Mientras suena el metrónomo, una escala o el afinador', wakeAlways: 'Siempre que OBI esté abierto',
+      wakeLock: 'Mantener pantalla encendida', wakeOff: 'Nunca', wakeActive: 'Mientras suena algo (metrónomo, escala, progresión o grabación) o usas el afinador', wakeAlways: 'Siempre que OBI esté abierto',
       latencyComp: 'Compensación visual de latencia', latencyHelp: 'Si la luz del metrónomo se adelanta al sonido (p. ej. con Bluetooth), súbela hasta que coincidan.',
     },
     en: {
@@ -115,7 +115,7 @@ window.OBI_I18N = (() => {
       tapHint: 'Tap anywhere on the neck to hear the note.', positionsList: 'Show positions as a list', fretAbbr: 'fret',
       fbAria: '{n}-string neck showing {what}. Diamond = root, circle = note; double ring = target note, dashed outline = avoid note.',
       chordsTitle: 'Chords', chordsSub: 'Every chord tone on the neck, for your tuning', chordType: 'Type', playChord: 'Play chord',
-      chordLegend: 'Diamond = root · circle = 3rd, 5th and 7th · square = tensions (9, 11, 13)',
+      chordLegend: 'Diamond = root · circle = 3rd, 5th and 7th · square = tensions (9, 11, 13) or alternate bass',
       circlesTitle: 'Circles', fifths: 'Fifths', thirds: 'Thirds', fifthsSub: 'Tap a key to see its scale and chords.',
       thirdsSub: 'All 24 major and minor triads, linked by thirds: each neighbor shares two\u00a0notes.',
       relMinor: 'Relative minor', keySig: 'Key signature', sharps: '{n} ♯', flats: '{n} ♭', noAcc: 'no accidentals',
@@ -175,7 +175,7 @@ window.OBI_I18N = (() => {
       fatigueWarn: 'Above 160 BPM, lower the subdivision volume to avoid ear fatigue.',
       handNeck: 'Hand and neck', hand: 'Dominant hand', rightHanded: 'Right-handed', leftHanded: 'Left-handed', leftyHelp: 'Left-handed mirrors the neck (nut on the right), chord diagrams and the tuner string order.',
       lowTop: 'Low string on top (as you see the guitar when looking at it)', soundSync: 'Sound and sync',
-      wakeLock: 'Keep screen on', wakeOff: 'Never', wakeActive: 'While the metronome, a scale or the tuner is running', wakeAlways: 'Whenever OBI is open',
+      wakeLock: 'Keep screen on', wakeOff: 'Never', wakeActive: 'While something is playing (metronome, scale, progression or recording) or the tuner is on', wakeAlways: 'Whenever OBI is open',
       latencyComp: 'Visual latency compensation', latencyHelp: 'If the metronome light runs ahead of the sound (e.g. with Bluetooth), raise it until they match.',
     },
   };
@@ -191,8 +191,8 @@ window.OBI_I18N = (() => {
     blitzPerfect: '¡Ronda perfecta!', blitzGood: '¡Buena ronda!', blitzRetry: 'Las preguntas que fallaste aparecerán con más frecuencia.',
     blitzExcellent: '¡Excelente!', blitzBuena: '¡Buena!', blitzAlmost: 'Casi: era {x}', blitzReinforce: 'Para reforzar',
     blitzKinds: { int: 'Intervalos', ch: 'Acordes', ear: 'Oído' }, excellent: 'Excelente', good: 'Buena',
-    tipsBtn: 'Tips', tipsBasic: 'Básico', tipsAdv: 'Avanzado',
-    tipsSetting: 'Mostrar tips (💡)', tipsSettingSub: 'Una ampolleta en cada sección con ideas para tocar',
+    tipsBtn: 'Ideas para tocar', tipsBasic: 'Básico', tipsAdv: 'Avanzado',
+    tipsSetting: 'Mostrar ampolletas (💡)', tipsSettingSub: 'Una ampolleta en cada sección con ideas para tocar',
     fav: 'Favoritos', favAdd: 'Guardar en favoritos', favRemove: 'Quitar de favoritos', favSaved: 'Guardado en favoritos', favRemoved: 'Quitado de favoritos',
     favScales: 'Escalas guardadas', favChords: 'Acordes guardados',
     favEmptySc: 'Aún no has guardado escalas. Toca ☆ junto al nombre de una escala para tenerla a mano.',
@@ -206,12 +206,12 @@ window.OBI_I18N = (() => {
     blitz: 'Challenge', blitzShort: 'Challenge', blitzCount: 'Number of questions',
     blitzIntro: 'Quick {n}-question round: listen and pick one of 4 options. Whatever you miss goes into your weak-spot log.',
     blitzStart: 'Start', blitzAgain: 'Another round', blitzDone: 'Done', blitzRepeat: 'Play it again', blitzKeepOne: 'Keep at least one type',
-    blitzWhat: 'What to practise', blitzQ: 'Question {i} of {n}', blitzOf: '{ok} of {n}',
+    blitzWhat: 'What to practice', blitzQ: 'Question {i} of {n}', blitzOf: '{ok} of {n}',
     blitzQInt: 'Which interval is it?', blitzQCh: 'Which chord is it?', blitzQEar: 'First you hear {ref}. Which note comes next?',
     blitzPerfect: 'Perfect round!', blitzGood: 'Good round!', blitzRetry: 'The questions you missed will come up more often.',
     blitzExcellent: 'Excellent!', blitzBuena: 'Good!', blitzAlmost: 'Close: it was {x}', blitzReinforce: 'To work on',
     blitzKinds: { int: 'Intervals', ch: 'Chords', ear: 'Ear' }, excellent: 'Excellent', good: 'Good',
-    tipsBtn: 'Tips', tipsBasic: 'Basics', tipsAdv: 'Advanced',
+    tipsBtn: 'Ideas para tocar', tipsBasic: 'Basics', tipsAdv: 'Advanced',
     tipsSetting: 'Show tips (💡)', tipsSettingSub: 'A lightbulb on each section with things to try',
     fav: 'Favorites', favAdd: 'Save to favorites', favRemove: 'Remove from favorites', favSaved: 'Saved to favorites', favRemoved: 'Removed from favorites',
     favScales: 'Saved scales', favChords: 'Saved chords',
@@ -440,7 +440,7 @@ window.OBI_I18N = (() => {
     "posicionesParaSeguirPracticando": "Posiciones para seguir practicando",
     "porCuerda": "Por cuerda",
     "porZona": "Por zona",
-    "mientrasUsasElMetronomoEl": "Mientras usas el metrónomo, el afinador o reproduces",
+    "mientrasUsasElMetronomoEl": "Mientras suena algo (metrónomo, escala, progresión o grabación) o usas el afinador",
     "tambienEnElRestoDe": "También en el resto de la app",
     "usaMasBateria": "Usa más batería",
     "practicaYDatos": "Práctica y datos",
@@ -467,7 +467,7 @@ window.OBI_I18N = (() => {
     "siBorrarEstadisticas": "Sí, borrar estadísticas",
     "estadisticasYMapaDeDebilidades": "Estadísticas y mapa de debilidades borrados",
     "borrarTodosLosAjustes": "¿Borrar todos los ajustes?",
-    "vuelvenALosValoresDe": "Vuelven a los valores de fábrica el tema, la afinación, el idioma, la mano, los presets del metrónomo y las estadísticas de práctica. La app se reinicia.",
+    "vuelvenALosValoresDe": "Vuelven a los valores de fábrica el tema, la afinación, el idioma, la mano, las sesiones guardadas del metrónomo y las estadísticas de práctica. La app se reinicia.",
     "siBorrarTodo": "Sí, borrar todo",
     "paso": "Paso"
   };
@@ -687,7 +687,7 @@ window.OBI_I18N = (() => {
     "posicionesParaSeguirPracticando": "Positions to keep practicing",
     "porCuerda": "By string",
     "porZona": "By zone",
-    "mientrasUsasElMetronomoEl": "While the metronome, tuner or playback is on",
+    "mientrasUsasElMetronomoEl": "While something is playing (metronome, scale, progression or recording) or the tuner is on",
     "tambienEnElRestoDe": "Everywhere in the app",
     "usaMasBateria": "Uses more battery",
     "practicaYDatos": "Practice & data",
@@ -714,7 +714,7 @@ window.OBI_I18N = (() => {
     "siBorrarEstadisticas": "Yes, clear stats",
     "estadisticasYMapaDeDebilidades": "Stats and weak-spot map cleared",
     "borrarTodosLosAjustes": "Reset all settings?",
-    "vuelvenALosValoresDe": "Theme, tuning, language, hand, metronome presets and practice stats go back to defaults. The app restarts.",
+    "vuelvenALosValoresDe": "Theme, tuning, language, hand, metronome session presets and practice stats go back to defaults. The app restarts.",
     "siBorrarTodo": "Yes, reset everything",
     "paso": "Step"
   };
@@ -895,7 +895,7 @@ window.OBI_I18N = (() => {
       ],
       "a": [
         "I, IV and V sit in three adjacent slots. Try {n:G} – {n:D} – {n:A}: it underpins much of classic rock.",
-        "For a darker colour, borrow a chord from the parallel minor key, such as {m:F} in {n:C} major.",
+        "For a darker color, borrow a chord from the parallel minor key, such as {m:F} in {n:C} major.",
         "Moving two slots creates a clear key change that still sounds natural."
       ]
     },
@@ -917,7 +917,7 @@ window.OBI_I18N = (() => {
       "b": [
         "The diamond marks the root. Starting and ending on it makes the scale sound resolved.",
         "Master one position before covering the whole neck.",
-        "If the root is an open string, let it ring while you play (or turn on the drone): it brings out the colour of each note."
+        "If the root is an open string, let it ring while you play (or turn on the drone): it brings out the color of each note."
       ],
       "a": [
         "Dorian and Aeolian differ by a single note, the 6th. Play one after the other to hear the change.",
@@ -940,7 +940,7 @@ window.OBI_I18N = (() => {
     "tetrads": {
       "t": "Seventh chords",
       "b": [
-        "These are four-note chords: the seventh adds tension or a jazzier colour.",
+        "These are four-note chords: the seventh adds tension or a jazzier color.",
         "A 7 chord wants to resolve; maj7 sounds bright and calm; m7, more relaxed."
       ],
       "a": [
@@ -980,7 +980,7 @@ window.OBI_I18N = (() => {
         "Keep the pulse with your foot."
       ],
       "a": [
-        "Practise with subdivisions: if eighth notes are uneven, work on triplets first.",
+        "Practice with subdivisions: if eighth notes are uneven, work on triplets first.",
         "Mute the click for a few bars and check that you are still in time when it returns."
       ]
     },
@@ -1035,7 +1035,7 @@ window.OBI_I18N = (() => {
     onlyLow: 'Solo la más grave', low2: 'Las dos más graves', allStr: 'Todas',
     ask: 'Pregunta', askStr: 'En una cuerda', askAny: 'En cualquiera', askStrShort: 'en una cuerda', askAnyShort: 'en cualquiera',
     mode: 'Modo', mFree: 'Libre', mSudden: 'Hasta fallar',
-    mHint: { free: 'Sin reloj. Al fallar aparece un tip breve.', 30: 'Cuántas notas aciertas en 30 segundos.', 60: 'Cuántas notas aciertas en 1 minuto.', 120: 'Cuántas notas aciertas en 2 minutos.', sudden: 'Una sola vida: ¿cuántas seguidas sin fallar?' },
+    mHint: { free: 'Sin reloj. Al fallar aparece una pista breve.', 30: 'Cuántas notas aciertas en 30 segundos.', 60: 'Cuántas notas aciertas en 1 minuto.', 120: 'Cuántas notas aciertas en 2 minutos.', sudden: 'Una sola vida: ¿cuántas seguidas sin fallar?' },
     sound: 'Sonar la nota al tocar', sfx: 'Efectos de juego (acierto, falla y final)', hideOpen: 'Ocultar el nombre de las cuerdas al aire', play: 'Jugar', empty: 'No hay notas con esta configuración: amplía el rango de trastes o incluye ♯ y ♭.',
     strOrd: '{n}.ª cuerda', anyWhere: 'en cualquier cuerda marcada',
     recIs: 'Récord con esta configuración: {n}', recNone: 'Aún no hay récord con esta configuración.', newRec: '¡Nuevo récord!', newRecPrev: '¡Nuevo récord! (antes: {p})',
@@ -1073,12 +1073,12 @@ window.OBI_I18N = (() => {
   // 0.2.4.14: capotraste (en ES no se llama "cejilla" para no confundirlo con los acordes con cejilla) y "Qué mostrar"
   S.es.capo = { title: 'Capotraste', short: 'Capotraste en el {n}', fret: 'traste', none: 'Sin capotraste', remove: 'Quitar', less: 'Bajar el capotraste un traste', more: 'Subir el capotraste un traste',
     viewShape: 'Ver formas', viewReal: 'Ver sonido real', soundsAs: 'suena como', shapeIs: 'se digita como',
-    helpNone: 'El capotraste (cejilla móvil) sube todas las cuerdas a la vez. Elige el traste para ver acordes y escalas con él. El afinador no cambia: se afina sin capotraste.',
+    helpNone: 'El capotraste sube todas las cuerdas a la vez. Enciéndelo y elige el traste para ver acordes y escalas con él. El afinador no cambia: se afina sin capotraste.',
     helpShape: 'Ves las formas que digitas, como si el capotraste fuera la cejuela; todo suena {n} semitonos más agudo. El afinador y Aprendizaje no cambian.',
     helpReal: 'Ves lo que suena: los nombres son reales y los trastes se cuentan desde el capotraste, dibujado en el mástil. El afinador y Aprendizaje no cambian.' };
   S.en.capo = { title: 'Capo', short: 'Capo on {n}', fret: 'fret', none: 'No capo', remove: 'Remove', less: 'Move the capo down one fret', more: 'Move the capo up one fret',
     viewShape: 'Show shapes', viewReal: 'Show real sound', soundsAs: 'sounds as', shapeIs: 'played as',
-    helpNone: 'Put the capo on a fret to see chords and scales with it. The tuner does not change: tune without the capo.',
+    helpNone: 'The capo raises every string at once. Turn it on and choose the fret to see chords and scales with it. The tuner does not change: tune without the capo.',
     helpShape: 'You see the shapes you play, as if the capo were the nut; everything sounds {n} semitones higher. The tuner and Learning do not change.',
     helpReal: 'You see what sounds: real note names, frets counted from the capo, which is drawn on the neck. The tuner and Learning do not change.' };
   S.es.showset = { title: 'Qué mostrar', sub: 'Pestañas y elementos en pantalla', hiddenN: '{n} pestaña(s) oculta(s)', intro: 'Oculta lo que no usas para que OBI quede más directo. Todo se puede volver a activar.',
@@ -1088,9 +1088,9 @@ window.OBI_I18N = (() => {
     tabs: 'Tabs', tabsHint: 'At least one tab always stays. Settings is always available from the gear.', keepOne: 'At least one tab must stay.',
     screen: 'On screen', numbers: 'Fret numbers', inlays: 'Neck markers (dots)', names: 'Open-string names', styles: 'Style tags in Scales', use: '“Where it is used” in Scales', stopBtn: 'Floating “Stop sound” button', rec: '🎙 Record practice button (Scales, Chords and Circles)' };
   // 0.2.5: progresiones, círculo que gira e indicador del capotraste
-  Object.assign(S.es.capo, { diag: 'Capo {n}', flipTo: 'Cambiar a {v}' });
-  Object.assign(S.en.capo, { diag: 'Capo {n}', flipTo: 'Switch to {v}' });
-  S.es.prog = {
+  Object.assign(S.es.capo, { diag: 'Capo {n}', flipTo: 'Cambiar a {v}', offAt: 'Capotraste quitado; queda marcado el traste {n}' });
+  Object.assign(S.en.capo, { diag: 'Capo {n}', flipTo: 'Switch to {v}', offAt: 'Capo off; fret {n} stays selected' });
+  S.es.prog = { mode: 'Modo',
     title: 'Progresiones', key: 'Tonalidad', chords: 'Acordes de la tonalidad', palHint: 'Toca un acorde para oírlo y agregarlo al final. Los colores indican su función en la tonalidad.',
     fnRest: 'reposo', fnAway: 'alejamiento', fnTense: 'tensión', templates: 'Plantillas', yours: 'Tu progresión · {n} compases', bar: 'Compás', beat: 'tiempo', hold: 'sigue el acorde anterior',
     lessBar: 'Quitar un compás', moreBar: 'Agregar un compás', names: 'Nombres', degrees: 'Grados', show: 'Mostrar', newLen: 'Cada acorde nuevo dura', len1: '1 tiempo', len2: '2 tiempos', lenBar: 'Un compás',
@@ -1100,7 +1100,7 @@ window.OBI_I18N = (() => {
     rotLeft: 'Girar a la izquierda', rotRight: 'Girar a la derecha', wheelHint: 'Gira el círculo (arrastra o usa ↺ ↻): la ventana muestra los acordes de la tonalidad que queda arriba.',
     tpl: { pop: 'Pop · I–V–vi–IV', ballad: 'Balada · I–vi–IV–V', canon: 'Canon', rock: 'Rock · I–♭VII–IV', blues: 'Blues de 12', jazz: 'Jazz · ii–V–I', bolero: 'Bolero', cumbia: 'Cumbia · i–iv–V', andaluza: 'Cadencia andaluza', metal: 'Metal · i–♭VI–♭VII' },
   };
-  S.en.prog = {
+  S.en.prog = { mode: 'Mode',
     title: 'Progressions', key: 'Key', chords: 'Chords in the key', palHint: 'Tap a chord to hear it and add it at the end. Colors show its function in the key.',
     fnRest: 'rest', fnAway: 'movement', fnTense: 'tension', templates: 'Templates', yours: 'Your progression · {n} bars', bar: 'Bar', beat: 'beat', hold: 'previous chord keeps ringing',
     lessBar: 'Remove a bar', moreBar: 'Add a bar', names: 'Names', degrees: 'Degrees', show: 'Show', newLen: 'Each new chord lasts', len1: '1 beat', len2: '2 beats', lenBar: 'One bar',
@@ -1133,12 +1133,12 @@ window.OBI_I18N = (() => {
     hint: 'Headphones give a cleaner take. Takes are stored only on this phone; each can last up to 10 minutes.', take: 'Take {n}', empty: 'No takes yet.',
     play: 'Listen', share: 'Share', del: 'Delete', confirmDel: 'Delete?', saved: 'Take saved', noMic: 'Could not use the microphone.', unsupported: 'This device can’t record.' };
   // 0.3: Aprendizaje
-  S.es.learn = { title: 'Aprendizaje', lessons: 'Lecciones', btnSub: 'Lecciones cortas de música · {a}/{b} hechas', sub: '{n} lecciones de 3 a 5 minutos: explicación breve, ejercicios y un tip. Cada repetición trae ejercicios nuevos.', progress: '{a} de {b} lecciones hechas', esOnly: 'Lessons are in Spanish for now.',
+  S.es.learn = { title: 'Aprendizaje', lessons: 'Lecciones', btnSub: 'Lecciones cortas de música · {a}/{b} hechas', sub: '{n} lecciones de 3 a 5 minutos: explicación breve, ejercicios y un consejo final. Cada repetición trae ejercicios nuevos.', progress: '{a} de {b} lecciones hechas', esOnly: 'Lessons are in Spanish for now.',
     base: 'Base', music: 'Teoría musical', review: 'A repasar', start: 'Empezar', cont: 'Continuar', next: 'Siguiente', finish: 'Ver resultado', again: 'Repetir', nextLesson: 'Siguiente lección', backList: 'Volver a las lecciones', exOf: 'Ejercicio {a} de {b}',
     listen: 'Escuchar de nuevo', tryAgain: 'Casi. Prueba otra vez.', left: 'Faltan {n}', check: 'Comprobar', markWrong: 'Aún no: faltan {miss} y sobran {extra}. Prueba otra vez.',
     micStart: 'Tocar en la guitarra', micStop: 'Dejar de escuchar', micOr: 'o toca la nota en el mástil', micListening: 'Escuchando… toca la nota y déjala sonar', micHeard: 'Escucho', micNo: 'No se pudo usar el micrófono; toca la nota en el mástil.',
-    rStart: 'Empezar', rTap: 'Toca aquí', rCount: 'Cuenta: escucha el compás y empieza en el 1.', rLeft: 'Faltan {n} toques', rResult: 'tu pareja: ±{s} ms; vas {b} ms {dir} (el teléfono suma algo de retardo)', rEarly: 'adelantado', rLate: 'atrasado' };
-  S.en.learn = { title: 'Learning', lessons: 'Lessons', btnSub: 'Short music lessons · {a}/{b} done', sub: '{n} lessons of 3 to 5 minutes: a short explanation, exercises and a tip. Each repetition brings new exercises.', progress: '{a} of {b} lessons done', esOnly: 'Lessons are in Spanish for now.',
+    rStart: 'Empezar', rTap: 'Toca aquí', rCount: 'Cuenta: escucha el compás y empieza en el 1.', rLeft: 'Faltan {n} toques', rResult: 'regularidad: ±{s} ms; vas {b} ms {dir} (el teléfono suma algo de retardo)', rEarly: 'adelantado', rLate: 'atrasado' };
+  S.en.learn = { title: 'Learning', lessons: 'Lessons', btnSub: 'Short music lessons · {a}/{b} done', sub: '{n} lessons of 3 to 5 minutes: a short explanation, exercises and a final tip. Each repetition brings new exercises.', progress: '{a} of {b} lessons done', esOnly: 'Lessons are in Spanish for now.',
     base: 'Basics', music: 'Music theory', review: 'Review', start: 'Start', cont: 'Continue', next: 'Next', finish: 'See result', again: 'Repeat', nextLesson: 'Next lesson', backList: 'Back to lessons', exOf: 'Exercise {a} of {b}',
     listen: 'Listen again', tryAgain: 'Almost. Try again.', left: '{n} left', check: 'Check', markWrong: 'Not yet: {miss} missing and {extra} extra. Try again.',
     micStart: 'Play it on the guitar', micStop: 'Stop listening', micOr: 'or tap the note on the neck', micListening: 'Listening… play the note and let it ring', micHeard: 'I hear', micNo: 'Could not use the microphone; tap the note on the neck.',
@@ -1154,6 +1154,18 @@ window.OBI_I18N = (() => {
   // 0.2.6.1: manual
   S.es.man = { title: 'Manual de OBI', sub: 'Todas las funciones, con búsqueda e índice', search: 'Buscar en el manual', searchPh: 'Buscar: capotraste, cuenta inicial, zurdo…', index: 'Índice', goTo: 'Ir a la pantalla', loading: 'Cargando…', results: '{n} temas encontrados', none: 'Sin resultados. Prueba con otra palabra.', error: 'No se pudo abrir el manual.', backHint: 'Atrás te devuelve al manual, donde ibas.' };
   S.en.man = { title: 'OBI manual', sub: 'Every feature, with search and index', search: 'Search the manual', searchPh: 'Search: capo, count-in, left-handed…', index: 'Contents', goTo: 'Go to screen', loading: 'Loading…', results: '{n} topics found', none: 'No results. Try another word.', error: 'Could not open the manual.', backHint: 'Back returns you to the manual, where you left off.' };
+  S.es.dg = { size: 'Tamaño', s1: 'Normal', s2: 'Grande', s3: 'Muy grande', how: '¿Qué indican los números?',
+    h1: 'Dentro de los puntos: el dedo sugerido (1 índice, 2 medio, 3 anular, 4 meñique).',
+    h2: 'Rombo: la fundamental del acorde. La barra gruesa es la cejilla (un dedo pisa varias cuerdas).',
+    h3: 'Fila de abajo: el intervalo que suena en cada cuerda (R = fundamental, 3 = tercera, 5 = quinta…).',
+    h4: 'Los números con guiones (x-3-2-0-1-0): el traste de cada cuerda, de la 6.ª a la 1.ª. x = no se toca, 0 = al aire. Con capotraste se cuentan desde él.',
+    h5: 'Debajo: qué nota va en el bajo (fundamental o inversión) y, si hay cejilla, en qué traste.' };
+  S.en.dg = { size: 'Size', s1: 'Normal', s2: 'Large', s3: 'Extra large', how: 'What do the numbers mean?',
+    h1: 'Inside the dots: the suggested finger (1 index, 2 middle, 3 ring, 4 little).',
+    h2: 'Diamond: the root of the chord. The thick bar is a barre (one finger presses several strings).',
+    h3: 'Bottom row: the interval each string plays (R = root, 3 = third, 5 = fifth…).',
+    h4: 'The numbers with dashes (x-3-2-0-1-0): the fret on each string, from the 6th to the 1st. x = not played, 0 = open. With a capo, they count from the capo.',
+    h5: 'Below: which note is in the bass (root or inversion) and, if there is a barre, on which fret.' };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {
