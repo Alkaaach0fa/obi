@@ -160,6 +160,7 @@ for (const theme of ['celeste', 'amp', 'hcLight', 'hcDark']) {
   if (!g1.on || !/^1 \/ 8$/.test(g1.n) || !/cambias de sección/.test(g1.txt)) bad(`guía: no aparece al iniciar en Escalas ${JSON.stringify(g1)}`);
   // el resaltado rodea al elemento y la burbuja no lo tapa
   for (let i = 0; i < 3; i++) {
+    await p.waitForTimeout(500);
     const ov = await p.evaluate(() => { const s = document.querySelector('.guide-spot').getBoundingClientRect(); const bb = document.querySelector('.guide-bub').getBoundingClientRect(); return { inter: !(bb.bottom <= s.top + 2 || bb.top >= s.bottom - 2), inView: bb.top >= 0 && bb.bottom <= innerHeight + 1 && bb.left >= 0 && bb.right <= innerWidth + 1 }; });
     if (ov.inter || !ov.inView) bad(`guía: la burbuja tapa el elemento o se sale (paso ${i + 1}) ${JSON.stringify(ov)}`);
     await p.click('.guide-next'); await p.waitForTimeout(350);

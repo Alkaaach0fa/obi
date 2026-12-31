@@ -3871,7 +3871,7 @@
   function guideClose() {
     if (!guideCur) return false;
     const g = guideCur; guideCur = null;
-    window.removeEventListener('resize', g.place); g.w.remove();
+    window.removeEventListener('resize', g.place); if (g.ro) g.ro.disconnect(); g.w.remove();
     return true;
   }
   function guideMaybe(tab) {
@@ -3922,7 +3922,9 @@
     // tocar fuera de la burbuja cierra la guía y deja explorar
     w.addEventListener('click', (e) => { if (!e.target.closest('.guide-bub')) guideClose(); });
     w.addEventListener('keydown', (e) => { if (e.key === 'Escape') guideClose(); });
-    guideCur = { w, place };
+    // se vuelve a ubicar si cambia el tamaño de la burbuja (fuentes que cargan tarde, texto más largo)
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(() => place()) : null; if (ro) ro.observe(bub);
+    guideCur = { w, place, ro };
     window.addEventListener('resize', place);
     show();
   }
