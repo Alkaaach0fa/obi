@@ -84,7 +84,7 @@ jobs:
         with:
           tag_name: ultima
           name: OBI ${{ env.OBI_VER }} (última versión)
-          body: "OBI ${{ env.OBI_VER }} — Capotraste con interruptor y visible en el mástil. Diagramas de acordes agrandables, con explicación de sus números. Engranaje en Ajustes e íconos del manual iguales a los de la app. Progresiones alineado. Auditorías musical, de lenguaje y de calidad."
+          body: "OBI ${{ env.OBI_VER }} — Simulador de guitarra en Acordes (reemplaza al Detector): arma un acorde nota por nota y OBI lo nombra en símbolo y en palabras. Guía de primer uso por sección. Qué mostrar pasa a llamarse Vista."
           files: OBI.apk
           make_latest: true
       - name: Respaldo de la versión (publicación vX.Y.Z con su APK)

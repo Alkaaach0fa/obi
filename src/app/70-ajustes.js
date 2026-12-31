@@ -42,6 +42,8 @@
         <p class="muted small">${t('showset.tabsHint')}</p>
         <h3 class="lbl">${t('showset.screen')}</h3>
         <label class="field check switch"><input type="checkbox" role="switch" data-show-tips ${S.tips !== false ? 'checked' : ''}><span>${t('tipsSetting')}</span></label>
+        <label class="field check switch"><input type="checkbox" role="switch" data-show-guide ${S.guide && S.guide.on === false ? '' : 'checked'}><span>${t('g.setting')}</span></label>
+        <p class="muted small">${t('g.settingSub')}</p>
         ${[['numbers', 'showset.numbers'], ['inlays', 'showset.inlays'], ['names', 'showset.names'], ['styles', 'showset.styles'], ['use', 'showset.use'], ['stopBtn', 'showset.stopBtn'], ['rec', 'showset.rec']].map(([k, l]) => `<label class="field check switch"><input type="checkbox" role="switch" data-show-el="${k}" ${S.show[k] !== false ? 'checked' : ''}><span>${t(l)}</span></label>`).join('')}`)}
       ${sheetSrc('hand', t('handNeck'), `
         <div id="st-hand">${seg([['right', `✋ ${t('rightHanded')}`], ['left', `🤚 ${t('leftHanded')}`]], S.lefty ? 'left' : 'right', t('hand'))}</div>
@@ -89,6 +91,8 @@
       S.hiddenTabs = H; save(); renderChrome(); re();
     });
     $$('[data-show-tips]', view).forEach((x) => x.onchange = (e) => { S.tips = e.target.checked; save(); re(); });
+    // guía de primer uso: al encenderla vuelve a aparecer en cada sección
+    $$('[data-show-guide]', view).forEach((x) => x.onchange = (e) => { guideReset(e.target.checked); toast(e.target.checked ? t('g.on') : t('g.off')); });
     $$('[data-show-el]', view).forEach((x) => x.onchange = (e) => { S.show[x.dataset.showEl] = e.target.checked; save(); re(); });
     if ($('#st-real')) {
       const st = A.Real.progress(); const box = $('#st-rs');

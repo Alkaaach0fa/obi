@@ -1,13 +1,14 @@
-/* OBI 0.3.2.1 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
+/* OBI 0.3.3 — app: estado, navegación y pantallas. ARCHIVO GENERADO desde src/app/*.js con node scripts/build-app.mjs: no lo edites a mano. */
 (() => {
   const M = window.OBI_MUSIC;
   const A = window.OBI_AUDIO;
   const TU = window.OBI_TUNER;
   const I = window.OBI_I18N;
   const TH = window.OBI_THEORY;
+  const CN = window.OBI_CHNAME;
   const SH = window.OBI_SHARE;
   const t = I.t;
-  const VERSION = '0.3.2.1';
+  const VERSION = '0.3.3';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -403,6 +404,7 @@
   function teardown() { cleanup.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); cleanup = []; A.stopAll(); A.Metro.listeners.clear(); if (TU.active) TU.stop(); }
   const NAV = []; // pantallas visitadas, para el botón/gesto Atrás de Android
   function go(tab, push = true) {
+    guideClose();
     closeSheet();
     teardown();
     const prevTab = S.tab;
@@ -422,6 +424,7 @@
     let lastBack = 0; let asking = false;
     AppP.addListener('backButton', () => {
       const land = $('.land [data-x]'); if (land) { land.click(); return; }
+      if (guideClose()) return;
       const ms = $$('.modal-wrap.show'); if (ms.length) { const x = ms[ms.length - 1].querySelector('.modal-x'); if (x) x.click(); return; }
       if (manBackTry()) return;
       if (NAV.length) { const prev = NAV.pop(); go(prev, false); history.replaceState({ tab: S.tab }, '', `#${S.tab}`); return; }
@@ -434,7 +437,7 @@
       m.el.querySelector('[data-yes]').onclick = () => { m.close(); try { AppP.exitApp(); } catch (e) { /* nada */ } };
     });
   })();
-  window.addEventListener('popstate', (e) => { const was = S.tab; closeSheet(); teardown(); S.tab = (e.state && e.state.tab) || 'scales'; render(); manPopTry(was); });
+  window.addEventListener('popstate', (e) => { guideClose(); const was = S.tab; closeSheet(); teardown(); S.tab = (e.state && e.state.tab) || 'scales'; render(); manPopTry(was); });
   function renderChrome() {
     $('#top').innerHTML = `<div class="brand" title="${esc(t('appTagline'))}">${obi(38)}<span class="sr-only">OBI</span></div><span class="sr-only">${t('appTagline')}</span><span class="top-spacer"></span>
       <button class="icon-btn ghost" id="btn-settings" aria-label="${t('settings')}" title="${t('settings')}">${icon('gear', 24)}</button>`;
@@ -506,6 +509,7 @@
     view.setAttribute('aria-labelledby', S.tab === 'settings' ? '' : `tab-${S.tab}`);
     window.scrollTo(0, 0);
     (VIEWS[S.tab] || VIEWS.scales)();
+    const tb = S.tab; setTimeout(() => guideMaybe(tb), 650); // guía de primer uso (0.3.3)
   }
   const VIEWS = {};
   // acceso único a Escalas: misma tónica y escala, con posición/sistema/superposición reiniciados; notación, afinación y mano se mantienen
@@ -514,8 +518,8 @@
 
   /* ---------- 2.4.2: tips con ampolleta (💡), una sola hoja con Básico / Avanzado ---------- */
   const TIP_LIVE = {}; // línea con el dato vivo de la vista (la llena cada vista al dibujarse)
-  const isTetrad = () => { const ct = M.CHORD_TYPES.find((x) => x[0] === S.chord.type); return !!ct && ct[3].length === 4 && S.chord.mode !== 'det'; };
-  const tipKeyOf = (k) => (k === 'circles' ? (S.circle.tab === 'thirds' ? 'circles3' : 'circles5') : k === 'chords' ? (S.chord.mode === 'det' ? 'chdet' : isTetrad() ? 'tetrads' : 'chords') : k === 'practice' ? (S.pr.tab === 'int' ? (S.pr.im === 'det' ? 'ivdet' : 'intervals') : 'practice') : k);
+  const isTetrad = () => { const ct = M.CHORD_TYPES.find((x) => x[0] === S.chord.type); return !!ct && ct[3].length === 4 && S.chord.mode !== 'sim'; };
+  const tipKeyOf = (k) => (k === 'circles' ? (S.circle.tab === 'thirds' ? 'circles3' : 'circles5') : k === 'chords' ? (S.chord.mode === 'sim' ? 'chdet' : isTetrad() ? 'tetrads' : 'chords') : k === 'practice' ? (S.pr.tab === 'int' ? (S.pr.im === 'det' ? 'ivdet' : 'intervals') : 'practice') : k);
   const tipBtn = (k) => (S.tips === false ? '' : `<button class="tip-btn" data-tip="${k}" aria-haspopup="dialog" aria-label="${esc(t('tipsBtn'))}" title="${esc(t('tipsBtn'))}"><span aria-hidden="true">💡</span></button>`);
   const tipText = (x) => x.replace(/\{n:([A-G][#b]?)\}/g, (_, n) => M.show(n)).replace(/\{m:([A-G][#b]?)\}/g, (_, n) => M.minorName(n));
   function openTip(k) {
@@ -567,7 +571,7 @@
           : `<p class="muted">${t('favEmptySc')}</p><button class="btn primary" data-pick>${t('favPickSc')}</button>`;
       } else {
         const groups = [];
-        L0.forEach((f, i) => { const name = `${chordLabel(f.root, f.type)}${f.bass !== 'root' && typeof f.bass === 'number' ? `/${M.show(M.nameOf(f.bass))}` : ''}`; let g = groups.find((x) => x.name === name); if (!g) groups.push(g = { name, items: [] }); g.items.push({ f, i }); });
+        L0.forEach((f, i) => { const name = f.sim ? `${f.name} · ${t('sim.title')}` : `${chordLabel(f.root, f.type)}${f.bass !== 'root' && typeof f.bass === 'number' ? `/${M.show(M.nameOf(f.bass))}` : ''}`; let g = groups.find((x) => x.name === name); if (!g) groups.push(g = { name, items: [] }); g.items.push({ f, i }); });
         body = L0.length ? groups.map((g) => `<h3 class="lbl">${esc(g.name)}</h3><ul class="fav-list">${g.items.map(({ f, i }) => `<li><button class="fav-item" data-open="${i}"><b>${f.frets ? esc(f.frets.slice().reverse().map((x) => (x < 0 ? 'x' : x)).join('-')) : esc(t('favChordOnly'))}</b>${f.frets && f.tun !== tuningKey() ? `<small>⚠ ${esc(t('favOtherTag'))}</small>` : f.bass && String(f.bass).startsWith('i') ? `<small>${esc(['', t('ui.n1AInversion'), t('ui.n2AInversion'), t('ui.n3AInversion')][+String(f.bass).slice(1)] || '')}</small>` : ''}</button>${moveBtns(i, L0.length)}${starBtn(true, `data-del="${i}"`)}</li>`).join('')}</ul>`).join('')
           : `<p class="muted">${t('favEmptyCh')}</p><button class="btn primary" data-pick>${t('favPickCh')}</button>`;
       }
@@ -584,6 +588,11 @@
       $$('[data-open]', box).forEach((b) => b.onclick = () => {
         const f = favList(k)[+b.dataset.open]; m.close();
         if (k === 'sc') { openScale(f.root, f.id, f.tun && f.tun === tuningKey() && f.pos != null ? { pos: f.pos, sys: f.sys || 'all' } : null); return; }
+        if (f.sim) { // acorde armado en el Simulador: vuelve al Simulador con su forma
+          S.chord.mode = 'sim';
+          if (f.frets.length === nStrings()) { S.chord.sim = { frets: f.frets.slice(), alt: 0 }; if (f.tun !== tuningKey()) setTimeout(() => toast(t('sim.otherTuning')), 300); } else setTimeout(() => toast(t('sim.otherStrings')), 300);
+          save(); teardown(); if (S.tab === 'chords') VIEWS.chords(); else go('chords'); return;
+        }
         Object.assign(S.chord, { root: f.root, type: f.type, bass: f.bass, mode: 'ref', cat: 'all' });
         if (f.frets) { if (f.tun === tuningKey()) favPending = f.frets.join(','); else setTimeout(() => toast(t('favOtherTuning')), 300); }
         save(); teardown(); if (S.tab === 'chords') VIEWS.chords(); else go('chords');

@@ -203,7 +203,7 @@ console.log(fails ? '' : '  ✓ pantallas sin textos rotos (ES, EN, con y sin ca
     const ids = new Set([...document.querySelectorAll('.m-topic, .m-sec')].map((e) => e.id.slice(2)));
     const broken = [...document.querySelectorAll('.m-topic [data-mlink]')].map((a) => a.dataset.mlink).filter((id) => !ids.has(id));
     const routes = [...document.querySelectorAll('[data-mgo]')].map((b) => b.dataset.mgo);
-    const okRoutes = /^(scales|chords(:det)?|circles:(fifths|thirds|prog)|practice(:(learn|int|ear|read|pocket))?|tuner|metro(:rec)?|settings)$/;
+    const okRoutes = /^(scales|chords(:sim)?|circles:(fifths|thirds|prog)|practice(:(learn|int|ear|read|pocket))?|tuner|metro(:rec)?|settings)$/;
     return { topics: document.querySelectorAll('.m-topic').length, broken, badRoutes: routes.filter((r) => !okRoutes.test(r)), raw: /\*\*|\]\(#|\{#/.test(document.querySelector('#m-body').textContent) };
   });
   if (chk.topics < 50 || chk.broken.length || chk.badRoutes.length || chk.raw) bad(`manual: ${JSON.stringify(chk)}`);

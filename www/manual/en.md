@@ -10,7 +10,8 @@ The bottom bar has the main tabs: **Scales**, **Chords**, **Learning**, **Circle
 
 - Less-used options open in **sheets** that slide up from the bottom. Close them with the ✕, by tapping outside, or with the Android Back gesture.
 - With the phone sideways, the side bar shows only icons to leave more room for the fretboard.
-- You can hide the tabs you don't use in [What to show](#que-mostrar).
+- You can hide the tabs you don't use in [View](#que-mostrar).
+- The first time you open each section, a **guide** with bubbles shows what it has. Close it with the ✕, **Skip**, Back or by tapping outside. You can turn it back on in [View](#que-mostrar).
 - In this manual, **Go to screen** takes you to the feature you are reading about. Back returns you to the same spot in the manual so you can keep reading.
 
 ## Instrument and tuning {#instrumento}
@@ -39,10 +40,10 @@ The same control is in the **Instrument** sheet. Chord diagrams carry a **Capo N
 > In Spanish the capo is called "capotraste", so it isn't confused with **barre** chords ("cejilla"), which are something else: one finger pressing all the strings.
 
 ## Lightbulbs {#ampolletas}
-Each section has a light bulb at the top right with ideas to play: the basics first and, further down, advanced tips. Some use the key or chord you have on screen. You can hide them in [What to show](#que-mostrar).
+Each section has a light bulb at the top right with ideas to play: the basics first and, further down, advanced tips. Some use the key or chord you have on screen. You can hide them in [View](#que-mostrar).
 
 ## Stop sound {#detener-sonido}
-While something is playing (a scale, a chord, the drone), the floating **■ Stop sound** button appears and cuts everything at once. It doesn't appear in the Metronome or in Progressions, which already have their own stop button. You can hide it in [What to show](#que-mostrar).
+While something is playing (a scale, a chord, the drone), the floating **■ Stop sound** button appears and cuts everything at once. It doesn't appear in the Metronome or in Progressions, which already have their own stop button. You can hide it in [View](#que-mostrar).
 
 ## Favorites {#favoritos}
 With the ★ you save scales (with their tonic and position) and chords (the chord itself, or a specific voicing with the tuning you saved it in). The favorites list opens from each section's ★ button, where you can reorder or remove them.
@@ -64,7 +65,7 @@ Tap the scale name to open the picker. OBI has 103 scales and modes. The search 
 The tonic is chosen in the same sheet. [→ scales]
 
 ## Styles {#estilos}
-Each scale has style tags (rock, metal, jazz, blues, flamenco, Latin…) shown as chips in the picker. When you search for a style, the scales where that style is the main use come first. Styles aren't part of the name: they help you find the scale. Each scale's **Where it’s used** section tells you which music it usually shows up in. Both can be hidden in [What to show](#que-mostrar).
+Each scale has style tags (rock, metal, jazz, blues, flamenco, Latin…) shown as chips in the picker. When you search for a style, the scales where that style is the main use come first. Styles aren't part of the name: they help you find the scale. Each scale's **Where it’s used** section tells you which music it usually shows up in. Both can be hidden in [View](#que-mostrar).
 
 ## What to see on the fretboard {#ver-escala}
 The **Show** selector changes what each dot says:
@@ -150,8 +151,16 @@ On bass, instead of diagrams, you see the chord's arpeggios across the whole nec
 ## Compatible scales {#escalas-compatibles}
 **Compatible scales and modes** lists the scales that contain every note of the chord. Tap one to open it in Scales.
 
-## Chord finder {#detector-acordes}
-In the **Finder** you mark 3 to 6 notes, with buttons or on the fretboard, and OBI tells you which chord they make, in any order. The lowest note sets the bass, so inversions show up. If there are two possible names (C6 and Am7), both are correct. If there's no exact match, it shows the closest. [→ chords:det]
+## Simulator {#simulador}
+The **Simulator** is a guitar without a guitar: you build a chord note by note and OBI tells you its name. It's for discovering chords when you don't have the instrument at hand. [→ chords:sim]
+
+- **One note per string**, like on a guitar. Tap a fret to press it; the left column is the open string. Tap the same spot again to mute the string (×).
+- It uses your **tuning**, the [capo](#capotraste) and **left-handed** mode. Each note sounds as you mark it; **Strum** and **Arpeggio** play the whole chord.
+- **The name appears live**, as a symbol and in words. For example, **Em(maj7)(♭9, ♯11)**: E minor with a major seventh, flat ninth and sharp eleventh.
+- **The lowest note is the bass**: that is how inversions appear (C/E). Below you see the notes with their degrees, spelled for the chord.
+- **Other readings**: if the same notes allow another name (C6 and Am7/C), they appear below; tap them to see them large. Both are correct: the bass and the context decide which to use.
+- If the shape spans more than 5 frets, OBI warns that it's hard to finger.
+- The **star** saves the chord to Favorites with its exact shape. If it's a known type, **See in Reference** opens it with its shapes.
 
 # Circles {#circulos}
 
@@ -361,11 +370,12 @@ When the microphone opens with a Bluetooth speaker or headphones connected, Andr
 ## Appearance {#apariencia}
 18 themes, including two high-contrast ones; the fretboard wood (maple, mahogany, ebony, rosewood and others), and the text size.
 
-## What to show {#que-mostrar}
+## View {#que-mostrar}
 Hide what you don't use so OBI stays to the point:
 
 - **Tabs**: at least one always stays, and Settings is always available.
-- **Light bulbs** (tips).
+- **Lightbulbs** (tips).
+- **First-use guide**: when turned on, the bubbles appear again the first time you open each section.
 - **On screen**: fret numbers, fretboard markers, open string names, style tags and "Where it’s used" in Scales, the Stop sound button and the 🎙 Record practice button.
 
 ## Hand and neck {#mano-mastil}

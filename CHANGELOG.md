@@ -2,6 +2,13 @@
 
 Desde la 0.2.4.7 la numeración lleva un 0 delante: la 1.0 será la versión publicada en tiendas.
 
+## 0.3.3 — 31 dic 2026
+- Simulador de guitarra en Acordes, en lugar del Detector: un mástil donde se pisa una nota por cuerda (al aire o apagada), con la afinación, el capotraste y el modo zurdo. Rasguear y Arpegio. El acorde se nombra en vivo, en símbolo (por ejemplo Em(maj7)(♭9, ♯11)) y en palabras: en castellano, una línea teórica (novena menor, undécima aumentada) y otra como se dice entre guitarristas (novena bemol, oncena sostenida) cuando cambian; en inglés, una línea. Muestra las notas con su grado y escritas según el acorde, otras lecturas posibles (Do6 y Lam7), la forma y un aviso si abarca más de 5 trastes. Se guarda en Favoritos con su forma y se abre en Consulta si es un tipo conocido.
+- Motor de nombres de acordes por reglas (www/js/chordname.js): cada nota tiene un papel en el nombre. Auditoría nueva (tests/chordname.test.mjs): las 12 144 combinaciones de 3 a 6 notas con cada bajo y los acordes conocidos de OBI en todas sus inversiones.
+- Guía de primer uso: la primera vez que se entra a cada sección aparecen burbujas que invitan a probar sus funciones (la primera sección suma las pestañas y el engranaje). Se cierra con ✕, Saltar, Atrás o tocando fuera, y no se repite; se reactiva en Ajustes → Vista.
+- "Qué mostrar" pasa a llamarse **Vista** (en inglés, View, como en Word).
+- Manual: tema Simulador, guía de primer uso y Vista, en castellano e inglés.
+
 ## 0.3.2.1 — 31 dic 2026
 - Capotraste con interruptor en Escalas y Acordes (y en la hoja Instrumento): se pone y se quita sin perder el traste, que siempre se ve; − y + lo cambian. Mientras está puesto, el mástil lo rotula "Capo N" en ambas vistas (formas y sonido real). Se conserva el capotraste de versiones anteriores.
 - Diagramas de acordes: tamaño Normal, Grande o Muy grande (para baja visión), con el rótulo del capotraste más grande y sin montarse sobre el dibujo. Nueva sección "¿Qué indican los números?" (dedos, intervalos, trastes e inversión).

@@ -863,14 +863,14 @@ window.OBI_I18N = (() => {
       ]
     },
     "chdet": {
-      "t": "Detector de acordes",
+      "t": "Simulador",
       "b": [
-        "Toca de 3 a 6 notas y verás qué acorde forman, en cualquier orden.",
+        "Pisa una nota en cada cuerda y OBI nombra el acorde al instante, en símbolo y en palabras.",
         "La nota más grave define el bajo; así aparecen las inversiones ({n:C}/{n:E})."
       ],
       "a": [
         "Si aparecen dos nombres ({n:C}6 y {m:A}7), ambos son correctos: el bajo y el contexto determinan cuál usar.",
-        "Arma una forma que uses en un riff y revisa cómo se llama; a menudo es más simple de lo que parece."
+        "Arma una forma que uses en un riff y revisa cómo se llama; a menudo es más simple de lo que parece. Guárdala con la estrella."
       ]
     },
     "practice": {
@@ -995,14 +995,14 @@ window.OBI_I18N = (() => {
       ]
     },
     "chdet": {
-      "t": "Chord finder",
+      "t": "Simulator",
       "b": [
-        "Play 3 to 6 notes to see which chord they form, in any order.",
+        "Fret one note per string and OBI names the chord instantly, as a symbol and in words.",
         "The lowest note sets the bass; that is how inversions appear ({n:C}/{n:E})."
       ],
       "a": [
         "If two names appear ({n:C}6 and {m:A}7), both are correct: the bass and the context decide which to use.",
-        "Build a shape you use in a riff and check its name; it is often simpler than it looks."
+        "Build a shape you use in a riff and check its name; it is often simpler than it looks. Save it with the star."
       ]
     },
     "practice": {
@@ -1081,10 +1081,10 @@ window.OBI_I18N = (() => {
     helpNone: 'The capo raises every string at once. Turn it on and choose the fret to see chords and scales with it. The tuner does not change: tune without the capo.',
     helpShape: 'You see the shapes you play, as if the capo were the nut; everything sounds {n} semitones higher. The tuner and Learning do not change.',
     helpReal: 'You see what sounds: real note names, frets counted from the capo, which is drawn on the neck. The tuner and Learning do not change.' };
-  S.es.showset = { title: 'Qué mostrar', sub: 'Pestañas y elementos en pantalla', hiddenN: '{n} pestaña(s) oculta(s)', intro: 'Oculta lo que no usas para que OBI quede más directo. Todo se puede volver a activar.',
+  S.es.showset = { title: 'Vista', sub: 'Pestañas y elementos en pantalla', hiddenN: '{n} pestaña(s) oculta(s)', intro: 'Oculta lo que no usas para que OBI quede más directo. Todo se puede volver a activar.',
     tabs: 'Pestañas', tabsHint: 'Siempre queda al menos una pestaña. Ajustes está siempre disponible con el engranaje.', keepOne: 'Debe quedar al menos una pestaña.',
     screen: 'En pantalla', numbers: 'Números de los trastes', inlays: 'Marcas del mástil (puntos)', names: 'Nombre de las cuerdas al aire', styles: 'Etiquetas de estilo en Escalas', use: '“Dónde se usa” en Escalas', stopBtn: 'Botón flotante “Detener sonido”', rec: 'Botón 🎙 Grabar práctica (Escalas, Acordes y Círculos)' };
-  S.en.showset = { title: 'What to show', sub: 'Tabs and on-screen elements', hiddenN: '{n} hidden tab(s)', intro: 'Hide what you do not use so OBI gets even more direct. Everything can be turned back on.',
+  S.en.showset = { title: 'View', sub: 'Tabs and on-screen elements', hiddenN: '{n} hidden tab(s)', intro: 'Hide what you do not use so OBI gets even more direct. Everything can be turned back on.',
     tabs: 'Tabs', tabsHint: 'At least one tab always stays. Settings is always available from the gear.', keepOne: 'At least one tab must stay.',
     screen: 'On screen', numbers: 'Fret numbers', inlays: 'Neck markers (dots)', names: 'Open-string names', styles: 'Style tags in Scales', use: '“Where it is used” in Scales', stopBtn: 'Floating “Stop sound” button', rec: '🎙 Record practice button (Scales, Chords and Circles)' };
   // 0.2.5: progresiones, círculo que gira e indicador del capotraste
@@ -1166,6 +1166,60 @@ window.OBI_I18N = (() => {
     h3: 'Bottom row: the interval each string plays (R = root, 3 = third, 5 = fifth…).',
     h4: 'The numbers with dashes (x-3-2-0-1-0): the fret on each string, from the 6th to the 1st. x = not played, 0 = open. With a capo, they count from the capo.',
     h5: 'Below: which note is in the bass (root or inversion) and, if there is a barre, on which fret.' };
+  S.es.sim = { title: 'Simulador', help: 'Pisa una nota en cada cuerda, como en la guitarra. La columna de la izquierda es la cuerda al aire. Toca otra vez la misma casilla para apagar la cuerda (×).',
+    strum: 'Rasguear', arp: 'Arpegio', empty: 'Marca notas en el mástil y OBI nombra el acorde mientras lo armas.', need: 'Marca {n} nota(s) distinta(s) más para nombrar el acorde.',
+    noName: 'Estas notas no forman un acorde con nombre.', shape: 'Forma', wide: 'abarca {n} trastes: difícil de digitar', aria: 'Mástil del simulador, {n} cuerdas. Toca para pisar o apagar cada cuerda.',
+    otherTuning: 'Este acorde se guardó con otra afinación: se abre la misma forma en la actual.', otherStrings: 'Este acorde se guardó con otro número de cuerdas.' };
+  S.en.sim = { title: 'Simulator', help: 'Fret one note on each string, like on a guitar. The left column is the open string. Tap the same spot again to mute the string (×).',
+    strum: 'Strum', arp: 'Arpeggio', empty: 'Mark notes on the neck and OBI names the chord as you build it.', need: 'Mark {n} more different note(s) to name the chord.',
+    noName: 'These notes do not form a named chord.', shape: 'Shape', wide: 'spans {n} frets: hard to finger', aria: 'Simulator neck, {n} strings. Tap to fret or mute each string.',
+    otherTuning: 'This chord was saved in another tuning: the same shape opens in the current one.', otherStrings: 'This chord was saved with a different number of strings.' };
+  S.es.g = { close: 'Cerrar la guía', skip: 'Saltar', next: 'Siguiente', done: 'A explorar',
+    setting: 'Guía de primer uso', settingSub: 'Burbujas que muestran lo que tiene cada sección la primera vez que entras. Al encenderla, vuelven a aparecer.', on: 'La guía volverá a aparecer en cada sección', off: 'Guía desactivada',
+    nav: 'Aquí cambias de sección: Escalas, Acordes, Aprendizaje, Círculos, Afinador y Metrónomo. Recorre cada una: todas tienen algo para probar.',
+    gear: 'En el engranaje están los Ajustes y el Manual de OBI, con todo explicado.',
+    inst: 'Elige guitarra o bajo, cuántas cuerdas y la afinación. Todo OBI se adapta a lo que elijas.',
+    capo: 'Prueba el capotraste: enciéndelo y súbelo de traste para ver cómo cambian las escalas y los acordes.',
+    board: 'Toca cualquier punto del mástil: suena. Prueba a recorrer la escala con el dedo.',
+    view: 'Cambia lo que muestra cada punto: notas, intervalos, grados o solo la forma.',
+    tips: 'Las ampolletas traen ideas para tocar con lo que tienes en pantalla. Ábrelas cuando quieras.',
+    rec: 'Con el micrófono te grabas mientras practicas y te escuchas después.',
+    chMode: 'Consulta muestra un acorde y todas sus formas. En Simulador armas uno nota por nota y OBI te dice cómo se llama.',
+    chSize: 'Si te cuesta leer los diagramas, agrándalos aquí.',
+    fav: 'Guarda en Favoritos los acordes y las formas que más uses.',
+    prArea: 'Lecciones cortas de música y, en Práctica, ejercicios para intervalos, oído y lectura del mástil. Prueba la primera lección: son 3 a 5 minutos.',
+    ciTabs: 'Quintas, Terceras y Progresiones: tres maneras de ver cómo se relacionan las tonalidades y los acordes.',
+    ciWheel: 'Gira el círculo con el dedo y toca los acordes para escucharlos.',
+    tnGo: 'Activa el micrófono y toca una cuerda: OBI reconoce cuál es y te dice si está alta o baja.',
+    tnMode: 'Cambia entre afinar por cuerdas o en modo cromático, para cualquier nota.',
+    mtRhy: 'Además del clic, hay ritmos de batería: rock, metal, cumbia, bossa nova, salsa y más.',
+    mtCount: 'Con la cuenta inicial, unas baquetas te marcan el compás antes de empezar.',
+    mtGrid: 'Toca cada golpe para acentuarlo o silenciarlo. Los cambios entran en el compás siguiente.',
+    stShow: 'En Vista ocultas lo que no uses y puedes volver a encender esta guía.',
+    stMan: 'El Manual explica cada función, con búsqueda. Desde él puedes ir directo a cada pantalla.' };
+  S.en.g = { close: 'Close the guide', skip: 'Skip', next: 'Next', done: 'Start exploring',
+    setting: 'First-use guide', settingSub: 'Bubbles that show what each section has the first time you open it. Turning it on makes them appear again.', on: 'The guide will appear again in each section', off: 'Guide turned off',
+    nav: 'Switch sections here: Scales, Chords, Learning, Circles, Tuner and Metronome. Visit each one: they all have something to try.',
+    gear: 'The gear holds Settings and the OBI manual, with everything explained.',
+    inst: 'Choose guitar or bass, how many strings and the tuning. All of OBI adapts to your choice.',
+    capo: 'Try the capo: turn it on and move it up to see how scales and chords change.',
+    board: 'Tap anywhere on the neck: it sounds. Try running through the scale with your finger.',
+    view: 'Change what each dot shows: notes, intervals, degrees or just the shape.',
+    tips: 'The lightbulbs have ideas to play with what is on screen. Open them anytime.',
+    rec: 'With the microphone you record yourself while you practice and listen back later.',
+    chMode: 'Reference shows a chord and all its shapes. In Simulator you build one note by note and OBI tells you its name.',
+    chSize: 'If the diagrams are hard to read, make them bigger here.',
+    fav: 'Save the chords and shapes you use most in Favorites.',
+    prArea: 'Short music lessons and, in Practice, exercises for intervals, ear and fretboard reading. Try the first lesson: it takes 3 to 5 minutes.',
+    ciTabs: 'Fifths, Thirds and Progressions: three ways to see how keys and chords relate.',
+    ciWheel: 'Turn the circle with your finger and tap the chords to hear them.',
+    tnGo: 'Turn on the microphone and play a string: OBI recognizes which one it is and tells you if it is sharp or flat.',
+    tnMode: 'Switch between tuning by string or chromatic mode, for any note.',
+    mtRhy: 'Besides the click, there are drum rhythms: rock, metal, cumbia, bossa nova, salsa and more.',
+    mtCount: 'With the count-in, drumsticks count you in before you start.',
+    mtGrid: 'Tap each hit to accent or mute it. Changes come in on the next bar.',
+    stShow: 'In View you hide what you do not use and can turn this guide back on.',
+    stMan: 'The manual explains every feature, with search. From it you can jump straight to each screen.' };
   let lang = 'es';
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   function t(key, vars) {

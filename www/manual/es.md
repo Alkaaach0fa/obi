@@ -10,7 +10,8 @@ La barra inferior tiene las pestañas principales: **Escalas**, **Acordes**, **A
 
 - Las opciones menos usadas se abren en **hojas** que suben desde abajo. Se cierran con la ✕, tocando fuera o con el gesto Atrás de Android.
 - Con el teléfono en horizontal, la barra lateral muestra solo los iconos para dejar más espacio al mástil.
-- Puedes ocultar las pestañas que no uses en [Qué mostrar](#que-mostrar).
+- Puedes ocultar las pestañas que no uses en [Vista](#que-mostrar).
+- La primera vez que entras a cada sección aparece una **guía** con burbujas que muestran lo que tiene. Se cierra con la ✕, con **Saltar**, con Atrás o tocando fuera. Se puede volver a encender en [Vista](#que-mostrar).
 - En este manual, **Ir a la pantalla** te lleva a la función que estás leyendo. Con Atrás vuelves al mismo punto del manual para seguir leyendo.
 
 ## Instrumento y afinación {#instrumento}
@@ -39,10 +40,10 @@ El mismo control está en la hoja **Instrumento**. Los diagramas de acordes llev
 > En español se llama capotraste para no confundirlo con los acordes con **cejilla**, que es otra cosa: un dedo apretando todas las cuerdas.
 
 ## Ampolletas {#ampolletas}
-Cada sección tiene una ampolleta arriba a la derecha con ideas para tocar: lo básico primero y, más abajo, consejos avanzados. Algunas usan la tonalidad o el acorde que tienes en pantalla. Se pueden ocultar en [Qué mostrar](#que-mostrar).
+Cada sección tiene una ampolleta arriba a la derecha con ideas para tocar: lo básico primero y, más abajo, consejos avanzados. Algunas usan la tonalidad o el acorde que tienes en pantalla. Se pueden ocultar en [Vista](#que-mostrar).
 
 ## Detener sonido {#detener-sonido}
-Mientras suena algo (una escala, un acorde, el bordón), aparece el botón flotante **■ Detener sonido**, que corta todo de una vez. No aparece en el Metrónomo ni en Progresiones, porque ahí ya está el botón de detener. Se puede ocultar en [Qué mostrar](#que-mostrar).
+Mientras suena algo (una escala, un acorde, el bordón), aparece el botón flotante **■ Detener sonido**, que corta todo de una vez. No aparece en el Metrónomo ni en Progresiones, porque ahí ya está el botón de detener. Se puede ocultar en [Vista](#que-mostrar).
 
 ## Favoritos {#favoritos}
 Con la ★ guardas escalas (con su tónica y posición) y acordes (el acorde solo, o una posición concreta con la afinación en que la guardaste). La lista de favoritos se abre desde el botón ★ de cada sección, y desde ahí se puede ordenar o quitar.
@@ -64,7 +65,7 @@ Toca el nombre de la escala para abrir el selector. OBI tiene 103 escalas y modo
 La tónica se elige en la misma hoja. [→ scales]
 
 ## Estilos {#estilos}
-Cada escala tiene etiquetas de estilo (rock, metal, jazz, blues, flamenco, latino…) que aparecen como fichas en el selector. Al buscar un estilo, salen primero las escalas donde ese estilo es el uso principal. Los estilos no forman parte del nombre: son una ayuda para encontrar la escala. La sección **Dónde se usa** de cada escala cuenta en qué música suele aparecer. Ambas cosas se pueden ocultar en [Qué mostrar](#que-mostrar).
+Cada escala tiene etiquetas de estilo (rock, metal, jazz, blues, flamenco, latino…) que aparecen como fichas en el selector. Al buscar un estilo, salen primero las escalas donde ese estilo es el uso principal. Los estilos no forman parte del nombre: son una ayuda para encontrar la escala. La sección **Dónde se usa** de cada escala cuenta en qué música suele aparecer. Ambas cosas se pueden ocultar en [Vista](#que-mostrar).
 
 ## Qué ver en el mástil {#ver-escala}
 El selector **Ver** cambia lo que dice cada punto:
@@ -150,8 +151,19 @@ En el bajo, en vez de diagramas, se muestran los arpegios del acorde en todo el 
 ## Escalas compatibles {#escalas-compatibles}
 **Escalas y modos compatibles** lista las escalas que contienen todas las notas del acorde. Toca una para abrirla en Escalas.
 
-## Detector de acordes {#detector-acordes}
-En **Detector** marcas de 3 a 6 notas, con botones o en el mástil, y OBI te dice qué acorde forman, en cualquier orden. La nota más grave define el bajo, así que aparecen las inversiones. Si hay dos nombres posibles (Do6 y Lam7), ambos son correctos. Si no hay coincidencia exacta, muestra lo más cercano. [→ chords:det]
+## Simulador {#simulador}
+El **Simulador** es una guitarra sin guitarra: armas un acorde nota por nota y OBI te dice cómo se llama. Sirve para descubrir acordes cuando no tienes el instrumento a mano. [→ chords:sim]
+
+- **Una nota por cuerda**, como en la guitarra. Toca un traste para pisarlo; la columna de la izquierda es la cuerda al aire. Toca otra vez la misma casilla para apagar la cuerda (×).
+- Usa tu **afinación**, el [capotraste](#capotraste) y el modo **zurdo**. Cada nota suena al marcarla; **Rasguear** y **Arpegio** tocan el acorde completo.
+- **El nombre aparece en vivo**, en símbolo y en palabras. Por ejemplo, **Em(maj7)(♭9, ♯11)**:
+    - Mi menor con séptima mayor, novena menor y undécima aumentada (nombre teórico).
+    - Mi menor con séptima mayor, novena bemol y oncena sostenida (como se dice entre guitarristas).
+- La segunda línea solo aparece cuando cambia algo (tensiones como ♭9, ♯9, 11, ♯11, ♭13 o 13, o una quinta alterada).
+- **La nota más grave es el bajo**: así aparecen las inversiones (Do/Mi). Debajo se ven las notas con su grado, escritas según el acorde.
+- **Otras lecturas**: si las mismas notas admiten otro nombre (Do6 y Lam7/Do), aparecen debajo; tócalas para verlas en grande. Las dos son correctas: el bajo y el contexto deciden cuál usar.
+- Si la forma abarca más de 5 trastes, OBI avisa que es difícil de digitar.
+- Con la **estrella** guardas el acorde en Favoritos con su forma exacta. Si es un tipo conocido, **Ver en Consulta** lo abre con sus posiciones.
 
 # Círculos {#circulos}
 
@@ -361,11 +373,12 @@ Al abrir el micrófono con un parlante o audífonos Bluetooth conectados, Androi
 ## Apariencia {#apariencia}
 18 temas, incluidos dos de alto contraste; la madera del mástil (arce, caoba, ébano, palo rosa y otras), y el tamaño del texto.
 
-## Qué mostrar {#que-mostrar}
+## Vista {#que-mostrar}
 Oculta lo que no usas para que OBI quede más directo:
 
 - **Pestañas**: siempre queda al menos una, y Ajustes está siempre disponible.
 - **Ampolletas** (ideas para tocar).
+- **Guía de primer uso**: al encenderla, las burbujas vuelven a aparecer la primera vez que entras a cada sección.
 - **En pantalla**: números de los trastes, marcas del mástil, nombre de las cuerdas al aire, etiquetas de estilo y "Dónde se usa" en Escalas, el botón Detener sonido y el botón 🎙 Grabar práctica.
 
 ## Mano y mástil {#mano-mastil}

@@ -105,7 +105,92 @@ for (const theme of ['celeste', 'amp', 'hcLight', 'hcDark']) {
   if (!ok) bad(`títulos de escala: ${JSON.stringify(titles)}`);
   await p.close();
 }
+// 0.3.3: Simulador — una nota por cuerda, al aire y apagada, nombre en vivo con palabras, otras lecturas, guardar y abrir desde Favoritos
+{
+  const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+  p.on('pageerror', (e) => errs.push(`simulador: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false, lang: 'es', notation: 'lat', chord: { mode: 'det' } }))); await p.reload(); await p.waitForTimeout(400);
+  await p.evaluate(() => OBI.go('chords')); await p.waitForTimeout(400);
+  const seg = await p.evaluate(() => [...document.querySelectorAll('#ch-mode [data-v]')].map((x) => x.dataset.v + ':' + x.textContent.trim()));
+  if (seg.join() !== 'ref:Consulta,sim:Simulador' || (await p.evaluate(() => OBI.S.chord.mode)) !== 'sim') bad(`simulador: selector de modo ${seg}`);
+  const tap = async (s, f) => { await p.evaluate(([s2, f2]) => { const h = document.querySelector(`#sim-board .fb-hit[data-s="${s2}"][data-f="${f2}"]`); h.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }, [s, f]); await p.waitForTimeout(120); };
+  // Em(maj7)(♭9, ♯11) en afinación estándar: 6.ª al aire (Mi), 5.ª traste 1 (La♯), 4.ª traste 1 (Re♯), 3.ª al aire (Sol), 2.ª al aire (Si), 1.ª traste 1 (Fa)
+  for (const [s, f] of [[6, 0], [5, 1], [4, 1], [3, 0], [2, 0], [1, 1]]) await tap(s, f);
+  const r1 = await p.evaluate(() => ({ name: document.querySelector('.sim-name').textContent, words: [...document.querySelectorAll('.sim-words')].map((x) => x.textContent), notes: [...document.querySelectorAll('.sim-notes li')].map((x) => x.textContent), shape: document.querySelector('.sim-shape b').textContent }));
+  if (r1.name !== 'Mim(maj7)(♭9, ♯11)' || r1.words[0] !== 'Mi menor con séptima mayor, novena menor y undécima aumentada' || r1.words[1] !== 'Mi menor con séptima mayor, novena bemol y oncena sostenida' || r1.shape !== '0-1-1-0-0-1' || !r1.notes.some((x) => /La♯/.test(x)) || !r1.notes.some((x) => /Re♯/.test(x))) bad(`simulador: Em(maj7)(♭9, ♯11) ${JSON.stringify(r1)}`);
+  const lbls = await p.evaluate(() => [...document.querySelectorAll('#sim-board text')].map((x) => x.textContent));
+  if (!lbls.includes('La♯') || !lbls.includes('Re♯') || lbls.includes('Si♭') || lbls.includes('Mi♭')) bad(`simulador: el mástil no escribe las notas como el nombre ${lbls.join(' ')}`);
+  // apagar cuerdas: tocar de nuevo la misma casilla
+  for (const [s, f] of [[5, 1], [4, 1], [1, 1]]) await tap(s, f);
+  // queda Mi Sol Si → Mim, una sola línea de palabras
+  const r2 = await p.evaluate(() => ({ name: document.querySelector('.sim-name').textContent, words: [...document.querySelectorAll('.sim-words')].map((x) => x.textContent), shape: document.querySelector('.sim-shape b').textContent, frets: OBI.S.chord.sim.frets.join(',') }));
+  if (r2.name !== 'Mim' || r2.words.length !== 1 || r2.words[0] !== 'Mi menor' || r2.shape !== '0-x-x-0-0-x') bad(`simulador: al apagar cuerdas ${JSON.stringify(r2)}`);
+  // Do6 / Lam7: otras lecturas y Ver en Consulta
+  await p.click('#sim-clear'); await p.waitForTimeout(150);
+  for (const [s, f] of [[5, 3], [4, 2], [3, 2], [2, 1]]) await tap(s, f); // x-3-2-2-1-x = Do Mi La Do → falta Sol; agrega 1.ª al aire (Mi)… usamos Do Mi La Do + Sol en 6.ª
+  await tap(6, 3);
+  const r3 = await p.evaluate(() => ({ name: document.querySelector('.sim-name').textContent, alts: [...document.querySelectorAll('[data-salt]')].map((x) => x.textContent) }));
+  // Lam7/Sol y Do6/Sol son las mismas notas: una va como nombre principal y la otra entre las otras lecturas
+  const pair = [r3.name, ...r3.alts];
+  if (!['Lam7/Sol', 'Do6/Sol'].includes(r3.name) || !pair.includes('Lam7/Sol') || !pair.includes('Do6/Sol')) bad(`simulador: Do6/Sol y Lam7/Sol ${JSON.stringify(r3)}`);
+  await p.click('[data-salt]'); await p.waitForTimeout(150);
+  if ((await p.evaluate(() => document.querySelector('.sim-name').textContent)) !== r3.alts[0]) bad('simulador: la otra lectura no pasa a ser la principal');
+  // guardar y abrir desde Favoritos
+  await p.click('#sim-star'); await p.waitForTimeout(150);
+  const saved = await p.evaluate(() => OBI.S.favs.ch.find((f) => f.sim));
+  if (!saved || saved.frets.join(',') !== '-1,1,2,2,3,3') bad(`simulador: no guarda la forma ${JSON.stringify(saved)}`);
+  await p.click('#sim-clear'); await p.waitForTimeout(150);
+  await p.click('[data-favs="ch"]'); await p.waitForTimeout(300);
+  await p.click('.fav-item'); await p.waitForTimeout(400);
+  if ((await p.evaluate(() => OBI.S.chord.sim.frets.join(','))) !== '-1,1,2,2,3,3') bad('simulador: Favoritos no reabre la forma');
+  // inglés: una línea en palabras
+  await p.evaluate(() => { OBI.S.lang = 'en'; OBI.S.notation = 'am'; OBI.S.chord.sim.frets = [1, 0, 0, 1, 1, 0]; localStorage.setItem('obi.v2', JSON.stringify(OBI.S)); }); await p.reload(); await p.waitForTimeout(400);
+  await p.evaluate(() => OBI.go('chords')); await p.waitForTimeout(400);
+  const r4 = await p.evaluate(() => ({ name: document.querySelector('.sim-name').textContent, words: [...document.querySelectorAll('.sim-words')].map((x) => x.textContent) }));
+  if (r4.name !== 'Em(maj7)(♭9, ♯11)' || r4.words.length !== 1 || r4.words[0] !== 'E minor with a major seventh, flat ninth and sharp eleventh') bad(`simulator: English ${JSON.stringify(r4)}`);
+  await p.close();
+}
+// 0.3.3: guía de primer uso: por sección, se cierra con ✕ y con Atrás, no se repite y se reactiva en Vista
+{
+  const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
+  await ctx.addInitScript(() => { window.OBI_GUIDE_TEST = true; });
+  const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(`guía: ${e.message}`));
+  await p.goto(BASE); await p.evaluate(() => localStorage.setItem('obi.v2', JSON.stringify({ v: 6, onboarded: true, realSound: false, lang: 'es', tab: 'scales' }))); await p.reload(); await p.waitForTimeout(1200);
+  const g1 = await p.evaluate(() => ({ on: !!document.querySelector('.guide-wrap'), n: (document.querySelector('.guide-n') || {}).textContent, txt: (document.querySelector('.guide-txt') || {}).textContent }));
+  if (!g1.on || !/^1 \/ 8$/.test(g1.n) || !/cambias de sección/.test(g1.txt)) bad(`guía: no aparece al iniciar en Escalas ${JSON.stringify(g1)}`);
+  // el resaltado rodea al elemento y la burbuja no lo tapa
+  for (let i = 0; i < 3; i++) {
+    const ov = await p.evaluate(() => { const s = document.querySelector('.guide-spot').getBoundingClientRect(); const bb = document.querySelector('.guide-bub').getBoundingClientRect(); return { inter: !(bb.bottom <= s.top + 2 || bb.top >= s.bottom - 2), inView: bb.top >= 0 && bb.bottom <= innerHeight + 1 && bb.left >= 0 && bb.right <= innerWidth + 1 }; });
+    if (ov.inter || !ov.inView) bad(`guía: la burbuja tapa el elemento o se sale (paso ${i + 1}) ${JSON.stringify(ov)}`);
+    await p.click('.guide-next'); await p.waitForTimeout(350);
+  }
+  await p.click('.guide-x'); await p.waitForTimeout(200);
+  if (await p.$('.guide-wrap')) bad('guía: la ✕ no la cierra');
+  // al volver a Escalas no se repite; en Acordes aparecen otras sugerencias (sin los pasos generales)
+  await p.evaluate(() => OBI.go('chords')); await p.waitForTimeout(1000);
+  const g2 = await p.evaluate(() => ({ n: (document.querySelector('.guide-n') || {}).textContent, txt: (document.querySelector('.guide-txt') || {}).textContent }));
+  if (!/^1 \/ 3$/.test(g2.n || '') || !/Simulador/.test(g2.txt || '')) bad(`guía: Acordes ${JSON.stringify(g2)}`);
+  // Atrás del navegador la cierra
+  await p.goBack(); await p.waitForTimeout(400);
+  if (await p.$('.guide-wrap')) bad('guía: Atrás no la cierra');
+  await p.evaluate(() => OBI.go('scales')); await p.waitForTimeout(1000);
+  if (await p.$('.guide-wrap')) bad('guía: se repite en Escalas');
+  // tocar fuera cierra y deja explorar
+  await p.evaluate(() => OBI.go('metro')); await p.waitForTimeout(1000);
+  if (!(await p.$('.guide-wrap'))) bad('guía: no aparece en el Metrónomo');
+  await p.mouse.click(5, 5); await p.waitForTimeout(200);
+  if (await p.$('.guide-wrap')) bad('guía: tocar fuera no la cierra');
+  // Vista: apagar y volver a encender reinicia las guías
+  await p.evaluate(() => OBI.go('settings')); await p.waitForTimeout(1000); await p.evaluate(() => { const x = document.querySelector('.guide-x'); if (x) x.click(); });
+  await p.click('[data-open-sheet="show"]'); await p.waitForTimeout(300);
+  const title = await p.evaluate(() => document.querySelector('.sheet .sheet-title, .modal .sheet-title').textContent);
+  if (!/Vista/.test(title)) bad(`Vista: título ${title}`);
+  await p.click('[data-show-guide]'); await p.waitForTimeout(150); await p.click('[data-show-guide]'); await p.waitForTimeout(150);
+  const st = await p.evaluate(() => OBI.S.guide);
+  if (!st.on || Object.keys(st.seen).length) bad(`guía: Vista no la reactiva ${JSON.stringify(st)}`);
+  await ctx.close();
+}
 if (errs.length) { fails += errs.length; errs.forEach((e) => console.log('  ✗ JS', e)); }
 await b.close(); server.close();
-console.log(fails ? `${fails} problemas en la interfaz` : '✓ Interfaz 0.3.2.1: capotraste, diagramas, Progresiones, Ajustes, iconos del manual, zurdo y títulos de escala');
+console.log(fails ? `${fails} problemas en la interfaz` : '✓ Interfaz 0.3.3: capotraste, diagramas, Progresiones, Ajustes, iconos del manual, zurdo, títulos de escala, Simulador y guía');
 process.exit(fails ? 1 : 0);

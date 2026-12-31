@@ -28,7 +28,7 @@
   const M_TOP_IC = {
     'que-es': '🎸', navegacion: '🧭', instrumento: '🎸', capotraste: 'capo', ampolletas: '💡', 'detener-sonido': '■', favoritos: '★', compartir: '📤',
     'elegir-escala': 'search', estilos: '🏷', 'ver-escala': '👁', posiciones: '◎', 'unir-posiciones': '⇄', 'sobre-acorde': '◎', 'tocar-escala': '▶', 'intervalos-escala': '📐', 'campo-armonico': '🎼', 'detector-escalas': 'search', 'vista-horizontal': 'expand',
-    'consulta-acordes': 'chords', inversiones: '↕', 'posiciones-acorde': '▦', 'escalas-compatibles': '🎼', 'detector-acordes': 'search',
+    'consulta-acordes': 'chords', inversiones: '↕', 'posiciones-acorde': '▦', 'escalas-compatibles': '🎼', simulador: '🎸',
     quintas: 'circles', terceras: '◐', 'acordes-parecidos': '≈', progresiones: '▤', plantillas: '📋', 'tocar-progresion': '▶',
     aprendizaje: '📘', 'practica-general': '🎯', intervalos: '📐', oido: '👂', 'nombra-nota': '🔤', 'toca-nota': '🎯', reto: '⚡',
     afinar: 'tuner', 'modos-afinador': 'sliders', referencia: '🔊', frecuencia: '🎚', 'modo-sensible': '🎤', microfono: '🎤',
@@ -72,7 +72,7 @@
     const [tab, sub] = route.split(':');
     if (tab === 'circles' && sub) S.circle.tab = sub;
     if (tab === 'practice') { if (sub === 'learn' || !sub) S.pr.area = 'learn'; else { S.pr.area = 'prac'; S.pr.tab = sub; } }
-    if (tab === 'chords') S.chord.mode = sub === 'det' ? 'det' : 'ref';
+    if (tab === 'chords') S.chord.mode = sub === 'sim' || sub === 'det' ? 'sim' : 'ref';
     save();
     go(tab);
     if (tab === 'metro' && sub === 'rec') setTimeout(() => { const c = $('#mt-rec'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 300);

@@ -15,7 +15,7 @@ const server = createServer(async (req, res) => {
 const BASE = `http://localhost:${server.address().port}/index.html`;
 const b = await chromium.launch({ executablePath: process.env.OBI_CHROMIUM || undefined });
 const out = [];
-const views = [['scales'], ['chords'], ['chords', 'det'], ['circles', 'fifths'], ['circles', 'thirds'], ['circles', 'prog'], ['practice', 'learn'], ['practice', 'prac'], ['tuner'], ['metro'], ['settings']];
+const views = [['scales'], ['chords'], ['chords', 'sim'], ['circles', 'fifths'], ['circles', 'thirds'], ['circles', 'prog'], ['practice', 'learn'], ['practice', 'prac'], ['tuner'], ['metro'], ['settings']];
 for (const [w, h] of [[320, 640], [360, 780], [412, 915], [800, 360]]) for (const lang of ['es', 'en']) {
   const p = await b.newPage({ viewport: { width: w, height: h } });
   p.on('pageerror', (e) => out.push(`${w} ${lang} JS ${e.message}`));
@@ -23,7 +23,7 @@ for (const [w, h] of [[320, 640], [360, 780], [412, 915], [800, 360]]) for (cons
   if (w === 320 && lang === 'es') { const m = await p.evaluate(() => ({ on: OBI.S.capoOn, f: OBI.S.capo })); if (!m.on || m.f !== 4) out.push(`migración capo 4 → ${JSON.stringify(m)}`); }
   for (const [tab, sub] of views) {
     await p.evaluate(([tb, sb]) => { if (tb === 'circles' && sb) OBI.S.circle.tab = sb; if (tb === 'chords') OBI.S.ch = OBI.S.ch || {}; if (tb === 'practice' && sb) OBI.S.pr.area = sb; OBI.go(tb); }, [tab, sub]); await p.waitForTimeout(250);
-    if (tab === 'chords' && sub === 'det') { const d = await p.$('[data-v="det"]'); if (d) { await d.click(); await p.waitForTimeout(200); } }
+    if (tab === 'chords' && sub === 'sim') { const d = await p.$('[data-v="sim"]'); if (d) { await d.click(); await p.waitForTimeout(200); } }
     const r = await p.evaluate(() => {
       const W = document.documentElement.clientWidth; const bad = [];
       if (document.documentElement.scrollWidth > W + 1) bad.push(`página más ancha que la pantalla (${document.documentElement.scrollWidth} > ${W})`);
